@@ -1,4 +1,4 @@
-const C='titan-v1-github-shell-1';
+const C='titan-step18-ui-shell-'+self.registration.scope;
 const base=new URL(self.registration.scope);
 const entry=new URL('index.html',base).href;
 const shell=['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(p=>new URL(p,base).href);
