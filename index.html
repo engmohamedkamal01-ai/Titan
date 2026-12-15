@@ -586,7 +586,8 @@ async function req(path,opts={},readOnly=false){
  const timeout=setTimeout(()=>controller.abort(),opts.method==='POST'?90000:30000);
  try{
   const r=await fetch(url+path,{...opts,headers,signal:controller.signal});
-  const raw=await r.text();let j=null;
+  if(!login&&(opts.method!=='POST'||readOnly)&&[408,429,500,502,503,504].includes(r.status))throw Object.assign(Error('Connection unavailable'),{transient:true});
+   const raw=await r.text();let j=null;
   if(raw){try{j=JSON.parse(raw)}catch{throw Error('Unexpected server response ('+r.status+').')}}
   if(!r.ok){
    if(r.status===401&&!login)throw Error('Session expired or access denied. Sign out and sign in again.');
@@ -596,7 +597,7 @@ async function req(path,opts={},readOnly=false){
  }catch(err){
   if(err.name==='AbortError'||err instanceof TypeError){
    const write=opts.method==='POST'&&!login&&!readOnly;
-   throw Error(write?'Connection lost. Save status unknown. Refresh and verify before retrying.':'Network unavailable or timed out. Check your connection.');
+   throw Object.assign(Error(write?'Connection lost. Save status unknown. Refresh and verify before retrying.':'Network unavailable or timed out. Check your connection.'),{transient:true});
   }
   throw err;
  }finally{clearTimeout(timeout)}
@@ -620,7 +621,16 @@ async function rows(t,q=''){
   if(page.length<500)return out;
  }
 }
-$('login').onsubmit=async e=>{e.preventDefault();let b=e.target.querySelector('button[type=submit]');b.disabled=true;try{token='';$('loginstatus').textContent='Signing in…';let ident=$('email').value.trim(),emailLogin=ident.includes('@'),password=$('password').value; $('password').value='';let a=await enter32(ident,password);if(!a?.access_token||!a.user?.id)throw Error('Invalid sign-in response.');token=a.access_token;if(a.expires_in)setTimeout(()=>{if(token===a.access_token){token='';location.reload()}},Number(a.expires_in)*1000);$('password').value='';profile=(await req('/rest/v1/titan_users?select=*&user_id=eq.'+a.user.id))[0];if(!profile?.is_active||profile.user_id!==a.user.id){await queue30.prune31(a.user.id,true).catch(()=>{});throw Error('Inactive profile')}await access31();projects=await rows('titan_projects');$('project').innerHTML=projects.map(p=>`<option value="${E(p.id)}">${E(p.project_code)} — ${E(p.project_name)}</option>`).join('');$('cloudlogin').hidden=true;layout.hidden=false;layout.style.display='';await switchProject((projects.find(x=>x.is_active!==false)||projects[0])?.id)}catch(e){token='';$('loginstatus').textContent=e.message}finally{b.disabled=false}};
+$('login').onsubmit=async e=>{
+ e.preventDefault();if(resume32.blocked())return;
+ const b=e.target.querySelector('button[type=submit]');b.disabled=true;
+ try{
+  resume32.discard();token='';$('loginstatus').textContent='Signing in…';
+  const ident=$('email').value.trim(),password=$('password').value;$('password').value='';
+  const a=await enter32(ident,password);await resume32.enter(a)
+ }catch(e){resume32.discard();token='';profile=null;$('loginstatus').textContent=e.message}
+ finally{b.disabled=false}
+};
 // Commit a complete project snapshot only if it is still the selected one.
 let projectState='idle';
 const projectKeys=['inventory','locations','devices','project_tabs','categories','device_types','custom_fields','category_fields','project_permissions','category_permissions','scan_excel17'];
@@ -645,11 +655,11 @@ function projectNotice(project,error){
  }
  host.replaceChildren(section);
 }
-async function switchProject(id){
+async function switchProject(id,keepTab=false){
  const project=projects.find(p=>p.id===id);
  if(!project&&projects.length){$('project').value=active?.id||'';return false}
  const n=++seq;
- active=null;data={};projectState='loading';
+ const previousTab=keepTab&&active?.id===id?tab:null;active=null;data={};projectState='loading';
  if(project)$('project').value=id;
  projectNotice(project);
  try{
@@ -661,8 +671,8 @@ async function switchProject(id){
    snapshot=Object.fromEntries(projectKeys.map((k,i)=>[k,results[i]]));
   }
   if(n!==seq)return false;
-  active=project;data=snapshot;projectState='ready';if(active&&navigator.onLine)queue30.flush().catch(()=>{});tab=project&&project.is_active!==false?'Overall':'Projects';
-  $('main').setAttribute('aria-busy','false');render();return true;
+  active=project;data=snapshot;projectState='ready';if(active&&navigator.onLine)queue30.flush().catch(()=>{});tab=project&&project.is_active!==false?(previousTab||'Overall'):'Projects';
+  $('main').setAttribute('aria-busy','false');render();resume32.remember();return true;
  }catch(e){
   if(n!==seq)return false;
   active=null;data={};projectState='error';projectNotice(project,e);
@@ -673,12 +683,12 @@ async function reloadCurrent(id){
  if(projectState!=='ready'||active?.id!==id)return false;
  return switchProject(id);
 }
-function allTabs(){return [...new Set([...tabs.filter(t=>!['CCTV','Access Control','Servers','Network','Accessories','Other'].includes(t)||profile.role==='super_admin'||(data.categories||[]).some(c=>c.category_key===t)),...(data.categories||[]).filter(c=>c.active).sort((a,b)=>a.sort_order-b.sort_order).map(c=>c.category_key)])]}function categoryName(k){return (data.categories||[]).find(x=>x.category_key===k)?.display_name||k}async function go(t){if(projectState!=='ready')return;tab=t;render();if(!active||!(data.categories||[]).some(c=>c.category_key===t))return;let pid=active.id,n=seq;try{let q="&project_id=eq."+pid;let [types,fields,devices,common]=await Promise.all(["device_types","custom_fields","devices","category_fields"].map(k=>rows("titan_"+k,q)));if(active?.id!==pid||seq!==n||tab!==t||!$("main").querySelector("#cloudstatus"))return;Object.assign(data,{device_types:types,custom_fields:fields,devices,category_fields:common});render()}catch(e){let el=$("cloudstatus");if(el&&tab===t&&active?.id===pid)el.textContent="Refresh failed: "+e.message}}function table(cols,rs){return '<div class="cloudtable'+(['Model','ModelName'].includes(cols[0])?' models':'')+'"><table><thead><tr>'+cols.map(c=>'<th>'+E(c)+'</th>').join('')+'</tr></thead><tbody>'+rs.map(r=>'<tr>'+r.map(v=>'<td>'+E(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}function metric(n,v){return `<div class="metric"><small>${E(n)}</small><h2>${E(v)}</h2></div>`}
-function render(){let cfg=new Map((data.project_tabs||[]).map(x=>[x.tab_key,x]));let nav=allTabs().filter(t=>cfg.get(t)?.visible!==false&&!(data.categories||[]).some(c=>c.category_key===t&&!c.active)).sort((a,b)=>(cfg.get(a)?.sort_order??allTabs().indexOf(a))-(cfg.get(b)?.sort_order??allTabs().indexOf(b)));if(!nav.includes(tab))tab=nav[0]||'Projects';$('nav').innerHTML=nav.map(t=>`<button class="navbtn ${t===tab?'active':''}" data-tab="${E(t)}">${E(cfg.get(t)?.display_name||categoryName(t))}</button>`).join('');for(const b of $('nav').querySelectorAll('[data-tab]'))b.onclick=()=>go(b.dataset.tab);let inv=data.inventory||[],dev=data.devices||[],loc=data.locations||[], cams=dev.filter(d=>/cctv|camera/i.test(d.category)),stock=inv.filter(x=>!x.spare),h=`<div class="topbar"><div><h2>${E(cfg.get(tab)?.display_name||categoryName(tab))}</h2><div class="sub">${E(active?.project_name||'No projects')} · ${E(profile.full_name)} (${E(profile.role)})</div></div><button onclick="switchProject(active?.id)">Refresh</button></div><p id="cloudstatus">Use Field work & sync for offline entries.</p>`;if(tab==='Overall'){h+=`<div class="hero"><h2>${stock.length}</h2>Main stock</div><div class="cards">${metric('Total inventory',inv.length)}${metric('Spare',inv.length-stock.length)}${metric('Camera stock',stock.filter(x=>/cctv|camera/i.test(x.category)).length)}${metric('Installed cameras',cams.filter(x=>x.install_status==='Installed').length)}${metric('Registered cameras',cams.filter(x=>x.registered&&x.install_status==='Installed').length)}</div><h3>Categories</h3><div class="cards">${(data.categories||[]).map(c=>metric(c.display_name,stock.filter(x=>x.category===c.category_key).length)).join('')}</div>`}else if(tab==='Projects')h+=table(['Code','Name'],projects.map(p=>[p.project_code,p.project_name]));else if(tab==='Buildings')h+=table(['Building','Floor','Building code','Floor code'],loc.map(x=>[x.building,x.floor,x.building_code,x.floor_code]));else if(['Master Inventory','Model Assignment','Spare Parts'].includes(tab)){let a=tab==='Spare Parts'?inv.filter(x=>x.spare):inv;h+=table(['Model','Serial','Category','Stock'],a.map(x=>[x.model,x.serial,categoryName(x.category),x.spare?'Spare':'Main']))}else if(['CCTV','Access Control','Servers','Network','Accessories','Other','Supply','Installation','Registration','Camera Explorer'].includes(tab)){let cats={'CCTV':/cctv|camera/i,'Access Control':/access control/i,'Servers':/server|storage/i,'Network':/network/i,'Accessories':/accessor/i,'Other':/^other$/i};let a=cats[tab]?dev.filter(x=>cats[tab].test(x.category)):tab==='Camera Explorer'?cams:dev;h+=table(['Device ID','Model','Supply','Installation','Registered','MAC','IP'],a.map(x=>[x.device_id,x.model,x.supply_status,x.install_status,x.registered?'Yes':'No',x.mac,x.ip]))}else if((data.categories||[]).some(c=>c.category_key===tab)){let a=inv.filter(x=>x.category===tab);h+=`<div class="cards">${metric('Main stock',a.filter(x=>!x.spare).length)}${metric('Spare stock',a.filter(x=>x.spare).length)}${metric('Installed',dev.filter(x=>x.category===tab&&x.install_status==='Installed').length)}</div>`+table(['Model','Serial','Stock','Device ID','Supply','Installation'],a.map(x=>{let d=dev.find(d=>d.inventory_id===x.id);return [x.model,x.serial,x.spare?'Spare':'Main',d?.device_id||'',d?.supply_status||'',d?.install_status||'']}))}else h+='<div class="panel">This module is not connected in this preview.</div>';$('main').innerHTML=h;editPanel()}
+function allTabs(){return [...new Set([...tabs.filter(t=>!['CCTV','Access Control','Servers','Network','Accessories','Other'].includes(t)||profile.role==='super_admin'||(data.categories||[]).some(c=>c.category_key===t)),...(data.categories||[]).filter(c=>c.active).sort((a,b)=>a.sort_order-b.sort_order).map(c=>c.category_key)])]}function categoryName(k){return (data.categories||[]).find(x=>x.category_key===k)?.display_name||k}async function go(t){if(projectState!=='ready')return;tab=t;render();resume32.remember();if(!active||!(data.categories||[]).some(c=>c.category_key===t))return;let pid=active.id,n=seq;try{let q="&project_id=eq."+pid;let [types,fields,devices,common]=await Promise.all(["device_types","custom_fields","devices","category_fields"].map(k=>rows("titan_"+k,q)));if(active?.id!==pid||seq!==n||tab!==t||!$("main").querySelector("#cloudstatus"))return;Object.assign(data,{device_types:types,custom_fields:fields,devices,category_fields:common});render()}catch(e){let el=$("cloudstatus");if(el&&tab===t&&active?.id===pid)el.textContent="Refresh failed: "+e.message}}function table(cols,rs){return '<div class="cloudtable'+(['Model','ModelName'].includes(cols[0])?' models':'')+'"><table><thead><tr>'+cols.map(c=>'<th>'+E(c)+'</th>').join('')+'</tr></thead><tbody>'+rs.map(r=>'<tr>'+r.map(v=>'<td>'+E(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}function metric(n,v){return `<div class="metric"><small>${E(n)}</small><h2>${E(v)}</h2></div>`}
+function render(){let cfg=new Map((data.project_tabs||[]).map(x=>[x.tab_key,x]));let nav=allTabs().filter(t=>cfg.get(t)?.visible!==false&&!(data.categories||[]).some(c=>c.category_key===t&&!c.active)).sort((a,b)=>(cfg.get(a)?.sort_order??allTabs().indexOf(a))-(cfg.get(b)?.sort_order??allTabs().indexOf(b)));if(!nav.includes(tab))tab=nav[0]||'Projects';$('nav').innerHTML=nav.map(t=>`<button class="navbtn ${t===tab?'active':''}" data-tab="${E(t)}">${E(cfg.get(t)?.display_name||categoryName(t))}</button>`).join('');for(const b of $('nav').querySelectorAll('[data-tab]'))b.onclick=()=>go(b.dataset.tab);let inv=data.inventory||[],dev=data.devices||[],loc=data.locations||[], cams=dev.filter(d=>/cctv|camera/i.test(d.category)),stock=inv.filter(x=>!x.spare),h=`<div class="topbar"><div><h2>${E(cfg.get(tab)?.display_name||categoryName(tab))}</h2><div class="sub">${E(active?.project_name||'No projects')} · ${E(profile.full_name)} (${E(profile.role)})</div></div><button onclick="switchProject(active?.id,true)">Refresh</button></div><p id="cloudstatus">Use Field work & sync for offline entries.</p>`;if(tab==='Overall'){h+=`<div class="hero"><h2>${stock.length}</h2>Main stock</div><div class="cards">${metric('Total inventory',inv.length)}${metric('Spare',inv.length-stock.length)}${metric('Camera stock',stock.filter(x=>/cctv|camera/i.test(x.category)).length)}${metric('Installed cameras',cams.filter(x=>x.install_status==='Installed').length)}${metric('Registered cameras',cams.filter(x=>x.registered&&x.install_status==='Installed').length)}</div><h3>Categories</h3><div class="cards">${(data.categories||[]).map(c=>metric(c.display_name,stock.filter(x=>x.category===c.category_key).length)).join('')}</div>`}else if(tab==='Projects')h+=table(['Code','Name'],projects.map(p=>[p.project_code,p.project_name]));else if(tab==='Buildings')h+=table(['Building','Floor','Building code','Floor code'],loc.map(x=>[x.building,x.floor,x.building_code,x.floor_code]));else if(['Master Inventory','Model Assignment','Spare Parts'].includes(tab)){let a=tab==='Spare Parts'?inv.filter(x=>x.spare):inv;h+=table(['Model','Serial','Category','Stock'],a.map(x=>[x.model,x.serial,categoryName(x.category),x.spare?'Spare':'Main']))}else if(['CCTV','Access Control','Servers','Network','Accessories','Other','Supply','Installation','Registration','Camera Explorer'].includes(tab)){let cats={'CCTV':/cctv|camera/i,'Access Control':/access control/i,'Servers':/server|storage/i,'Network':/network/i,'Accessories':/accessor/i,'Other':/^other$/i};let a=cats[tab]?dev.filter(x=>cats[tab].test(x.category)):tab==='Camera Explorer'?cams:dev;h+=table(['Device ID','Model','Supply','Installation','Registered','MAC','IP'],a.map(x=>[x.device_id,x.model,x.supply_status,x.install_status,x.registered?'Yes':'No',x.mac,x.ip]))}else if((data.categories||[]).some(c=>c.category_key===tab)){let a=inv.filter(x=>x.category===tab);h+=`<div class="cards">${metric('Main stock',a.filter(x=>!x.spare).length)}${metric('Spare stock',a.filter(x=>x.spare).length)}${metric('Installed',dev.filter(x=>x.category===tab&&x.install_status==='Installed').length)}</div>`+table(['Model','Serial','Stock','Device ID','Supply','Installation'],a.map(x=>{let d=dev.find(d=>d.inventory_id===x.id);return [x.model,x.serial,x.spare?'Spare':'Main',d?.device_id||'',d?.supply_status||'',d?.install_status||'']}))}else h+='<div class="panel">This module is not connected in this preview.</div>';$('main').innerHTML=h;editPanel()}
 
 let busy=false;
 const rpc=(name,args)=>req('/rest/v1/rpc/'+name,{method:'POST',body:JSON.stringify(args)},
- args.p_preview===true||['titan_prefix_hint17c','titan_prefix_list17c'].includes(name));
+ (name==='titan_org31'&&['revision','access','outbox'].includes(args.j?.op))||args.p_preview===true||['titan_prefix_hint17c','titan_prefix_list17c'].includes(name));
 function editPanel(){
  const admin=profile.role==='super_admin', engineer=profile.role==='engineer';if(!admin&&!engineer&&!(tab==='Projects'&&rights31.create))return;
  const pid=active?.id, inv=data.inventory||[], dev=data.devices||[], loc=data.locations||[];
@@ -707,7 +717,7 @@ function editPanel(){
 const oldRender=render;
 render=function(){oldRender();if(active&&may31('settings',active.id)){let b=document.createElement('button');b.textContent='Admin Settings';b.onclick=settings; $('nav').append(b)}if(active&&tab==='Master Inventory'&&(profile.role==='super_admin'||myPerm11()?.can_export)){let b=document.createElement('button');b.textContent='Export inventory (Excel CSV)';b.onclick=()=>{let clean=v=>{let x=String(v??'');if(/^[\s]*[=+\-@]/.test(x))x="'"+x;return '"'+x.replaceAll('"','""')+'"'};let csv=[['ModelName','Serial','Category','Stock'],...(data.inventory||[]).map(x=>[x.model,x.serial,categoryName(x.category),x.spare?'Spare':'Main'])].map(r=>r.map(clean).join(',')).join('\r\n');let u=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));let a=document.createElement('a');a.href=u;a.download='TITAN-inventory.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};$('main').append(b)}};
 function categoryForm(c){return `<form class="editform" data-kind="category" data-key="${E(c?.category_key||'')}" data-version="${c?.version||0}"><b>${c?'Edit category':'Add category'}</b><input name="name" required maxlength="80" placeholder="Category name" value="${E(c?.display_name||'')}"><input name="order" type="number" min="0" max="1000" required value="${c?.sort_order??100}"><label>Active <input name="active" type="checkbox" ${c?.active!==false?'checked':''}></label><button>Save category</button></form>`}function typeForm(t,cats){return `<form class="editform" data-kind="type" data-key="${E(t?.type_key||'')}" data-version="${t?.version||0}"><b>${t?'Edit device type':'Add device type (automatic key)'}</b><input name="name" required maxlength="80" placeholder="Display name" value="${E(t?.display_name||'')}"><select name="category" required>${cats.filter(c=>c.active||t?.base_category===c.category_key).map(c=>`<option value="${E(c.category_key)}" ${t?.base_category===c.category_key?'selected':''}>${E(c.display_name)}</option>`).join('')}</select><label>Active <input name="active" type="checkbox" ${t?.active!==false?'checked':''}></label><button>Save type</button></form>`}async function settings(message=''){
- if(!active||!may31('settings',active.id))return;
+ if(!active||!may31('settings',active.id))return;resume32.remember('settings','settings');
  const pid=active.id,generation=seq,m=$('main');
  const current=()=>generation===seq&&active?.id===pid;
  const refreshSettings=async(form,notice)=>{
@@ -748,7 +758,7 @@ const r11=render;render=function(){r11();if(profile.role==='super_admin'&&active
 const people32=(op,body={})=>req('/functions/v1/titan-admin',{method:'POST',body:JSON.stringify({action:'people32',body:{...body,op}})},op==='list');
 const titles32={department:['Department Manager','مدير قسم'],team:['Team Leader','قائد فريق'],senior:['Senior Engineer','مهندس أول'],junior:['Junior Engineer','مهندس مبتدئ'],technician:['Technician','فني']};
 async function users11(){
- if(!admin30())return;
+ if(!admin30())return;resume32.remember('users','users');
  const me=profile.user_id,root=document.createElement('section'),t=L;
  root.className='um32';$('main').replaceChildren(root);root.textContent='…';
  let people,org;
@@ -1459,7 +1469,7 @@ render=function(){
 ;(async()=>{
  const params=new URLSearchParams(location.hash.slice(1)),type=params.get('type');
  if(!params.has('access_token')&&!params.has('error')&&!['invite','recovery'].includes(type))return;
- history.replaceState(null,'',location.pathname);
+ history.replaceState(null,'',location.pathname);try{sessionStorage.removeItem('titan.rc30.tab.'+new URL('./',location.href).pathname)}catch{}
  const entry=document.querySelector('.entry');
  entry.innerHTML='<div class="welcome"><h2>'+(type==='invite'?'Accept invitation':'Reset password')+'</h2><p role="status">Checking link…</p></div><button type="button">Back to sign in</button>';
  const status=entry.querySelector('p'),back=entry.querySelector('button');
@@ -1585,7 +1595,7 @@ const queue30=(()=>{
 window.addEventListener('online',async()=>{if(!active)return;const pid=active.id;await queue30.flush().catch(()=>{});if(active?.id===pid&&document.querySelector('.ops30[data-page=sync]'))open30('sync',L('Review pending changes below. Refresh the project to see new data.','راجع حالة المزامنة ثم حدّث المشروع لعرض البيانات الجديدة.'))});
 const work30=pid=>rows('titan_work30','&project_id=eq.'+encodeURIComponent(pid));
 async function open30(page,note=''){
- if(!allowed30(page))return;
+ if(!allowed30(page))return;resume32.remember('delivery',page);
  const pid=active.id,g=seq,host=document.createElement('section');host.className='ops30';host.dataset.page=page;
  const here=()=>host.isConnected&&active?.id===pid&&seq===g;
  $('main').classList.remove('overview');$('main').replaceChildren(host);window.scrollTo(0,0);
@@ -2176,7 +2186,7 @@ function accountLive(){
    const check=await req('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:user.email,password:old})});
    if(!check.access_token||check.user?.id!==profile.user_id)throw Error('Identity mismatch');
    await req('/auth/v1/user',{method:'PUT',headers:{Authorization:'Bearer '+check.access_token},body:JSON.stringify({password,current_password:old})});
-   await req('/auth/v1/logout',{method:'POST',headers:{Authorization:'Bearer '+check.access_token}}).catch(()=>{});location.reload()
+   await req('/auth/v1/logout',{method:'POST',headers:{Authorization:'Bearer '+check.access_token}}).catch(()=>{});resume32.discard();location.reload()
   }catch(e){status.textContent=e.message}
  };
  if(admin30()){
@@ -2193,7 +2203,7 @@ const rcRender=render;
 render=function(){rcRender();if(projectState!=='ready')return;liveProjects();orgNav31();
  const b=document.createElement('button');b.textContent=L('My account','حسابي');b.onclick=accountLive;b.className='navbtn';$('nav').append(b)
 };
-signout.onclick=async()=>{try{if(token)await req('/auth/v1/logout?scope=local',{method:'POST'})}finally{token='';location.reload()}};
+signout.onclick=async()=>{resume32.discard();try{if(token)await req('/auth/v1/logout?scope=local',{method:'POST'})}finally{token='';location.reload()}};
 const forgot=document.createElement('button');forgot.type='button';forgot.className='forgotLive';forgot.textContent=L('Reset password by email','استعادة كلمة المرور بالبريد');
 forgot.onclick=async()=>{
  const email=$('email').value.trim(),status=$('loginstatus');
@@ -2231,11 +2241,32 @@ async function enrolled31(uid){
  return membership31(await org31({op:'list'}),uid);
 }
 async function validate31(){
- if(!profile||!navigator.onLine||!token)return false;
+ if(!profile||!token)return false;
+ if(resume32.expired()){resume32.end();return false}
+ if(!navigator.onLine)return false;
  if(checking31)return checking31;
- checking31=(async()=>{try{const n=await rpc('titan_org31',{j:{op:'revision'}});if(n===rights31.rev)return true;await queue30.prune31(profile.user_id)}catch(e){if(/Inactive/.test(e.message))await queue30.prune31(profile.user_id,true).catch(()=>{})}
-  token='';data={};cache30.clear();document.body.replaceChildren();location.reload();return false
- })().finally(()=>checking31=null);return checking31
+ const stamp=token;
+ checking31=(async()=>{
+  try{
+   const n=await rpc('titan_org31',{j:{op:'revision'}});
+   if(token!==stamp)return false;
+   if(n===rights31.rev){resume32.unlock();return true}
+   if(!Number.isInteger(n))throw Error('Invalid revision');
+   // Hide the old data before loading a newly authorized snapshot.
+   if(!history.state?.t32){resume32.end();return false}
+   document.body.replaceChildren();location.reload();return false
+  }catch(e){
+   if(stamp!==token)return false;
+   if(resume32.network(e)){resume32.pause();return false}
+   if(/Inactive/.test(e.message))await queue30.prune31(profile.user_id,true).catch(()=>{});
+   resume32.end();return false
+  }
+ })().finally(()=>checking31=null);
+ return checking31
+
+
+
+
 }
 setInterval(()=>{if(!document.hidden)validate31()},45000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)validate31()});
@@ -2253,6 +2284,7 @@ const strings31={
  create:'إنشاء مشروع',view:'رؤية المشروع',edit:'تعديل المشروع',archive:'أرشفة',restore:'استعادة',delete:'حذف نهائي',transfer:'نقل المشروع',inventory:'عرض المخزون',import:'استيراد',assign:'تعيين الطرازات',issue:'صرف',install:'تركيب',register:'تسجيل',fields:'تعديل الحقول',camera:'المسح بالكاميرا',drawing_view:'عرض الرسومات',drawing_upload:'رفع إصدار',drawing_delete:'إزالة رسم',drawing_restore:'استعادة رسم',dashboard:'لوحة المشروع',export:'تصدير',members:'عرض المرؤوسين',performance:'أداء الفريق',cabling:'سحب الكابلات',configuration:'التهيئة',commissioning:'التشغيل',testing:'الاختبار',maintenance:'الصيانة',issue_report:'تسجيل مشكلة',planning:'التخطيط',task:'مهمة',submit:'إرسال للمراجعة',review:'المراجعة',approve:'اعتماد',reject:'رفض',rework:'إعادة العمل',reopen:'إعادة فتح',structure:'إدارة الفروع',department:'مشاريع القسم',all:'كل المشاريع',team:'مشاريع الفريق',own:'مشاريعي',assigned:'المسندة',own_assigned:'مشاريعي والمسندة',selected:'المختارة',allow:'سماح',deny:'منع',delegate:'تفويض',clear:'إزالة القرار',user:'موظف',unit:'وحدة',organization:'المؤسسة',template:'قالب',new:'لم يبدأ',working:'قيد التنفيذ',pending:'بانتظار المراجعة',approved:'معتمد',rejected:'مرفوض',admin:'الإدارة'}
 const human31=k=>arabic&&strings31[k]||({create:'Create project',issue:'Supply materials',assign:'Assign models',delete:'Permanent deletion',new:'Not started',pending:'Completed · pending review',rework:'Rework required',own_assigned:'Own and assigned',clear:'Clear decision'}[k]||k.replaceAll('_',' ').replace(/^./,x=>x.toUpperCase()));
 async function openOrg31(page='chart',focus=null,initialProject=null){
+ resume32.remember('org',page);
  const mount=document.createElement('section');mount.className='org31';$('main').classList.remove('overview');$('main').replaceChildren(mount);window.scrollTo(0,0);
  const t=L,h=human31,me=profile.user_id,root=admin30(),q=x=>mount.querySelector(x),qa=x=>[...mount.querySelectorAll(x)];
  mount.innerHTML='<div class="ohead"><div><small>TITAN / '+t('Administration','الإدارة')+'</small><h2>'+t('People & projects','الأفراد والمشاريع')+'</h2></div><div class="opages"></div></div><p role="status">…</p><div class="obody"></div>';
@@ -2422,4 +2454,152 @@ async function openOrg31(page='chart',focus=null,initialProject=null){
  }
  qa('.ogrid [name]').forEach(x=>x.onchange=report);report()
 }
+// TITAN session and mobile navigation. No token renewal, password storage or offline authorization.
+const resume32=(()=>{
+ const slot='titan.rc30.tab.'+new URL('./',location.href).pathname;
+ let box=null,expires=0,timeout,restoring=false,epoch=0,busyRestore=false,locked=false;
+ const same=s=>box&&s?.t32?.sid===box.sid;
+ const encode=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+ const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ const aad=new TextEncoder().encode(location.origin+'|'+slot+'|'+url);
+ const importKey=raw=>crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['encrypt','decrypt']);
+ function discard(){
+  ++epoch;clearTimeout(timeout);expires=0;box=null;
+  try{sessionStorage.removeItem(slot)}catch{}
+  try{if(history.state?.t32)history.replaceState(null,'')}catch{}
+ }
+ function end(){
+  discard();token='';profile=null;active=null;data={};rights31={};projects=[];++seq;cache30.clear();
+  layout.hidden=true;layout.style.display='none';document.body.replaceChildren();location.reload()
+ }
+ function arm(until){
+  expires=until;clearTimeout(timeout);
+  if(until)timeout=setTimeout(end,Math.max(0,Math.min(2147483647,until-Date.now())));
+ }
+ function expired(){return !!expires&&Date.now()>=expires}
+ function remember(kind='tab',page=tab,replace=false){
+  if(!box||!token||demo30||restoring||projectState!=='ready'||!profile?.is_active)return;
+  const route={pid:active?.id||null,kind,page},s=history.state;
+  if(same(s)&&!s.base&&JSON.stringify(s.route)===JSON.stringify(route))return;
+  try{
+   if(!same(s)){
+    history.replaceState({t32:box,route,base:true},'');
+    history.pushState({t32:box,route},'');
+   }else history[replace?'replaceState':'pushState']({t32:box,route},'');
+  }catch{}
+ }
+ async function seal(uid,until){
+  if(!until||demo30)return;
+  const stamp=epoch;
+  try{
+   const raw=crypto.getRandomValues(new Uint8Array(32)),iv=crypto.getRandomValues(new Uint8Array(12));
+   const key=await importKey(raw);
+   const plain=new TextEncoder().encode(JSON.stringify({uid,until,access:token}));
+   const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad},key,plain);
+   if(stamp!==epoch||expired())return;
+   const packet={sid:crypto.randomUUID(),iv:encode(iv),data:encode(encrypted)};
+   sessionStorage.setItem(slot,encode(raw));box=packet;
+  }catch{box=null}
+ }
+ async function visit(route){
+  const page=route?.page;
+  if(route?.pid!==(active?.id||null)||typeof page!=='string')return;
+  if(route.kind==='tab'&&page!==tab&&[...$('nav').querySelectorAll('[data-tab]')].some(b=>b.dataset.tab===page))await go(page);
+  else if(route.kind==='delivery'&&Object.hasOwn(pages30,page)&&allowed30(page))await open30(page);
+  else if(route.kind==='org'&&['chart','permissions','performance'].includes(page))await openOrg31(page);
+  else if(route.kind==='users'&&admin30())await users11();
+  else if(route.kind==='settings'&&active&&may31('settings',active.id))await settings();
+  else if(route.kind==='tab')render()
+ }
+ async function enter(a,stored){
+  const uid=a?.user?.id,stamp=epoch;
+  if(!uid||!a?.access_token)throw Error('Invalid sign-in response.');
+  const until=stored?.until||(Number(a.expires_in)>0?Date.now()+Number(a.expires_in)*1000:0);
+  token=a.access_token;arm(until);
+  if(stored){
+   const user=await req('/auth/v1/user',{cache:'no-store'});
+   if(user?.id!==uid||user.app_metadata?.titan_setup)throw Error('Session unavailable');
+  }
+  const p=(await req('/rest/v1/titan_users?select=*&user_id=eq.'+encodeURIComponent(uid),{cache:'no-store'}))[0];
+  if(!p?.is_active||p.user_id!==uid){
+   await queue30.prune31(uid,true).catch(()=>{});throw Error('Inactive profile')
+  }
+  if(epoch!==stamp||expired())throw Error('Session unavailable');
+  profile=p;await access31();
+  const fresh=await rows('titan_projects');
+  if(epoch!==stamp||expired()||token!==a.access_token)throw Error('Session unavailable');
+  projects=fresh;$('project').innerHTML=projects.map(p=>`<option value="${E(p.id)}">${E(p.project_code)} — ${E(p.project_name)}</option>`).join('');
+  if(!stored)await seal(uid,until);
+  if(epoch!==stamp||expired())return;
+  const chosen=projects.find(x=>x.id===stored?.route?.pid&&x.is_active!==false)||projects.find(x=>x.is_active!==false)||projects[0];
+  restoring=!!stored;
+  try{
+   $('cloudlogin').hidden=true;layout.hidden=false;layout.style.display='';
+   if(await switchProject(chosen?.id)&&stored)await visit(stored.route)
+  }finally{restoring=false}
+  if(stored&&(chosen?.id||null)!==stored.route?.pid)remember('tab',tab,true)
+ }
+ function network(e){return e?.transient===true}
+ function pause(){
+  if(locked||!token)return;
+  locked=true;
+  const d=document.createElement('dialog');d.id='accessPause32';d.dir=arabic?'rtl':'ltr';
+  d.style.cssText='max-width:min(88vw,380px);border:0;border-radius:16px;padding:24px;box-shadow:0 12px 45px #0003';
+  const p=document.createElement('p'),retry=document.createElement('button'),exit=document.createElement('button');
+  p.textContent=L('Connection interrupted. Reconnect to verify access.','الاتصال انقطع. اتصل بالإنترنت للتحقق من صلاحياتك.');
+  retry.textContent=L('Check connection','تحقق من الاتصال');exit.textContent=L('Sign out','تسجيل الخروج');
+  retry.onclick=async()=>{retry.disabled=true;try{await validate31()}finally{retry.disabled=false}};
+  exit.onclick=()=>signout.click();d.oncancel=e=>e.preventDefault();
+  d.append(p,retry,exit);document.body.append(d);d.showModal();
+ }
+ function unlock(){locked=false;document.getElementById('accessPause32')?.remove()}
+ async function resume(){
+  const state=history.state,packet=state?.t32,b=$('login')?.querySelector('button[type=submit]');
+  if(!packet||busyRestore||demo30||!b||token)return;
+  busyRestore=true;b.disabled=true;
+  const status=$('loginstatus');status.replaceChildren();status.textContent=L('Restoring session…','جارٍ استعادة الجلسة…');
+  try{
+   const raw=sessionStorage.getItem(slot);if(!raw)throw Error();
+   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(packet.iv),additionalData:aad},await importKey(decode(raw)),decode(packet.data));
+   const v=JSON.parse(new TextDecoder().decode(plain));
+   if(!v.uid||!Number.isFinite(v.until)||v.until<=Date.now()||typeof v.access!=='string'||!v.access)throw Error();
+   box=packet;
+   await enter({user:{id:v.uid},access_token:v.access},{until:v.until,route:state.route});
+   status.replaceChildren()
+  }catch(e){
+   token='';profile=null;active=null;data={};rights31={};projects=[];clearTimeout(timeout);
+   layout.hidden=true;layout.style.display='none';$('cloudlogin').hidden=false;
+   if(network(e)){
+    status.textContent=L('Reconnect to restore this session. ','اتصل بالإنترنت لاستعادة الجلسة. ');
+    const retry=document.createElement('button');retry.type='button';retry.textContent=L('Try again','إعادة المحاولة');
+    retry.onclick=resume;status.append(retry)
+   }else{discard();status.textContent=L('Please sign in again.','سجّل الدخول مرة أخرى.')}
+  }finally{busyRestore=false;b.disabled=false}
+ }
+ async function navigate(e){
+  const s=e.state;
+  if(!token||!box||locked||busyRestore||restoring)return;
+  if(expired())return end();
+  if(!same(s)){try{history.replaceState({t32:box,route:{pid:active?.id||null,kind:'tab',page:tab}},'')}catch{}return}
+  if(s.base){
+   const toast=document.createElement('div');toast.setAttribute('role','status');
+   toast.textContent=L('Back again to leave TITAN','اضغط رجوع مرة تانية للخروج من TITAN');
+   toast.style.cssText='position:fixed;bottom:12%;left:50%;transform:translateX(-50%);z-index:9999;background:#10253c;color:white;border-radius:14px;padding:12px 16px;width:max-content;max-width:90vw';
+   document.body.append(toast);setTimeout(()=>toast.remove(),3000)
+  }
+  restoring=true;
+  try{
+   if(!await validate31()){if(!navigator.onLine)pause();return}
+   const p=projects.find(x=>x.id===s.route?.pid&&x.is_active!==false);
+   if(p&&active?.id!==p.id){if(!await switchProject(p.id))return}
+   else render();
+   if(p||!active)await visit(s.route)
+  }finally{restoring=false}
+ }
+ window.addEventListener('popstate',navigate);
+ window.addEventListener('pageshow',e=>{if(e.persisted&&token){if(expired())end();else location.reload()}});
+ window.addEventListener('online',()=>{if(locked)validate31()});
+ return {remember,enter,resume,discard,end,expired,network,pause,unlock,blocked:()=>busyRestore};
+})();
+void resume32.resume();
 </script></body></html>
