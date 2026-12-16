@@ -754,26 +754,26 @@ function stageAllowed(action){
  return (data.category_permissions||[]).some(c=>c.user_id===profile.user_id&&c.category_key&&allowed11(action,c.category_key));
 }
 function allowed11(action,category){if(profile.role==='super_admin')return true;let p=myPerm11();if(!p?.can_view||profile.role!=='engineer')return false;let k=({fields:'can_edit_fields',import:'can_import_serials',assign:'can_assign_models',spare:'can_assign_models',create:'can_assign_models'})[action]||'can_'+action;if(!p[k])return false;if(!p.category_restricted)return true;if(!category)return !['import','assign','spare','create'].includes(action);return (data.category_permissions||[]).some(c=>c.user_id===profile.user_id&&c.category_key===category&&c.can_view&&c[k]);}
-const r11=render;render=function(){r11();if(profile.role==='super_admin'&&active){let b=document.createElement('button');b.textContent='User Management';b.onclick=users11;$('nav').append(b)}else{for(let f of $('main').querySelectorAll('form[data-action]')){let a=f.dataset.action;if(!allowed11(a))f.remove();else if(['issue','install','register'].includes(a)){for(let o of f.elements.device.options){let d=(data.devices||[]).find(x=>x.id===o.value);if(d&&!allowed11(a,d.category))o.remove()}}}if(tab==='Overall'&&!canDashboard())$('main').textContent='Dashboard permission not granted.';}};
+const r11=render;render=function(){r11();if(peopleAdmin33()&&active){let b=document.createElement('button');b.textContent='User Management';b.onclick=users11;$('nav').append(b)}else{for(let f of $('main').querySelectorAll('form[data-action]')){let a=f.dataset.action;if(!allowed11(a))f.remove();else if(['issue','install','register'].includes(a)){for(let o of f.elements.device.options){let d=(data.devices||[]).find(x=>x.id===o.value);if(d&&!allowed11(a,d.category))o.remove()}}}if(tab==='Overall'&&!canDashboard())$('main').textContent='Dashboard permission not granted.';}};
 const people32=(op,body={})=>req('/functions/v1/titan-admin',{method:'POST',body:JSON.stringify({action:'people32',body:{...body,op}})},op==='list');
 const titles32={department:['Department Manager','مدير قسم'],team:['Team Leader','قائد فريق'],senior:['Senior Engineer','مهندس أول'],junior:['Junior Engineer','مهندس مبتدئ'],technician:['Technician','فني']};
 async function users11(){
- if(!admin30())return;resume32.remember('users','users');
+ if(!peopleAdmin33())return;resume32.remember('users','users');
  const me=profile.user_id,root=document.createElement('section'),t=L;
  root.className='um32';$('main').replaceChildren(root);root.textContent='…';
  let people,org;
  try{[people,org]=await Promise.all([people32('list'),org31({op:'list'})])}catch(e){root.textContent=e.message;return}
- if(!root.isConnected||profile.user_id!==me)return;
+ if(!root.isConnected||profile.user_id!==me||(!admin30()&&(!org.departmentAdmin||org.departmentAdmin!==rights31.departmentAdmin)))return;
  const units=org.units,unit=id=>units.find(u=>u.id===id),label=id=>unit(id)?.label||'—';
  const job=u=>u.root?'Super Admin':titles32[u.title]?t(...titles32[u.title]):u.title||'—';
  const scope=r=>r==='team'?t('Team projects','مشاريع الفريق'):r==='department'?t('Department projects','مشاريع القسم'):t('Assigned only','المسندة فقط');
- root.innerHTML='<div class="umbar"><h2>'+t('User management','إدارة المستخدمين')+'</h2><button class="primary" id="new32">+ '+t('Add user','إضافة مستخدم')+'</button><button id="team32">'+t('New team','فريق جديد')+'</button><button id="old32">'+t('Invite & legacy access','الدعوات والصلاحيات السابقة')+'</button><button id="org32">'+t('Organization','الهيكل التنظيمي')+'</button></div><div class="umbar"><input id="search32" placeholder="'+t('Name, username or phone','الاسم أو اليوزر أو الموبايل')+'"><select id="filter32"><option value="">'+t('All teams','كل الفرق')+'</option>'+units.map(z=>'<option value="'+E(z.id)+'">'+E(z.label)+'</option>').join('')+'</select></div><div id="people32"></div>';
+ root.innerHTML='<div class="umbar"><h2>'+(admin30()?t('User management','إدارة المستخدمين'):t('Department administration','إدارة القسم')+' · '+E(label(org.departmentAdmin)))+'</h2><button class="primary" id="new32">+ '+t('Add user','إضافة مستخدم')+'</button><button id="team32">'+t('New team','فريق جديد')+'</button><button id="old32">'+t('Invite & legacy access','الدعوات والصلاحيات السابقة')+'</button><button id="org32">'+t('Organization','الهيكل التنظيمي')+'</button></div><div class="umbar"><input id="search32" placeholder="'+t('Name, username or phone','الاسم أو اليوزر أو الموبايل')+'"><select id="filter32"><option value="">'+t('All teams','كل الفرق')+'</option>'+units.map(z=>'<option value="'+E(z.id)+'">'+E(z.label)+'</option>').join('')+'</select></div><div id="people32"></div>';
  $('team32').onclick=()=>{
   const {box,d,status}=liveDialog(t('New team','فريق جديد'));
   box.innerHTML='<form><label>'+t('Department','القسم')+'<select required>'+units.filter(z=>['department','إدارة','قسم'].includes(z.kind.toLowerCase())).map(z=>'<option value="'+E(z.id)+'">'+E(z.label)+'</option>').join('')+'</select></label><label>'+t('Team name','اسم الفريق')+'<input required maxlength="100"></label><button>'+t('Create team','إنشاء الفريق')+'</button></form>';
   box.querySelector('form').onsubmit=async e=>{e.preventDefault();box.querySelector('button').disabled=true;try{const r=await org31({op:'unit',kind:'team',label:box.querySelector('input').value.trim(),unit:box.querySelector('select').value});if(!r.saved)throw Error('Check team');d.close();users11()}catch(err){status.textContent=err.message}}
  };
- if(active)$('old32').onclick=usersLegacy32;else $('old32').remove();$('org32').onclick=()=>openOrg31();$('new32').onclick=()=>edit();
+ if(admin30()&&active)$('old32').onclick=usersLegacy32;else $('old32').remove();$('org32').onclick=()=>openOrg31();$('new32').onclick=()=>edit();
  function draw(){
   const s=$('search32').value.trim().toLowerCase(),f=$('filter32').value;
   $('people32').replaceChildren();
@@ -806,20 +806,21 @@ async function users11(){
        }
       }catch(err){status.textContent=err.message}finally{btn.disabled=false}}
     }
-    box.insertAdjacentHTML('beforeend',check('deleg32',t('Allow limited team password resets','تفويض إعادة تعيين كلمة السر لحسابات الفريق المحدودة'),u.reset)+'<button id="grant32">'+t('Save delegation','حفظ التفويض')+'</button>');
-    $('grant32').onclick=async e=>{e.target.disabled=true;try{await people32('delegate',{id:u.id,enabled:$('deleg32').checked});d.close();users11()}catch(err){status.textContent=err.message}}
+    if(admin30()){box.insertAdjacentHTML('beforeend',check('deleg32',t('Allow limited team password resets','تفويض إعادة تعيين كلمة السر لحسابات الفريق المحدودة'),u.reset)+'<button id="grant32">'+t('Save delegation','حفظ التفويض')+'</button>');
+    $('grant32').onclick=async e=>{e.target.disabled=true;try{await people32('delegate',{id:u.id,enabled:$('deleg32').checked});d.close();users11()}catch(err){status.textContent=err.message}}}
    }
    if(u.canReset)resetBox32(box,u,status);return
   }
   const field=(id,txt,type='text',attrs='')=>'<label>'+txt+'<input id="'+id+'" type="'+type+'" '+attrs+'></label>';
-  box.innerHTML='<form id="add32" autocomplete="off"><div class="umgrid">'+field('full32',t('Full name','الاسم بالكامل'),'text','required maxlength="100"')+field('alias32',t('Username','اسم المستخدم'),'text','required dir=ltr pattern="[A-Za-z][A-Za-z0-9._\\-]{2,31}"')+field('mobile32',t('Mobile (optional)','الموبايل (اختياري)'),'tel','dir=ltr')+field('mail32',t('Email (optional)','البريد (اختياري)'),'email','dir=ltr')+'</div>'+field('pass32',t('Temporary password','كلمة سر مؤقتة'),'password','autocomplete=new-password required')+'<small>'+t('Change required within 24 hours','تغيير كلمة السر مطلوب خلال ٢٤ ساعة')+'</small><div class="umgrid"><label>'+t('Position','الوظيفة')+'<select id="job32">'+Object.entries(titles32).reverse().map(([k,v])=>'<option value="'+k+'">'+t(...v)+'</option>').join('')+'</select></label><label>'+t('Department / team','القسم / الفريق')+'<select id="unit32" required></select></label></div><p id="scope32"></p><h3>'+t('Direct assignments','إسناد مشاريع مباشرة')+'</h3><div class="umgrid">'+projects.filter(p=>p.is_active===true).map(p=>check('um'+p.id,p.project_name)).join('')+'</div><details><summary>'+t('Additional permissions','صلاحيات إضافية')+'</summary>'+check('make32',t('Create project','إنشاء مشروع'))+check('rst32',t('Limited team password resets','تفويض إعادة التعيين لحسابات الفريق المحدودة'))+'</details><button class="primary">'+t('Add user','إضافة المستخدم')+'</button></form>';
+  box.innerHTML='<form id="add32" autocomplete="off"><div class="umgrid">'+field('full32',t('Full name','الاسم بالكامل'),'text','required maxlength="100"')+field('alias32',t('Username','اسم المستخدم'),'text','required dir=ltr pattern="[A-Za-z][A-Za-z0-9._\\-]{2,31}"')+field('mobile32',t('Mobile (optional)','الموبايل (اختياري)'),'tel','dir=ltr')+field('mail32',t('Email (optional)','البريد (اختياري)'),'email','dir=ltr')+'</div>'+field('pass32',t('Temporary password','كلمة سر مؤقتة'),'password','autocomplete=new-password required')+'<small>'+t('Change required within 24 hours','تغيير كلمة السر مطلوب خلال ٢٤ ساعة')+'</small><div class="umgrid"><label>'+t('Position','الوظيفة')+'<select id="job32">'+Object.entries(titles32).filter(([k])=>admin30()||k!=='department').reverse().map(([k,v])=>'<option value="'+k+'">'+t(...v)+'</option>').join('')+'</select></label><label>'+t('Department / team','القسم / الفريق')+'<select id="unit32" required></select></label></div><p id="scope32"></p><h3>'+t('Direct assignments','إسناد مشاريع مباشرة')+'</h3><div class="umgrid">'+projects.filter(p=>p.is_active===true).map(p=>check('um'+p.id,p.project_name)).join('')+'</div><details><summary>'+t('Additional permissions','صلاحيات إضافية')+'</summary>'+check('make32',t('Create project','إنشاء مشروع'))+check('rst32',t('Limited team password resets','تفويض إعادة التعيين لحسابات الفريق المحدودة'))+'</details><button class="primary">'+t('Add user','إضافة المستخدم')+'</button></form>';
+  if(!admin30())$('make32').closest('details').remove();
   function sync(){const r=$('job32').value;
    $('unit32').innerHTML=units.filter(z=>(r==='department'?['department','إدارة','قسم']:['team','فريق']).includes(z.kind.toLowerCase())).map(z=>'<option value="'+E(z.id)+'">'+E(z.label)+'</option>').join('');
-   $('scope32').textContent=$('unit32').value?scope(r)+' · '+t('Only linked projects inherit visibility','الرؤية التلقائية للمشاريع المربوطة فقط'):t('Create a matching unit in Organization first','أنشئ القسم أو الفريق المناسب من الهيكل التنظيمي أولاً')
+   $('scope32').textContent=$('unit32').value?(r==='department'?t('Admin for this department and its projects only','إدارة كاملة لهذا القسم ومشاريعه فقط'):admin30()?scope(r):t('Selected projects in this department','المشاريع المحددة داخل القسم')):t('Create a matching unit in Organization first','أنشئ القسم أو الفريق المناسب من الهيكل التنظيمي أولاً')
   }
   $('job32').onchange=sync;sync();
   $('add32').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('button');btn.disabled=true;
-   try{const body={name:$('full32').value,alias:$('alias32').value,phone:$('mobile32').value,email:$('mail32').value,password:$('pass32').value,unit:$('unit32').value,job:$('job32').value,projects:projects.filter(p=>$('um'+p.id)?.checked).map(p=>p.id),create:$('make32').checked,reset:$('rst32').checked};
+   try{const body={name:$('full32').value,alias:$('alias32').value,phone:$('mobile32').value,email:$('mail32').value,password:$('pass32').value,unit:$('unit32').value,job:$('job32').value,projects:projects.filter(p=>$('um'+p.id)?.checked).map(p=>p.id),create:admin30()&&$('make32').checked,reset:admin30()&&$('rst32').checked};
     $('pass32').value='';if(!(await people32('create',body))?.saved)throw Error('Check account');d.close();users11()
    }catch(err){status.textContent=err.message;btn.disabled=false}}
  }
@@ -992,7 +993,7 @@ async function usersLegacy32(){
 
 
 
-const render11A=render;render=function(){render11A();if(!active||tab!=='Model Assignment'||profile.role!=='super_admin')return;
+const render11A=render;render=function(){render11A();if(!active||tab!=='Model Assignment'||!projectAdmin33())return;
 const old=$('main').querySelector('form[data-action="assign"]');if(old)old.remove();
 const f=document.createElement('form');f.className='editform';f.innerHTML='<h3>Assign model and device type</h3><label>Model<select name="model" required></select></label><label>Category<select name="category" required></select></label><label>Device type<select name="type"></select></label><button>Save assignment</button><p role="status"></p>';$('main').append(f);
 const m=f.elements.model,c=f.elements.category,t=f.elements.type;const options=(el,items)=>{el.replaceChildren(new Option('Select…',''),...items.map(x=>new Option(x[1],x[0])))};
@@ -1043,7 +1044,7 @@ const render12C=render;
 render=function(){render12C();if(!active)return;let pid=active.id,main=$('main');if(!(data.inventory||[]).length&&(profile.role==='super_admin'||!myPerm11()?.category_restricted)&&!['Overall','Projects','Buildings','Master Inventory','Non-Serialized Items','Export'].includes(tab)){main.innerHTML='<h2>Initial Inventory Required</h2><p>Import ModelName and Serial before starting execution.</p><button onclick="go(\'Master Inventory\')">Open Master Inventory</button>';return}if(tab==='Non-Serialized Items'){main.innerHTML='<h2>Non-Serialized Items</h2><p>Read only — excluded from execution and progress.</p><input id="nsSearch" placeholder="Search model"><div id="nsRows">Loading…</div>';let search=$('nsSearch'),target=$('nsRows');rows('titan_non_serialized','&project_id=eq.'+pid).then(a=>{if(!target.isConnected||active?.id!==pid)return;let m=new Map();for(let x of a)m.set(x.model,(m.get(x.model)||0)+x.quantity);let list=[...m].sort((a,b)=>a[0].localeCompare(b[0]));let show=()=>target.innerHTML=table(['Model','Quantity'],list.filter(x=>x[0].includes(search.value.toLowerCase())));search.oninput=show;show();if(exportAllowed12()){let b=document.createElement('button');b.textContent='Export non-serialized (.xlsx)';b.onclick=async()=>{try{if(active?.id!==pid)return;let fresh=await rows('titan_non_serialized','&project_id=eq.'+pid);let perms=await rows('titan_project_permissions','&project_id=eq.'+pid);if(active?.id!==pid||!(profile.role==='super_admin'||perms.some(x=>x.user_id===profile.user_id&&x.can_export)))return;let sums=new Map();for(let x of fresh)sums.set(x.model,(sums.get(x.model)||0)+x.quantity);await download12({'Non-Serialized Items':[['Model','Quantity'],...sums]},'TITAN-Non-Serialized')}catch(e){alert(e.message)}};main.append(b)}}).catch(e=>target.textContent=e.message)}};
 const render12D=render;
 render=function(){render12D();if(!active)return;const pid=active.id,main=$('main'),cats=(data.categories||[]).filter(c=>c.active);const opts=(a)=>a.map(x=>`<option value="${E(x.category_key)}">${E(x.display_name)}</option>`).join('');
-if(tab==='Model Assignment'&&(data.inventory||[]).length){const groups=new Map();for(const i of data.inventory){const k=i.model.toLowerCase();if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i)}main.innerHTML='<h3>Model quantities</h3><p>Assign system and spare quantity. Device type is optional.</p><div id="assignD"></div>';const target=$('assignD');for(const list of [...groups.values()].sort((a,b)=>a[0].model.localeCompare(b[0].model))){const i=list[0],total=list.length,sp=list.filter(x=>x.spare).length;const f=document.createElement('form');f.className='editform';f.innerHTML=`<details><summary>${E(i.model)} — Total ${total}</summary>${list.map(x=>E(x.serial)).join('<br>')}</details><label>Main <output>${total-sp}</output></label><label>Spare <input name="spare" type="number" min="0" max="${total}" step="1" value="${sp}" required></label><label>System <select name="cat" required><option value="">Select…</option>${opts(cats)}</select></label><label>Device type <select name="type"></select></label><button>Save assignment</button><p role="status"></p>`;target.append(f);const c=f.elements.cat,t=f.elements.type,s=f.elements.spare;c.value=i.category;const types=()=>{t.replaceChildren(new Option('Not Assigned',''),...(data.device_types||[]).filter(x=>x.active&&x.base_category===c.value).map(x=>new Option(x.display_name,x.type_key)))};types();t.value=i.type_key||'';c.onchange=types;s.oninput=()=>f.querySelector('output').textContent=total-Number(s.value);if(profile.role!=='super_admin')for(const x of f.querySelectorAll('input,select,button'))x.disabled=true;f.onsubmit=async e=>{e.preventDefault();if(busy||active?.id!==pid)return;busy=true;try{await rpc('titan_assign_model_quantities',{p_project:pid,p_model:i.model,p_category:c.value,p_type:t.value||null,p_spare_qty:Number(s.value)});if(!await reloadCurrent(pid))return;go('Model Assignment')}catch(e){f.querySelector('[role=status]').textContent=e.message}finally{busy=false}}}}
+if(tab==='Model Assignment'&&(data.inventory||[]).length){const groups=new Map();for(const i of data.inventory){const k=i.model.toLowerCase();if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i)}main.innerHTML='<h3>Model quantities</h3><p>Assign system and spare quantity. Device type is optional.</p><div id="assignD"></div>';const target=$('assignD');for(const list of [...groups.values()].sort((a,b)=>a[0].model.localeCompare(b[0].model))){const i=list[0],total=list.length,sp=list.filter(x=>x.spare).length;const f=document.createElement('form');f.className='editform';f.innerHTML=`<details><summary>${E(i.model)} — Total ${total}</summary>${list.map(x=>E(x.serial)).join('<br>')}</details><label>Main <output>${total-sp}</output></label><label>Spare <input name="spare" type="number" min="0" max="${total}" step="1" value="${sp}" required></label><label>System <select name="cat" required><option value="">Select…</option>${opts(cats)}</select></label><label>Device type <select name="type"></select></label><button>Save assignment</button><p role="status"></p>`;target.append(f);const c=f.elements.cat,t=f.elements.type,s=f.elements.spare;c.value=i.category;const types=()=>{t.replaceChildren(new Option('Not Assigned',''),...(data.device_types||[]).filter(x=>x.active&&x.base_category===c.value).map(x=>new Option(x.display_name,x.type_key)))};types();t.value=i.type_key||'';c.onchange=types;s.oninput=()=>f.querySelector('output').textContent=total-Number(s.value);if(!projectAdmin33())for(const x of f.querySelectorAll('input,select,button'))x.disabled=true;f.onsubmit=async e=>{e.preventDefault();if(busy||active?.id!==pid)return;busy=true;try{await rpc('titan_assign_model_quantities',{p_project:pid,p_model:i.model,p_category:c.value,p_type:t.value||null,p_spare_qty:Number(s.value)});if(!await reloadCurrent(pid))return;go('Model Assignment')}catch(e){f.querySelector('[role=status]').textContent=e.message}finally{busy=false}}}}
 if(tab==='Non-Serialized Items'){main.innerHTML='<h3>Non-Serialized Items</h3><p>Installation quantities by system — separate from serialized progress.</p><input id="searchD" placeholder="Search model"><div id="nsD">Loading…</div>';const target=$('nsD'),search=$('searchD');Promise.all([rows('titan_non_serialized','&project_id=eq.'+pid),rows('titan_non_serial_allocations','&project_id=eq.'+pid)]).then(([a,b])=>{if(!target.isConnected||active?.id!==pid)return;const sums=new Map();for(const x of a)sums.set(x.model,(sums.get(x.model)||0)+x.quantity);const restricted=profile.role!=='super_admin'&&myPerm11()?.category_restricted;const show=()=>{target.replaceChildren();for(const [model,total] of [...sums].sort()){if(!model.toLowerCase().includes(search.value.toLowerCase()))continue;const alloc=b.filter(x=>x.model===model),used=alloc.reduce((n,x)=>n+x.installed,0);const f=document.createElement('form');f.className='editform';f.innerHTML=`<b>${E(model)}</b><span>Total: ${total} | Installed${restricted?' (visible)':''}: ${used}${restricted?'':` | Remaining: ${total-used}`}</span><p>${alloc.map(x=>E(categoryName(x.category))+': '+x.installed).join(' · ')}</p><label>System <select name="cat" required><option value="">Select…</option>${opts(cats.filter(x=>allowed11('install',x.category_key)))}</select></label><label>Installed quantity in selected system <input name="qty" type="number" min="0" max="${total}" step="1" required></label><button>Save</button><p role="status"></p>`;target.append(f);f.elements.cat.onchange=()=>f.elements.qty.value=alloc.find(x=>x.category===f.elements.cat.value)?.installed||0;f.onsubmit=async e=>{e.preventDefault();if(busy||active?.id!==pid)return;busy=true;try{await rpc('titan_save_non_serial_install',{p_project:pid,p_model:model,p_category:f.elements.cat.value,p_installed:Number(f.elements.qty.value)});render()}catch(e){f.querySelector('[role=status]').textContent=e.message}finally{busy=false}}} };search.oninput=show;show();if(exportAllowed12()){const btn=document.createElement('button');btn.textContent='Export non-serialized (.xlsx)';btn.onclick=()=>download12({'Non-Serialized Items':[['Model','Total','System','Installed'],...[...sums].flatMap(([m,q])=>{const l=b.filter(x=>x.model===m);return l.length?l.map(x=>[m,q,x.category,x.installed]):[[m,q,'',0]]})]},'TITAN-Non-Serialized');main.append(btn)}}).catch(e=>target.textContent=e.message)}
 };
 
@@ -1513,7 +1514,9 @@ const demo30=typeof window.TITAN_DEMO==='boolean'&&window.TITAN_DEMO;
 const pages30={board:['Advanced dashboard','لوحة متابعة المشاريع'],plan:['Project planning','الخطة الزمنية'],issue:['Issues & snags','الملاحظات والمشاكل'],test:['Commissioning','الاختبارات والاعتماد'],sync:['Field work & sync','العمل الميداني والمزامنة'],report:['Reports & handover','التقارير والتسليم'],audit:['Activity log','سجل التعديلات']};
 const title30=k=>L(...pages30[k]);
 const admin30=()=>profile?.role==='super_admin';
-const allowed30=k=>active&&profile?.is_active&&({board:canDashboard(),audit:admin30(),report:rights31.managed?may31('reports',active.id):exportAllowed12(),sync:profile.role!=='viewer'}[k]??true);
+const peopleAdmin33=()=>admin30()||!!(profile?.is_active&&profile.role==='engineer'&&rights31?.departmentAdmin);
+const projectAdmin33=()=>admin30()||!!(peopleAdmin33()&&active?.id&&rights31.projects?.[active.id]?.includes('view'));
+const allowed30=k=>active&&profile?.is_active&&({board:canDashboard(),audit:projectAdmin33(),report:rights31.managed?may31('reports',active.id):exportAllowed12(),sync:profile.role!=='viewer'}[k]??true);
 function nav30(){
  if(!active)return;
  const group=document.createElement('div');group.className='navgroup17c';
@@ -1660,7 +1663,7 @@ async function open30(page,note=''){
  if(page==='board'){
   box.innerHTML='<div class="banner hero30"><small>'+L('PROJECT PROGRESS','تقدم أعمال المشروع')+'</small><h1 dir="auto">'+E(project.project_name)+'</h1><div>'+L('Overall progress','الإنجاز الكلي')+' · '+summary.value+'%</div></div>'+cards+wrap(L('Progress by system','إنجاز الأنظمة'),grid(heads,systems)+'<p>'+def+'</p>')+'<div class="portfolio30"></div>';
   const portfolio=[];
-  for(const pr of (admin30()?projects:[project])){
+  for(const pr of (projectAdmin33()?projects:[project])){
    if(!here())return;
    const id=pr.id,filter='&project_id=eq.'+encodeURIComponent(id);
    const d=id===pid?snapshot:await Promise.all(['inventory','devices'].map(t=>rows('titan_'+t,filter))).then(([inventory,devices])=>({inventory,devices}));
@@ -1696,7 +1699,7 @@ async function open30(page,note=''){
  if(!here())return;
  say(note||(!navigator.onLine?L('Offline · Only previously loaded records are shown.','غير متصل · تظهر فقط السجلات المحملة سابقًا.'):''));
  if(page==='report'){
-  const logs=admin30()?await rows('titan_events30','&project_id=eq.'+pid):[];
+  const logs=projectAdmin33()?await rows('titan_events30','&project_id=eq.'+pid):[];
   if(!here())return;
   const today=new Date(),local=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
   box.innerHTML='<div class="filter30"><select aria-label="'+L('Period','الفترة')+'">'+options([['day',L('Daily','يومي')],['week',L('Weekly','أسبوعي')],['month',L('Monthly','شهري')],['all',L('Handover','التسليم النهائي')]])+'</select><input aria-label="'+L('Date','التاريخ')+'" type="date" value="'+local(today)+'">'+button('excel','Excel','إكسل')+button('print','Print / PDF','طباعة / PDF')+'</div><div class="paper30"></div>';
@@ -1722,10 +1725,10 @@ async function open30(page,note=''){
    const deviceLines=snapshot.inventory.map(i=>{const d=devices[i.id]||{};return [i.model,i.serial,systemName(i.category),d.device_id,d.supply_status==='Supplied'?heads[2]:'—',d.install_status==='Installed'?heads[3]:'—',d.registered?heads[4]:'—',d.mac,d.ip,i.spare?L('Yes','نعم'):L('No','لا')]});
    const testHeads=[L('Device','الجهاز'),L('Mounting','التثبيت'),L('Power','الطاقة'),L('Function','التشغيل'),workHeads[4],workHeads[5]];
    const tests=work.filter(x=>x.kind==='test').map(x=>[x.payload.title,...x.payload.checks,state30(x.payload.state),clock30(x.updated_at)]);
-   sheets={Summary:[info,heads,...systems,line(L('Total','الإجمالي'),summary)],Plan:[planHeads,...plans],Activity:[workHeads,...workLines],...(admin30()?{Movements:[eventHeads,...movement]}:{}),...(p==='all'?{Inventory:[deviceHeads,...deviceLines],Commissioning:[testHeads,...tests]}:{})};
+   sheets={Summary:[info,heads,...systems,line(L('Total','الإجمالي'),summary)],Plan:[planHeads,...plans],Activity:[workHeads,...workLines],...(projectAdmin33()?{Movements:[eventHeads,...movement]}:{}),...(p==='all'?{Inventory:[deviceHeads,...deviceLines],Commissioning:[testHeads,...tests]}:{})};
    q('.paper30').innerHTML='<h2>TITAN · '+E(project.project_name)+'</h2><p>'+E(range)+' · '+L('Generated','وقت الإصدار')+' '+E(info[2])+'</p>'+
    wrap(L('Current progress snapshot','موقف التنفيذ الحالي'),grid(heads,[...systems,line(L('Total','الإجمالي'),summary)])+'<p>'+def+'</p>')+
-   (admin30()?wrap(L('Recorded transitions in period · since audit activation','عمليات الفترة المسجلة منذ تفعيل السجل'),grid(eventHeads,movement)):'')+
+   (projectAdmin33()?wrap(L('Recorded transitions in period · since audit activation','عمليات الفترة المسجلة منذ تفعيل السجل'),grid(eventHeads,movement)):'')+
    wrap(L('Current plan','الخطة الحالية'),grid(planHeads,plans))+wrap(L('Records last updated in period','السجلات التي كان آخر تحديث لها داخل الفترة'),grid(workHeads,workLines))+
    (p==='all'?wrap(title30('test'),grid(testHeads,tests))+wrap(L('Inventory schedule','كشف الأجهزة'),grid(deviceHeads,deviceLines))+'<p>'+L('Delivered by ____________       Received by ____________','سلّم ____________      استلم ____________')+'</p>':'');
   }
@@ -1947,7 +1950,7 @@ function scPanel(host,pid){
     make(line,'small',t('Review sync queue','راجع قائمة المزامنة'));return
    }
    if(!d.mac&&allowed11('register','CCTV'))button(t('Add MAC','إضافة MAC'),'add');
-   if(!local&&admin30())button(t('Correct suffix','تصحيح آخر الرموز'),'correct')
+   if(!local&&projectAdmin33())button(t('Correct suffix','تصحيح آخر الرموز'),'correct')
   }
   for(const d of (filter.checked?missing:cams))row(d,false);
   for(const {args:a,error} of pending){
@@ -2041,7 +2044,7 @@ function scanLive(panel,pid,valid){
   q('.camInfo').textContent=summary;
   save.textContent=cam?t('Confirm installation','تأكيد التركيب'):t('Save photo evidence only','حفظ الصورة فقط');
   selection={f,s,label,loc,d,m,summary,occupied,cam,skip,noSuffix,serial:item?.i.serial};
-  save.disabled=!!(r.saved||busy||!accept.checked||!good||!loc||!allowed11('install',sys.value)||cam&&(!d||d.registered||d.supply_status!=='Supplied'||item.ambiguous||conflict||occupied&&!admin30()||blockedSkip||!skip&&(!m||!m.endsWith(s)||item.full&&item.full!==m)||d.mac_suffix&&mac30(d.mac_suffix)!==(s||m.slice(-4))||occupied&&(!s||d.sc07_ref)))
+  save.disabled=!!(r.saved||busy||!accept.checked||!good||!loc||!allowed11('install',sys.value)||cam&&(!d||d.registered||d.supply_status!=='Supplied'||item.ambiguous||conflict||occupied&&!projectAdmin33()||blockedSkip||!skip&&(!m||!m.endsWith(s)||item.full&&item.full!==m)||d.mac_suffix&&mac30(d.mac_suffix)!==(s||m.slice(-4))||occupied&&(!s||d.sc07_ref)))
  }
  function fill(){
   const r=current();q('.review').hidden=!r;if(!r)return;
@@ -2128,7 +2131,7 @@ function liveProjects(){
  if(tab!=='Projects')return;
  const panel=document.createElement('section');panel.className='panel liveProjects';
  panel.innerHTML='<h3>'+L('Manage projects','إدارة المشاريع')+'</h3>';
- if(admin30()&&!active){
+ if(peopleAdmin33()&&!active){
   const start=document.createElement('button');start.id='empty32';start.textContent=L('User management','إدارة المستخدمين');start.onclick=users11;panel.append(start)
  }
  for(const p of projects){
@@ -2321,41 +2324,51 @@ async function openOrg31(page='chart',focus=null,initialProject=null){
  }
  const avatar=x=>x.member?.photo?'<img alt="" src="'+E(x.member.photo)+'">':'<i>'+E(x.name?.slice(0,1)||'?')+'</i>';
  function unitEdit(x={},parent=x.parent){
+  if(d.departmentAdmin)return dialog(t('Team','فريق'),input('label',t('Name','الاسم'),x.label)+select('unit',t('Parent','الوحدة الأم'),opts(x.id?units.filter(y=>y.id===parent):units),parent||d.departmentAdmin,false),v=>save({...v,kind:'team',op:'unit',id:x.id}));
   dialog(t('Organizational unit','الوحدة التنظيمية'),input('label',t('Name','الاسم'),x.label)+input('kind',t('Type','النوع'),x.kind||t('Team','فريق'))+select('unit',t('Parent','الوحدة الأم'),opts(units.filter(y=>y.id!==x.id)),parent),v=>save({...v,op:'unit',id:x.id}))
  }
  function employee(x,target=x.member?.unit){
   const m=x.member||{},others=opts(people.filter(y=>y.uid!==x.uid));
-  const box=dialog(x.name,input('label',t('Custom job title','المسمى الوظيفي'),m.title)+select('unit',t('Team / department','الفريق أو القسم'),opts(units),target)+select('manager',t('Reports to','المدير المباشر'),others,m.manager)+select('engineer',t('Supervising engineer','المهندس المشرف'),others,m.engineer)+select('template',t('Permission template','قالب الصلاحيات'),opts(templates),m.template)+select('visibility',t('Project visibility','نطاق المشاريع'),visibility,m.visibility||'assigned',false)+'<label>'+t('Photo','الصورة')+'<input type="file" accept="image/*"></label><p>'+t('Transfers remove previous individual project grants. Review the destination template and access.','النقل يلغي منح المشاريع الفردية السابقة. راجع صلاحيات الوجهة.')+'</p>',async(v,box)=>{
+  if(!root)return dialog(x.name,select('unit',t('Team','فريق'),opts(units.filter(z=>['team','فريق'].includes(z.kind.toLowerCase()))),target,false)+select('manager',t('Reports to','المدير المباشر'),others,m.manager)+select('engineer',t('Supervising engineer','المهندس المشرف'),others,m.engineer),v=>save({...v,id:x.uid,op:'place'}));
+  const appointment=x.role==='engineer'?select('appointment',t('Department administration','إدارة القسم'),[['staff',t('Standard access','صلاحيات عادية')],['department',t('Department manager · this department and its projects only','مدير قسم · القسم ومشاريعه فقط')]],m.title==='department'?'department':'staff',false):'';
+  const box=dialog(x.name,appointment+input('label',t('Custom job title','المسمى الوظيفي'),m.title)+select('unit',t('Team / department','الفريق أو القسم'),opts(units),target)+select('manager',t('Reports to','المدير المباشر'),others,m.manager)+select('engineer',t('Supervising engineer','المهندس المشرف'),others,m.engineer)+select('template',t('Permission template','قالب الصلاحيات'),opts(templates),m.template)+select('visibility',t('Project visibility','نطاق المشاريع'),visibility,m.visibility||'assigned',false)+'<label>'+t('Photo','الصورة')+'<input type="file" accept="image/*"></label><p>'+t('Transfers remove previous individual project grants. Review the destination template and access.','النقل يلغي منح المشاريع الفردية السابقة. راجع صلاحيات الوجهة.')+'</p>',async(v,box)=>{
    let photo=m.photo;const f=box.querySelector('[type=file]').files[0];
    if(f){const im=await createImageBitmap(f),c=document.createElement('canvas');c.width=c.height=180;const size=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-size)/2,(im.height-size)/2,size,size,0,0,180,180);photo=c.toDataURL('image/jpeg',.8);im.close()}
-   await save({...v,photo,id:x.uid,op:'member'})
+   const departmentAdmin=v.appointment==='department';
+   if(departmentAdmin&&!units.some(z=>z.id===v.unit&&['department','إدارة','قسم'].includes(z.kind.toLowerCase())))throw Error(t('Select a department, not a team','اختار القسم نفسه لتعيين مدير القسم'));
+   if(!departmentAdmin&&v.label?.trim()==='department')v.label=null;
+   delete v.appointment;
+   await save({...v,label:departmentAdmin?'department':v.label,visibility:departmentAdmin?'department':v.visibility,departmentAdmin,photo,id:x.uid,op:'member'})
   });
-  get('template',box).onchange=e=>get('visibility',box).value=find(templates,e.target.value)?.visibility||'assigned'
+  const pick=get('appointment',box),title=get('label',box),vis=get('visibility',box);
+  const reflect=()=>{const selected=pick?.value==='department';title.disabled=vis.disabled=selected;if(selected){title.value='department';vis.value='department'}else if(title.value==='department'){title.value='';vis.value='selected'}};
+  if(pick){pick.onchange=reflect;reflect()}
+  get('template',box).onchange=e=>{if(!vis.disabled)vis.value=find(templates,e.target.value)?.visibility||'assigned'}
  }
  function card(x){
   const m=x.member||{},n=people.filter(y=>y.member?.manager===x.uid).length;
-  return '<button class="ocard" draggable="'+root+'" data-person="'+E(x.uid)+'">'+avatar(x)+'<span><b>'+E(x.name)+'</b><small>'+E(m.title||x.role)+' · '+E(unit(m.unit))+'</small><small>'+t('Reports to ','يتبع ')+E(name(m.manager))+' · '+n+' '+t('direct reports','مرؤوسين')+'</small><small>'+x.projects.length+' '+t('projects','مشروع')+' · '+(x.active?t('Active','نشط'):t('Inactive','معطل'))+'</small></span></button>'
+  return '<button class="ocard" draggable="'+root+'" data-person="'+E(x.uid)+'">'+avatar(x)+'<span><b>'+E(x.name)+'</b><small>'+E(m.title==='department'?t('Department manager','مدير قسم'):m.title||x.role)+' · '+E(unit(m.unit))+'</small><small>'+t('Reports to ','يتبع ')+E(name(m.manager))+' · '+n+' '+t('direct reports','مرؤوسين')+'</small><small>'+x.projects.length+' '+t('projects','مشروع')+' · '+(x.active?t('Active','نشط'):t('Inactive','معطل'))+'</small></span></button>'
  }
  function show(x){
   const m=x.member||{},desc=people.filter(y=>[y.member?.manager,y.member?.engineer].includes(x.uid));
   const {box,d:dlg}=liveDialog(x.name);box.className='org31';
-  box.innerHTML=card(x)+'<p>'+E([x.email,x.alias,x.role,h(m.visibility||'assigned'),find(templates,m.template)?.label].filter(Boolean).join(' · '))+'</p><p>'+t('Supervisor / engineer','المشرف / المهندس')+' · '+E(name(m.manager))+' / '+E(name(m.engineer))+'</p><p>'+E(desc.map(y=>y.name).join(' · '))+'</p>'+x.projects.map(id=>'<p>'+E(project(id))+' · '+(d.progress[id]??'—')+'%</p>').join('')+(root?button('edit',t('Edit placement','تعديل التبعية')):'')+button('access',t('Effective permissions','الصلاحيات الفعلية'))+button('activity',t('Performance','الأداء'));
-  if(x.uid!==me&&x.role!=='super_admin'){
+  box.innerHTML=card(x)+'<p>'+E([x.email,x.alias,x.role,h(m.visibility||'assigned'),find(templates,m.template)?.label].filter(Boolean).join(' · '))+'</p><p>'+t('Supervisor / engineer','المشرف / المهندس')+' · '+E(name(m.manager))+' / '+E(name(m.engineer))+'</p><p>'+E(desc.map(y=>y.name).join(' · '))+'</p>'+x.projects.map(id=>'<p>'+E(project(id))+' · '+(d.progress[id]??'—')+'%</p>').join('')+(root||d.departmentAdmin&&x.canManage&&m.visibility==='selected'?button('edit',t('Edit placement','تعديل التبعية')):'')+button('access',t('Effective permissions','الصلاحيات الفعلية'))+button('activity',t('Performance','الأداء'));
+  if(x.uid!==me&&x.role!=='super_admin'&&(!d.departmentAdmin||x.canManage)){
    if(global('edit_user')){box.insertAdjacentHTML('beforeend',button('rename',t('Edit full name','تعديل الاسم')));bind('rename',()=>{dlg.close();dialog(x.name,input('name',t('Full name','الاسم الكامل'),x.name),v=>staff('edit',{...v,id:x.uid}))},box)}
    if(global(x.active?'deactivate':'activate')){box.insertAdjacentHTML('beforeend',button('status',h(x.active?'deactivate':'activate')));bind('status',async()=>{if(confirm(x.name+'?')){await staff(x.active?'disable':'enable',{id:x.uid});dlg.close()}},box)}
   }
   bind('edit',()=>{dlg.close();employee(x)},box);for(const [k,v] of [['access','permissions'],['activity','performance']])bind(k,()=>{dlg.close();openOrg31(v,x.uid)},box)
  }
  if(page==='chart'){
-  body.innerHTML='<div class="otools">'+input('search',t('Search people and teams','بحث في الأفراد والفرق'))+button('open',t('Expand','توسيع'))+button('close',t('Collapse','طي'))+button('minus','−')+button('plus','＋')+((root||d.structure)?button('add',t('New unit','وحدة جديدة')):'')+(global('invite')&&person(me)?.member?.unit?button('invite',h('invite')):'')+(root||projects.some(p=>may31('transfer',p.id))?button('transfer',t('Transfer project','نقل مشروع')):'')+'</div><div class="oscroll"><div class="otree"></div></div>';
+  body.innerHTML='<div class="otools">'+input('search',t('Search people and teams','بحث في الأفراد والفرق'))+button('open',t('Expand','توسيع'))+button('close',t('Collapse','طي'))+button('minus','−')+button('plus','＋')+((root||d.structure)?button('add',t('New unit','وحدة جديدة')):'')+(!d.departmentAdmin&&global('invite')&&person(me)?.member?.unit?button('invite',h('invite')):'')+(root||projects.some(p=>may31('transfer',p.id))?button('transfer',t('Transfer project','نقل مشروع')):'')+'</div><div class="oscroll"><div class="otree"></div></div>';
   const tree=q('.otree');let zoom=1;
   bind('plus',()=>tree.style.zoom=zoom=Math.min(1.6,zoom+.1));bind('minus',()=>tree.style.zoom=zoom=Math.max(.6,zoom-.1));
   bind('open',()=>qa('details').forEach(x=>x.open=true));bind('close',()=>qa('details').forEach(x=>x.open=false));bind('add',()=>unitEdit());
   bind('invite',()=>dialog(t('Invite to my team · no project grant','دعوة لفريقي دون صلاحية مشاريع'),input('name',t('Name','الاسم'))+input('email',t('Email','البريد'),'','email'),v=>staff('invite',v)));
-  bind('transfer',()=>dialog(t('Transfer clears project grants','النقل يلغي منح المشروع'),select('pid',t('Project','المشروع'),opts(projects.filter(p=>may31('transfer',p.id))),null,false)+select('unit',h('unit'),opts(units))+select('manager',t('Manager','المدير'),opts(people))+select('engineer',t('Engineer','المهندس'),opts(people)),v=>save({...v,op:'transfer'})));
+  bind('transfer',()=>dialog(d.departmentAdmin?t('Transfer within department','نقل داخل القسم'):t('Transfer clears project grants','النقل يلغي منح المشروع'),select('pid',t('Project','المشروع'),opts(projects.filter(p=>may31('transfer',p.id))),null,false)+select('unit',h('unit'),opts(units))+select('manager',t('Manager','المدير'),opts(people))+select('engineer',t('Engineer','المهندس'),opts(people)),v=>save({...v,op:'transfer'})));
   const branch=(x,filter)=>{
    const own=people.filter(y=>y.member?.unit===x.id),children=units.filter(y=>y.parent===x.id);
-   return '<details open data-node="'+x.id+'"><summary>'+E(x.label)+' <small>'+E(x.kind)+' · '+own.length+'</small></summary>'+((root||d.structure)?button('e'+x.id,t('Edit / move','تعديل أو نقل'))+button('n'+x.id,t('Add child','إضافة فرع')):'')+(root?button('r'+x.id,t('Remove','إزالة')):'')+'<div class="ocards">'+own.map(card).join('')+'</div>'+children.map(y=>branch(y,filter)).join('')+'</details>'
+   return '<details open data-node="'+x.id+'"><summary>'+E(x.label)+' <small>'+E(x.kind)+' · '+own.length+'</small></summary>'+((root||d.structure)?(d.departmentAdmin&&!['team','فريق'].includes(x.kind.toLowerCase())?'':button('e'+x.id,t('Edit / move','تعديل أو نقل')))+button('n'+x.id,t('Add child','إضافة فرع')):'')+(root||d.departmentAdmin&&['team','فريق'].includes(x.kind.toLowerCase())?button('r'+x.id,t('Remove','إزالة')):'')+'<div class="ocards">'+own.map(card).join('')+'</div>'+children.map(y=>branch(y,filter)).join('')+'</details>'
   };
   function draw(){
    const term=get('search').value.trim().toLowerCase();
@@ -2383,8 +2396,8 @@ async function openOrg31(page='chart',focus=null,initialProject=null){
    area.innerHTML=groups.map(([label,ks],i)=>'<details open><summary>'+label+'</summary>'+button('all'+i,t('Select all','تحديد الكل'))+button('none'+i,t('Clear','مسح'))+ks.split(' ').map(k=>{
     const v=effective[k],scope=(k==='create'||k==='structure')?!pid:['delete','transfer'].includes(k)?pid&&subject==='user':k==='view'?pid:true;
     const special=['invite','edit_user','activate','deactivate'].includes(k);
-    const valid=(subject!=='user'||person(id)?.member&&person(id)?.role!=='super_admin')&&(!special||root&&subject==='user'&&!pid&&get('effect').value!=='delegate')&&scope&&(!cat||'view issue install register fields camera commissioning testing maintenance configuration cabling task issue_report submit review approve reject rework reopen planning status history resolve photo approve_commissioning approve_handover'.split(' ').includes(k))&&(root||subject==='unit'||v?.canGive);
-    const sources=v?.sources.map(r=>[h(r.effect),h(r.source),r.source==='unit'?unit(r.target):r.source==='template'?find(templates,r.target)?.label:'',r.project?project(r.project):t('Global','عام'),r.category].filter(Boolean).join(' · ')).join(' / ');
+    const valid=(!d.departmentAdmin||pid&&!['delete','transfer','members','performance','structure','create'].includes(k))&&(subject!=='user'||person(id)?.member&&person(id)?.role!=='super_admin')&&(!special||root&&subject==='user'&&!pid&&get('effect').value!=='delegate')&&scope&&(!cat||'view issue install register fields camera commissioning testing maintenance configuration cabling task issue_report submit review approve reject rework reopen planning status history resolve photo approve_commissioning approve_handover'.split(' ').includes(k))&&(root||subject==='unit'||v?.canGive);
+    const sources=v?.departmentAdmin?t('Department manager within scope','مدير قسم داخل النطاق'):v?.sources.map(r=>[h(r.effect),h(r.source),r.source==='unit'?unit(r.target):r.source==='template'?find(templates,r.target)?.label:'',r.project?project(r.project):t('Global','عام'),r.category].filter(Boolean).join(' · ')).join(' / ');
     return '<label class="ocap"><input type="checkbox" value="'+k+'" '+(valid?'':'disabled')+'><b>'+h(k)+'</b><span>'+(!v?'':(v.allowed?'✓ ':'— ')+(v.canGive?t('Delegable','قابل للتفويض'):'')+' '+E(sources||''))+'</span></label>'
    }).join('')+'</details>').join('');
    qa('.omatrix details').forEach((el,i)=>{for(const [op,on] of [['all',true],['none',false]])bind(op+i,()=>el.querySelectorAll('input:enabled').forEach(x=>x.checked=on))});
@@ -2507,7 +2520,7 @@ const resume32=(()=>{
   if(route.kind==='tab'&&page!==tab&&[...$('nav').querySelectorAll('[data-tab]')].some(b=>b.dataset.tab===page))await go(page);
   else if(route.kind==='delivery'&&Object.hasOwn(pages30,page)&&allowed30(page))await open30(page);
   else if(route.kind==='org'&&['chart','permissions','performance'].includes(page))await openOrg31(page);
-  else if(route.kind==='users'&&admin30())await users11();
+  else if(route.kind==='users'&&peopleAdmin33())await users11();
   else if(route.kind==='settings'&&active&&may31('settings',active.id))await settings();
   else if(route.kind==='tab')render()
  }
