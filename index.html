@@ -771,7 +771,16 @@ async function users11(){
  try{[people,org]=await Promise.all([people32('list'),org31({op:'list'})])}catch(e){root.textContent=e.message;return}
  if(!root.isConnected||profile.user_id!==me||(!admin30()&&(!org.departmentAdmin||org.departmentAdmin!==rights31.departmentAdmin)))return;
  const units=org.units,unit=id=>units.find(u=>u.id===id),label=id=>unit(id)?.label||'—';
- const job=u=>u.root?'Super Admin':u.reportingOnly?(u.title==='engineer'?t('Engineer','مهندس'):t('Viewer','مشاهد')):titles32[u.title]?t(...titles32[u.title]):u.title||'—';
+ const specialties26={
+  tech_install:['Installation','تركيب'],tech_cabling:['Cabling','كابلات'],tech_commission:['Commissioning and testing','تشغيل واختبارات'],tech_maintenance:['Maintenance','صيانة'],tech_custom:['Custom','مخصص']
+ };
+ const techLabel26=u=>{
+  const member=org.people?.find(x=>x.uid===u.id)?.member;
+  const name=org.templates?.find(x=>x.id===member?.template)?.label;
+  const key=({'Installation Technician':'tech_install','Cabling Technician':'tech_cabling','Commissioning Technician':'tech_commission','Maintenance Technician':'tech_maintenance','Custom Technician':'tech_custom'})[name];
+  return t('Technician','فني')+(key?' · '+t(...specialties26[key]):'')
+ };
+ const job=u=>u.root?'Super Admin':u.reportingOnly?(u.title==='engineer'?t('Engineer','مهندس'):t('Viewer','مشاهد')):u.title==='technician'?techLabel26(u):titles32[u.title]?t(...titles32[u.title]):u.title||'—';
  const scope=r=>r==='team'?t('Team projects','مشاريع الفريق'):r==='department'?t('Department projects','مشاريع القسم'):t('Assigned only','المسندة فقط');
  root.innerHTML='<div class="umbar"><h2>'+(admin30()?t('User management','إدارة المستخدمين'):t('Department administration','إدارة القسم')+' · '+E(label(org.departmentAdmin)))+'</h2><button class="primary" id="new32">+ '+t('Add user','إضافة مستخدم')+'</button><button id="team32">'+t('New team','فريق جديد')+'</button><button id="old32">'+t('Invite & legacy access','الدعوات والصلاحيات السابقة')+'</button><button id="org32">'+t('Organization','الهيكل التنظيمي')+'</button></div><div class="umbar"><input id="search32" placeholder="'+t('Name, username or phone','الاسم أو اليوزر أو الموبايل')+'"><select id="filter32"><option value="">'+t('All teams','كل الفرق')+'</option>'+units.map(z=>'<option value="'+E(z.id)+'">'+E(z.label)+'</option>').join('')+'</select></div><div id="people32"></div>';
  $('team32').onclick=()=>{
@@ -806,7 +815,7 @@ async function users11(){
       try{
        const args={op:'rule',subject:'user',id:u.id,pid,keys:['view'],effect:'allow'};
        const rights=await org31({op:'effective',id:u.id,pid});
-       if(!admin30()&&rights31.departmentAdmin&&rights.view?.canGive&&scopedTeam24(rights)){
+       if(hasJob26(rights)||(!admin30()&&rights31.departmentAdmin&&rights.view?.canGive&&scopedTeam24(rights))){
         if(!d.open||profile?.user_id!==me)return;
         d.close();return await openOrg31('permissions',u.id,pid)
        }
@@ -825,13 +834,34 @@ async function users11(){
   const field=(id,txt,type='text',attrs='')=>'<label>'+txt+'<input id="'+id+'" type="'+type+'" '+attrs+'></label>';
   box.innerHTML='<form id="add32" autocomplete="off"><div class="umgrid">'+field('full32',t('Full name','الاسم بالكامل'),'text','required maxlength="100"')+field('alias32',t('Username','اسم المستخدم'),'text','required dir=ltr pattern="[A-Za-z][A-Za-z0-9._\\-]{2,31}"')+field('mobile32',t('Mobile (optional)','الموبايل (اختياري)'),'tel','dir=ltr')+field('mail32',t('Email (optional)','البريد (اختياري)'),'email','dir=ltr')+'</div>'+field('pass32',t('Temporary password','كلمة سر مؤقتة'),'password','autocomplete=new-password required')+'<small>'+t('Change required within 24 hours','تغيير كلمة السر مطلوب خلال ٢٤ ساعة')+'</small><div class="umgrid"><label>'+t('Position','الوظيفة')+'<select id="job32">'+Object.entries(titles32).filter(([k])=>admin30()||k!=='department').reverse().map(([k,v])=>'<option value="'+k+'">'+t(...v)+'</option>').join('')+'</select></label><label>'+t('Department / team','القسم / الفريق')+'<select id="unit32" required></select></label></div><p id="scope32"></p><h3>'+t('Direct assignments','إسناد مشاريع مباشرة')+'</h3><div class="umgrid">'+projects.filter(p=>p.is_active===true).map(p=>check('um'+p.id,p.project_name)).join('')+'</div><details><summary>'+t('Additional permissions','صلاحيات إضافية')+'</summary>'+check('make32',t('Create project','إنشاء مشروع'))+check('rst32',t('Limited team password resets','تفويض إعادة التعيين لحسابات الفريق المحدودة'))+'</details><button class="primary">'+t('Add user','إضافة المستخدم')+'</button></form>';
   if(!admin30())$('make32').closest('details').remove();
-  function sync(){const r=$('job32').value;
+  $('unit32').closest('label').insertAdjacentHTML('beforebegin','<label id="wrap26">'+t('Technician specialty','تخصص الفني')+'<select id="specialty26"><option value="">'+t('Select a specialty','اختر التخصص')+'</option>'+Object.entries(specialties26).map(([k,v])=>'<option value="'+k+'">'+E(t(...v))+'</option>').join('')+'</select></label>');
+  function describe26(){
+   const role=$('job32').value, tech=$('specialty26').value;
+   const hints={
+    senior:['Dashboard, inventory, installation, registration, camera, photos, drawings, planning, testing, commissioning, submission and review. Approval requires a separate grant.','لوحة المتابعة والمخزون والتركيب والتسجيل والكاميرا والصور والرسومات والتخطيط والاختبار والتشغيل والإرسال والمراجعة. الاعتماد يحتاج تفويضًا منفصلًا.'],
+    junior:['Dashboard, inventory, installation, registration, camera, photos, drawings and submission. Testing and commissioning require delegation.','لوحة المتابعة والمخزون والتركيب والتسجيل والكاميرا والصور والرسومات والإرسال. الاختبارات والتشغيل بتفويض.'],
+    tech_install:['Inventory, installation, registration, drawings, matching and status.','المخزون والتركيب والتسجيل والرسومات والمطابقة والحالة.'],
+    tech_cabling:['Cabling and drawings.','الكابلات والرسومات.'],
+    tech_commission:['Inventory, status, commissioning and testing.','المخزون والحالة والتشغيل والاختبار.'],
+    tech_maintenance:['Inventory, maintenance and status.','المخزون والصيانة والحالة.'],
+    tech_custom:['Additional operations are selected per project.','تُحدَّد العمليات الإضافية لكل مشروع.']
+   };
+   if(!$('unit32').value||!['senior','junior','technician'].includes(role))return;
+   const details=hints[role==='technician'?tech:role];
+   $('scope32').textContent=t('Assigned projects only. ','المشاريع المسندة فقط. ')+(details?t(...details):t('Select a specialty.','اختر تخصص الفني.'))+(role==='technician'&&tech?t(' Includes camera, photos and submission. Camera installation also needs installation permission.',' يشمل الكاميرا والصور والإرسال. تركيب الكاميرا يتطلب إذن التركيب أيضًا.'):'');
+  }
+  $('specialty26').onchange=describe26;
+  function sync(){const r=$('job32').value,prevUnit=$('unit32').value;
+   $('wrap26').style.display=r==='technician'?'':'none';
+   $('specialty26').required=r==='technician';$('specialty26').disabled=r!=='technician';
    $('unit32').innerHTML=units.filter(z=>(r==='department'?['department','إدارة','قسم']:['team','فريق']).includes(z.kind.toLowerCase())).map(z=>'<option value="'+E(z.id)+'">'+E(z.label)+'</option>').join('');
    $('scope32').textContent=$('unit32').value?(r==='department'?t('Admin for this department and its projects only','إدارة كاملة لهذا القسم ومشاريعه فقط'):r==='team'?t('Team Leader template · assigned projects only. Project creation requires a separate grant.','قالب قائد الفريق · المشاريع المسندة فقط. إنشاء المشاريع يحتاج إذنًا مستقلًا.'):admin30()?scope(r):t('Selected projects in this department','المشاريع المحددة داخل القسم')):t('Create a matching unit in Organization first','أنشئ القسم أو الفريق المناسب من الهيكل التنظيمي أولاً')
+   if([...$('unit32').options].some(o=>o.value===prevUnit))$('unit32').value=prevUnit;
+   describe26();
   }
   $('job32').onchange=sync;sync();
   $('add32').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('button');btn.disabled=true;
-   try{const body={name:$('full32').value,alias:$('alias32').value,phone:$('mobile32').value,email:$('mail32').value,password:$('pass32').value,unit:$('unit32').value,job:$('job32').value,projects:projects.filter(p=>$('um'+p.id)?.checked).map(p=>p.id),create:admin30()&&$('make32').checked,reset:admin30()&&$('rst32').checked};
+   try{const body={name:$('full32').value,alias:$('alias32').value,phone:$('mobile32').value,email:$('mail32').value,password:$('pass32').value,unit:$('unit32').value,job:$('job32').value==='technician'?$('specialty26').value:$('job32').value,projects:projects.filter(p=>$('um'+p.id)?.checked).map(p=>p.id),create:admin30()&&$('make32').checked,reset:admin30()&&$('rst32').checked};
     $('pass32').value='';if(!(await people32('create',body))?.saved)throw Error('Check account');d.close();users11()
    }catch(err){status.textContent=err.message;btn.disabled=false}}
  }
@@ -2243,6 +2273,7 @@ function drawingRights31(pid){
  const manage=view&&profile.role==='engineer'&&rows[0].can_manage_drawings===true;
  return {view,upload:manage&&allows('drawing_upload'),remove:manage&&allows('drawing_delete'),restore:manage&&allows('drawing_restore')};
 }
+function hasJob26(matrix){return Object.values(matrix||{}).some(v=>v?.sources?.some(s=>s.source==='job'))}
 function scopedTeam24(matrix){
  return ['members','performance','dashboard'].every(k=>{
   const s=matrix?.[k]?.sources;
@@ -2419,7 +2450,9 @@ async function openOrg31(page='chart',focus=null,initialProject=null){
    const effective=subject==='user'&&id?await org31({op:'effective',id,pid,cat}):{};
    if(g!==generation)return;
    msg.textContent=subject==='user'&&!person(id)?.member?t('Legacy profile. Use Edit placement to enroll before assigning rules.','ملف سابق. عدّل التبعية أولًا لتفعيل الصلاحيات.'):subject==='user'&&person(id)?.role==='super_admin'?t('Protected Super Admin','مسؤول محمي'):t('Choose the scope and decision, select permissions, then preview.','حدد النطاق والقرار ثم اختر الصلاحيات وراجعها.');
-   if(d.departmentAdmin&&pid&&subject==='user'&&effective.view?.canGive&&scopedTeam24(effective)){
+   if(pid&&subject==='user'&&hasJob26(effective)){
+    msg.textContent=t('Job defaults require project view. Deny restricts a default. Clear removes your decision. Explicit denials take priority. Preview before saving.','صلاحيات الوظيفة تحتاج رؤية المشروع. اختر منع لإيقاف صلاحية افتراضية، أو مسح لإزالة قرارك. للمنع الصريح الأولوية. راجع الاختيارات قبل الحفظ.');
+   }else if(d.departmentAdmin&&pid&&subject==='user'&&effective.view?.canGive&&scopedTeam24(effective)){
     msg.textContent=t('Team Leader · choose project view and work permissions. Explicit denials take priority. Preview and confirm to save.',
       'قائد الفريق · اختر رؤية المشروع وصلاحيات العمل. المنع الصريح له الأولوية. راجع الاختيارات وأكّد الحفظ.');
    }
@@ -2427,7 +2460,7 @@ async function openOrg31(page='chart',focus=null,initialProject=null){
     const v=effective[k],scope=(k==='create'||k==='structure')?!pid:['delete','transfer'].includes(k)?pid&&subject==='user':k==='view'?pid:true;
     const special=['invite','edit_user','activate','deactivate'].includes(k);
     const valid=(!d.departmentAdmin||pid&&!['delete','transfer','members','performance','structure','create'].includes(k))&&(subject!=='user'||person(id)?.member&&person(id)?.role!=='super_admin')&&(!special||root&&subject==='user'&&!pid&&get('effect').value!=='delegate')&&scope&&(!cat||'view issue install register fields camera commissioning testing maintenance configuration cabling task issue_report submit review approve reject rework reopen planning status history resolve photo approve_commissioning approve_handover'.split(' ').includes(k))&&(root||subject==='unit'||v?.canGive);
-    const sources=v?.departmentAdmin?t('Department manager within scope','مدير قسم داخل النطاق'):v?.sources.map(r=>[h(r.effect),h(r.source),r.source==='unit'?unit(r.target):r.source==='template'?find(templates,r.target)?.label:'',r.project?project(r.project):t('Global','عام'),r.category].filter(Boolean).join(' · ')).join(' / ');
+    const sources=v?.departmentAdmin?t('Department manager within scope','مدير قسم داخل النطاق'):v?.sources.map(r=>[h(r.effect),r.source==='job'?t('Job default','صلاحية الوظيفة'):h(r.source),r.source==='unit'?unit(r.target):r.source==='template'?find(templates,r.target)?.label:'',r.project?project(r.project):t('Global','عام'),r.category].filter(Boolean).join(' · ')).join(' / ');
     return '<label class="ocap"><input type="checkbox" value="'+k+'" '+(valid?'':'disabled')+'><b>'+h(k)+'</b><span>'+(!v?'':(v.allowed?'✓ ':'— ')+(v.canGive?t('Delegable','قابل للتفويض'):'')+' '+E(sources||''))+'</span></label>'
    }).join('')+'</details>').join('');
    qa('.omatrix details').forEach((el,i)=>{for(const [op,on] of [['all',true],['none',false]])bind(op+i,()=>el.querySelectorAll('input:enabled').forEach(x=>x.checked=on))});
@@ -2442,7 +2475,7 @@ async function openOrg31(page='chart',focus=null,initialProject=null){
    qa('.ocap input:enabled').forEach(x=>x.checked=!!res[x.value]?.allowed&&!['transfer','delete','structure','invite','edit_user','activate','deactivate'].includes(x.value))
   }));
   bind('template',()=>dialog(t('Create template, then assign its permissions','أنشئ القالب ثم حدد صلاحياته'),input('label',t('Name','الاسم'))+select('visibility',t('Suggested visibility','نطاق مقترح'),visibility,'assigned',false),v=>save({...v,op:'template'})));
-  bind('reset',()=>{if(get('subject').value==='user'&&confirm(t('Reset individual rules? Explicit denials are retained for new Team Leaders. For other accounts this also clears denials.','إعادة ضبط القرارات الفردية؟ يحتفظ قادة الفرق الجدد بالمنع الصريح. لباقي الحسابات يتم مسح المنع أيضًا.')))return save({op:'reset',id:get('id').value})});
+  bind('reset',()=>{if(get('subject').value==='user'&&confirm(t('Reset individual rules? New role profiles retain explicit denials. Other profiles may lose them.','إعادة ضبط القرارات الفردية؟ تحتفظ ملفات الوظائف الجديدة بالمنع الصريح. قد تُمسح قيود الحسابات الأخرى.')))return save({op:'reset',id:get('id').value})});
   bind('preview',async()=>{
    const j={...selection(),op:'rule',keys:qa('.ocap input:checked:enabled').map(x=>x.value)};
    if(!j.keys.length)throw Error(t('Choose at least one permission.','اختر صلاحية واحدة على الأقل.'));
