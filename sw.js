@@ -1,4 +1,4 @@
-const prefix='titan-rc30-'+self.registration.scope,cacheName=prefix+'-reissue-d640a48f606e5d';
+const prefix='titan-rc30-'+self.registration.scope,cacheName=prefix+'-manual-fcaa7a1ae90485';
 const root=new URL(self.registration.scope);
 const assets=['index.html','manifest.webmanifest','icon-192.png','icon-512.png','sheet.min.js','favicon.png','apple-touch-icon.png','maskable-192.png','maskable-512.png','ocr/tesseract.min.js','ocr/worker.min.js','ocr/eng.traineddata.gz','ocr/tesseract-core-lstm.wasm.js'].map(p=>new URL(p,root).href);
 self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(assets.map(u=>new Request(u,{cache:'reload'}))))));

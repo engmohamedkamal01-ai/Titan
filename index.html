@@ -873,30 +873,54 @@ function passwordAction30(box,u,status){
  b.type='button';b.textContent=L('Reissue temporary password','إعادة إصدار كلمة المرور المؤقتة')+' · '+u.name;
  b.onclick=()=>{
   const {box:panel,d,status:note}=liveDialog(L('New temporary password','كلمة مرور مؤقتة جديدة'));
-  const info=document.createElement('p'),ok=document.createElement('button');
-  info.textContent=u.name+' — '+L('The current password will stop working. The new one must be changed within 24 hours.','هتتلغي الكلمة الحالية فور نجاح الإصدار. لازم المستخدم يغيّر الكلمة الجديدة خلال ٢٤ ساعة.');
-  ok.type='button';ok.textContent=L('Confirm reissue','تأكيد إعادة الإصدار');panel.append(info,ok);
-  ok.onclick=async()=>{
-   if(ok.disabled||b.disabled)return;
+  const info=document.createElement('p'),form=document.createElement('form');
+  info.textContent=u.name+' — '+L('Choose a different password. It replaces the old one on success and must be changed within 24 hours.','اختار كلمة مختلفة عن القديمة. بعد نجاح الإصدار هتتلغي القديمة، ولازم المستخدم يغيّر الجديدة خلال ٢٤ ساعة.');
+  const addField=title=>{
+   const label=document.createElement('label'),input=document.createElement('input');
+   label.textContent=title;input.type='password';input.required=true;input.autocomplete='new-password';
+   input.dir='ltr';input.autocapitalize='none';input.spellcheck=false;
+   label.append(input);form.append(label);return input;
+  };
+  const field=addField(L('Temporary password','كلمة المرور المؤقتة'));
+  const confirmField=addField(L('Confirm temporary password','تأكيد كلمة المرور المؤقتة'));
+  const show=document.createElement('button'),ok=document.createElement('button');
+  show.type='button';ok.type='submit';ok.className='primary';
+  ok.textContent=L('Confirm reissue','تأكيد إعادة الإصدار');
+  const mask=()=>{
+   field.type=confirmField.type='password';
+   show.textContent=L('Show passwords','إظهار الكلمتين');show.setAttribute('aria-pressed','false');
+  };
+  mask();
+  show.onclick=()=>{
+   if(field.type==='text')return mask();
+   field.type=confirmField.type='text';show.textContent=L('Hide passwords','إخفاء الكلمتين');show.setAttribute('aria-pressed','true');
+  };
+  const clear=()=>{field.value=confirmField.value='';mask()};
+  const clean=()=>{clear();document.removeEventListener('visibilitychange',mask);window.removeEventListener('pagehide',clear)};
+  document.addEventListener('visibilitychange',mask);window.addEventListener('pagehide',clear);d.addEventListener('close',clean,{once:true});
+  form.append(show,ok);panel.append(info,form);
+  form.onsubmit=async e=>{
+   e.preventDefault();
+   if(!d.open||ok.disabled||b.disabled)return;
+   if(!field.value){note.textContent=L('Enter a temporary password.','اكتب كلمة المرور المؤقتة.');field.focus();return}
+   if(new TextEncoder().encode(field.value).length>72){note.textContent=L('Maximum 72 bytes.','الحد الأقصى ٧٢ بايت.');field.focus();return}
+   if(field.value!==confirmField.value){note.textContent=L('Passwords do not match.','كلمتا المرور غير متطابقتين.');confirmField.focus();return}
    ok.disabled=b.disabled=true;
-   note.textContent=L('Issuing…','جارٍ الإصدار…');
+   const password=field.value;
+   clear();form.hidden=true;note.textContent=L('Issuing…','جارٍ الإصدار…');
    try{
-    const result=await people32('reissue',{id:u.id});
+    const result=await people32('reissue',{id:u.id,password});
     if(!d.open)return;
-    if(result?.saved!==true||typeof result.temporary!=='string'||!result.temporary)throw Error();
-    const field=document.createElement('input'),show=document.createElement('button');
-    field.readOnly=true;field.type='password';field.dir='ltr';field.autocomplete='off';
-    field.setAttribute('aria-label',L('Temporary password','كلمة المرور المؤقتة'));
-    field.value=result.temporary;result.temporary='';
-    const hide=()=>{field.type='password';show.textContent=L('Show password','إظهار كلمة المرور')};
-    hide();show.type='button';
-    show.onclick=()=>{if(field.type==='password'){field.type='text';show.textContent=L('Hide password','إخفاء كلمة المرور');field.select()}else hide()};
-    const clear=()=>{field.value='';document.removeEventListener('visibilitychange',hide);window.removeEventListener('pagehide',clear)};
-    document.addEventListener('visibilitychange',hide);window.addEventListener('pagehide',clear);d.addEventListener('close',clear,{once:true});
-    info.textContent=u.name+' — '+L('Previous password cancelled. The new password expires in 24 hours.','اتلغت الكلمة القديمة. صلاحية الكلمة الجديدة ٢٤ ساعة.');
-    panel.replaceChildren(info,field,show);
-    note.textContent=L('Share privately. This password disappears when you close this window.','سلّمها للمستخدم بشكل خاص. الكلمة هتختفي عند إغلاق النافذة.');
-   }catch{
+    if(result?.saved!==true||'temporary' in result)throw Error();
+    clean();form.remove();info.textContent=u.name;
+    note.textContent=L('Temporary password saved. The user must change it within 24 hours.','تم حفظ كلمة المرور المؤقتة. لازم المستخدم يغيّرها خلال ٢٤ ساعة.');
+   }catch(err){
+    if(!d.open)return;
+    if(err?.message==='Temporary password rejected.'){
+     form.hidden=ok.disabled=b.disabled=false;field.focus();
+     note.textContent=L('The sign-in service rejected this password. Choose a different password.','خدمة تسجيل الدخول رفضت الكلمة. اختار كلمة مختلفة.');return
+    }
+    clean();form.remove();
     note.textContent=L('Unable to confirm reissue. Refresh and check account status before another request.','تعذّر تأكيد الإصدار. حدّث الصفحة وراجع حالة الحساب قبل أي طلب جديد.');
    }
   };
