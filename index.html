@@ -765,7 +765,7 @@ async function users11(){
  try{[people,org]=await Promise.all([people32('list'),org31({op:'list'})])}catch(e){root.textContent=e.message;return}
  if(!root.isConnected||profile.user_id!==me||(!admin30()&&(!org.departmentAdmin||org.departmentAdmin!==rights31.departmentAdmin)))return;
  const units=org.units,unit=id=>units.find(u=>u.id===id),label=id=>unit(id)?.label||'—';
- const job=u=>u.root?'Super Admin':titles32[u.title]?t(...titles32[u.title]):u.title||'—';
+ const job=u=>u.root?'Super Admin':u.reportingOnly?(u.title==='engineer'?t('Engineer','مهندس'):t('Viewer','مشاهد')):titles32[u.title]?t(...titles32[u.title]):u.title||'—';
  const scope=r=>r==='team'?t('Team projects','مشاريع الفريق'):r==='department'?t('Department projects','مشاريع القسم'):t('Assigned only','المسندة فقط');
  root.innerHTML='<div class="umbar"><h2>'+(admin30()?t('User management','إدارة المستخدمين'):t('Department administration','إدارة القسم')+' · '+E(label(org.departmentAdmin)))+'</h2><button class="primary" id="new32">+ '+t('Add user','إضافة مستخدم')+'</button><button id="team32">'+t('New team','فريق جديد')+'</button><button id="old32">'+t('Invite & legacy access','الدعوات والصلاحيات السابقة')+'</button><button id="org32">'+t('Organization','الهيكل التنظيمي')+'</button></div><div class="umbar"><input id="search32" placeholder="'+t('Name, username or phone','الاسم أو اليوزر أو الموبايل')+'"><select id="filter32"><option value="">'+t('All teams','كل الفرق')+'</option>'+units.map(z=>'<option value="'+E(z.id)+'">'+E(z.label)+'</option>').join('')+'</select></div><div id="people32"></div>';
  $('team32').onclick=()=>{
@@ -790,8 +790,9 @@ async function users11(){
   const check=(id,title,on=false)=>'<label><input type="checkbox" id="'+id+'" '+(on?'checked':'')+'> '+E(title)+'</label>';
   if(u){
    box.innerHTML='<h3>'+E(u.name)+'</h3><p>'+E(job(u))+' · '+E(label(u.unit))+'</p><p>'+projects.filter(p=>u.root||u.projects.includes(p.id)).map(p=>E(p.project_name)).join(' · ')+'</p><button id="assign32">'+t('Projects and advanced permissions','المشاريع والصلاحيات المتقدمة')+'</button><hr>';
+   if(u.reportingOnly)$('assign32').textContent=t('View supervisor and current access','عرض المدير والصلاحيات الحالية');
    $('assign32').onclick=()=>{d.close();openOrg31('chart',u.id)};
-   if(!u.root&&u.on&&u.id!==me){
+   if(!u.reportingOnly&&!u.root&&u.on&&u.id!==me){
     if(u.visibility){
      box.insertAdjacentHTML('beforeend','<label>'+t('Assign a project','إسناد مشروع')+'<select id="direct32"><option value="">—</option>'+projects.filter(p=>p.is_active&&!u.projects.includes(p.id)).map(p=>'<option value="'+E(p.id)+'">'+E(p.project_name)+'</option>').join('')+'</select></label><button id="view32">'+t('Review assignment','مراجعة الإسناد')+'</button>');
      $('view32').onclick=async e=>{const pid=$('direct32').value;if(!pid)return;
@@ -2328,7 +2329,8 @@ async function openOrg31(page='chart',focus=null,initialProject=null){
   dialog(t('Organizational unit','الوحدة التنظيمية'),input('label',t('Name','الاسم'),x.label)+input('kind',t('Type','النوع'),x.kind||t('Team','فريق'))+select('unit',t('Parent','الوحدة الأم'),opts(units.filter(y=>y.id!==x.id)),parent),v=>save({...v,op:'unit',id:x.id}))
  }
  function employee(x,target=x.member?.unit){
-  const m=x.member||{},others=opts(people.filter(y=>y.uid!==x.uid));
+  if(x.reportingOnly)return;
+  const m=x.member||{},others=opts(people.filter(y=>!y.reportingOnly&&y.uid!==x.uid));
   if(!root)return dialog(x.name,select('unit',t('Team','فريق'),opts(units.filter(z=>['team','فريق'].includes(z.kind.toLowerCase()))),target,false)+select('manager',t('Reports to','المدير المباشر'),others,m.manager)+select('engineer',t('Supervising engineer','المهندس المشرف'),others,m.engineer),v=>save({...v,id:x.uid,op:'place'}));
   const appointment=x.role==='engineer'?select('appointment',t('Department administration','إدارة القسم'),[['staff',t('Standard access','صلاحيات عادية')],['department',t('Department manager · this department and its projects only','مدير قسم · القسم ومشاريعه فقط')]],m.title==='department'?'department':'staff',false):'';
   const box=dialog(x.name,appointment+input('label',t('Custom job title','المسمى الوظيفي'),m.title)+select('unit',t('Team / department','الفريق أو القسم'),opts(units),target)+select('manager',t('Reports to','المدير المباشر'),others,m.manager)+select('engineer',t('Supervising engineer','المهندس المشرف'),others,m.engineer)+select('template',t('Permission template','قالب الصلاحيات'),opts(templates),m.template)+select('visibility',t('Project visibility','نطاق المشاريع'),visibility,m.visibility||'assigned',false)+'<label>'+t('Photo','الصورة')+'<input type="file" accept="image/*"></label><p>'+t('Transfers remove previous individual project grants. Review the destination template and access.','النقل يلغي منح المشاريع الفردية السابقة. راجع صلاحيات الوجهة.')+'</p>',async(v,box)=>{
@@ -2347,15 +2349,23 @@ async function openOrg31(page='chart',focus=null,initialProject=null){
  }
  function card(x){
   const m=x.member||{},n=people.filter(y=>y.member?.manager===x.uid).length;
-  return '<button class="ocard" draggable="'+root+'" data-person="'+E(x.uid)+'">'+avatar(x)+'<span><b>'+E(x.name)+'</b><small>'+E(m.title==='department'?t('Department manager','مدير قسم'):m.title||x.role)+' · '+E(unit(m.unit))+'</small><small>'+t('Reports to ','يتبع ')+E(name(m.manager))+' · '+n+' '+t('direct reports','مرؤوسين')+'</small><small>'+x.projects.length+' '+t('projects','مشروع')+' · '+(x.active?t('Active','نشط'):t('Inactive','معطل'))+'</small></span></button>'
+  return '<button class="ocard" draggable="'+(root&&!x.reportingOnly)+'" data-person="'+E(x.uid)+'">'+avatar(x)+'<span><b>'+E(x.name)+'</b><small>'+E(x.reportingOnly?(x.role==='engineer'?t('Engineer','مهندس'):t('Viewer','مشاهد')):m.title==='department'?t('Department manager','مدير قسم'):m.title||x.role)+' · '+E(unit(m.unit))+'</small><small>'+t('Reports to ','يتبع ')+E(name(m.manager))+' · '+n+' '+t('direct reports','مرؤوسين')+'</small><small>'+x.projects.length+' '+t('projects','مشروع')+' · '+(x.active?t('Active','نشط'):t('Inactive','معطل'))+'</small></span></button>'
  }
  function show(x){
   const m=x.member||{},desc=people.filter(y=>[y.member?.manager,y.member?.engineer].includes(x.uid));
   const {box,d:dlg}=liveDialog(x.name);box.className='org31';
-  box.innerHTML=card(x)+'<p>'+E([x.email,x.alias,x.role,h(m.visibility||'assigned'),find(templates,m.template)?.label].filter(Boolean).join(' · '))+'</p><p>'+t('Supervisor / engineer','المشرف / المهندس')+' · '+E(name(m.manager))+' / '+E(name(m.engineer))+'</p><p>'+E(desc.map(y=>y.name).join(' · '))+'</p>'+x.projects.map(id=>'<p>'+E(project(id))+' · '+(d.progress[id]??'—')+'%</p>').join('')+(root||d.departmentAdmin&&x.canManage&&m.visibility==='selected'?button('edit',t('Edit placement','تعديل التبعية')):'')+button('access',t('Effective permissions','الصلاحيات الفعلية'))+button('activity',t('Performance','الأداء'));
-  if(x.uid!==me&&x.role!=='super_admin'&&(!d.departmentAdmin||x.canManage)){
+  const reportAccess=()=>'<h3>'+t('Current project permissions','صلاحيات المشروع الحالية')+'</h3><p>'+t('Reporting only. Project rights are preserved.','تبعية إدارية فقط. صلاحيات المشروع محفوظة.')+'</p>'+(x.storedAccess||[]).map(p=>{
+   const flags=[['dashboard',t('Dashboard','لوحة التحكم')],['export',t('Export','التصدير')],['import',t('Import','الاستيراد')],['drawings',t('Manage drawings','إدارة الرسومات')],['assign',t('Assign models','تعيين الموديلات')]];
+   const ops=[['issue',t('Supply','التوريد')],['install',t('Install','التركيب')],['register',t('Register','التسجيل')],['fields',t('Edit fields','تعديل الحقول')]];
+   return '<h4>'+E(project(p.pid))+'</h4><p>'+flags.map(([key,label])=>(p[key]?'✓ ':'✕ ')+label).join(' · ')+'</p><ul>'+(p.systems||[]).map(s=>{
+    const allowed=ops.filter(([key])=>s[key]).map(([,label])=>label);
+    return '<li><bdi>'+E(s.name)+'</bdi> — '+(allowed.length?[t('View','عرض'),...allowed].join(' · '):t('View only','مشاهدة فقط'))+'</li>'
+   }).join('')+'</ul>'
+  }).join('');
+  box.innerHTML=card(x)+'<p>'+E([x.email,x.alias,x.role,h(m.visibility||'assigned'),find(templates,m.template)?.label].filter(Boolean).join(' · '))+'</p><p>'+t('Supervisor / engineer','المشرف / المهندس')+' · '+E(name(m.manager))+' / '+E(name(m.engineer))+'</p><p>'+E(desc.map(y=>y.name).join(' · '))+'</p>'+x.projects.map(id=>'<p>'+E(project(id))+' · '+(d.progress[id]??'—')+'%</p>').join('')+ (x.reportingOnly?reportAccess():(root||d.departmentAdmin&&x.canManage&&m.visibility==='selected'?button('edit',t('Edit placement','تعديل التبعية')):'')+button('access',t('Effective permissions','الصلاحيات الفعلية'))+button('activity',t('Performance','الأداء')));
+  if(x.uid!==me&&x.role!=='super_admin'&&(!d.departmentAdmin||x.canManage||x.canRenameReport)){
    if(global('edit_user')){box.insertAdjacentHTML('beforeend',button('rename',t('Edit full name','تعديل الاسم')));bind('rename',()=>{dlg.close();dialog(x.name,input('name',t('Full name','الاسم الكامل'),x.name),v=>staff('edit',{...v,id:x.uid}))},box)}
-   if(global(x.active?'deactivate':'activate')){box.insertAdjacentHTML('beforeend',button('status',h(x.active?'deactivate':'activate')));bind('status',async()=>{if(confirm(x.name+'?')){await staff(x.active?'disable':'enable',{id:x.uid});dlg.close()}},box)}
+   if((!x.reportingOnly||root)&&global(x.active?'deactivate':'activate')){box.insertAdjacentHTML('beforeend',button('status',h(x.active?'deactivate':'activate')));bind('status',async()=>{if(confirm(x.name+'?')){await staff(x.active?'disable':'enable',{id:x.uid});dlg.close()}},box)}
   }
   bind('edit',()=>{dlg.close();employee(x)},box);for(const [k,v] of [['access','permissions'],['activity','performance']])bind(k,()=>{dlg.close();openOrg31(v,x.uid)},box)
  }
@@ -2365,7 +2375,7 @@ async function openOrg31(page='chart',focus=null,initialProject=null){
   bind('plus',()=>tree.style.zoom=zoom=Math.min(1.6,zoom+.1));bind('minus',()=>tree.style.zoom=zoom=Math.max(.6,zoom-.1));
   bind('open',()=>qa('details').forEach(x=>x.open=true));bind('close',()=>qa('details').forEach(x=>x.open=false));bind('add',()=>unitEdit());
   bind('invite',()=>dialog(t('Invite to my team · no project grant','دعوة لفريقي دون صلاحية مشاريع'),input('name',t('Name','الاسم'))+input('email',t('Email','البريد'),'','email'),v=>staff('invite',v)));
-  bind('transfer',()=>dialog(d.departmentAdmin?t('Transfer within department','نقل داخل القسم'):t('Transfer clears project grants','النقل يلغي منح المشروع'),select('pid',t('Project','المشروع'),opts(projects.filter(p=>may31('transfer',p.id))),null,false)+select('unit',h('unit'),opts(units))+select('manager',t('Manager','المدير'),opts(people))+select('engineer',t('Engineer','المهندس'),opts(people)),v=>save({...v,op:'transfer'})));
+  bind('transfer',()=>dialog(d.departmentAdmin?t('Transfer within department','نقل داخل القسم'):t('Transfer clears project grants','النقل يلغي منح المشروع'),select('pid',t('Project','المشروع'),opts(projects.filter(p=>may31('transfer',p.id))),null,false)+select('unit',h('unit'),opts(units))+select('manager',t('Manager','المدير'),opts(people.filter(y=>!y.reportingOnly)))+select('engineer',t('Engineer','المهندس'),opts(people.filter(y=>!y.reportingOnly))),v=>save({...v,op:'transfer'})));
   const branch=(x,filter)=>{
    const own=people.filter(y=>y.member?.unit===x.id),children=units.filter(y=>y.parent===x.id);
    return '<details open data-node="'+x.id+'"><summary>'+E(x.label)+' <small>'+E(x.kind)+' · '+own.length+'</small></summary>'+((root||d.structure)?(d.departmentAdmin&&!['team','فريق'].includes(x.kind.toLowerCase())?'':button('e'+x.id,t('Edit / move','تعديل أو نقل')))+button('n'+x.id,t('Add child','إضافة فرع')):'')+(root||d.departmentAdmin&&['team','فريق'].includes(x.kind.toLowerCase())?button('r'+x.id,t('Remove','إزالة')):'')+'<div class="ocards">'+own.map(card).join('')+'</div>'+children.map(y=>branch(y,filter)).join('')+'</details>'
@@ -2380,12 +2390,12 @@ async function openOrg31(page='chart',focus=null,initialProject=null){
     if(root){node.ondragover=e=>e.preventDefault();node.ondrop=e=>{e.stopPropagation();e.preventDefault();const y=person(e.dataTransfer.getData('text/plain'));if(y)employee(y,x.id)}}
    }
   }
-  get('search').oninput=draw;draw();return
+  get('search').oninput=draw;draw();if(person(focus)?.reportingOnly)show(person(focus));return
  }
  if(page==='permissions'){
   const groups=[[t('Projects','المشاريع'),'create view edit archive restore delete transfer settings locations'],[t('Inventory & site','المخزون والموقع'),'inventory status import assign issue install register fields camera photo address match spares non_serial spare_swap replace undo_import'],[t('Drawings','الرسومات'),'drawing_view drawing_upload drawing_delete drawing_restore'],[t('Field work','الأعمال الميدانية'),'cabling configuration commissioning testing maintenance issue_report resolve planning task milestone snag handover'],[t('Review','المراجعة'),'submit review approve reject rework reopen approve_commissioning approve_handover'],[t('Administration & reports','الإدارة والتقارير'),'members structure dashboard performance history reports export invite edit_user activate deactivate']];
   const subjects=root?'user unit template organization':'user unit';
-  body.innerHTML='<div class="ogrid">'+select('subject',t('Apply to','تطبيق على'),words(subjects),'user',false)+select('id',t('Target','الهدف'),opts(people),focus||me,false)+select('pid',t('Project','المشروع'),projectRows,initialProject,t('Global','عام'))+select('cat',t('System','النظام'),[])+select('effect',t('Decision','القرار'),words(root?'allow deny clear delegate':'allow deny clear'),'allow',false)+input('filter',t('Find permissions','بحث عن صلاحية'))+'</div><div class="otools">'+button('preview',t('Preview changes','معاينة التغييرات'))+(root?button('template',t('New template','قالب جديد'))+button('copy',t('Copy effective grants','نسخ المنح الفعلية'))+button('reset',t('Reset individual rules','مسح القرارات الفردية')):'')+'</div><div class="omatrix"></div>';
+  body.innerHTML='<div class="ogrid">'+select('subject',t('Apply to','تطبيق على'),words(subjects),'user',false)+select('id',t('Target','الهدف'),opts(people.filter(y=>!y.reportingOnly)),focus||me,false)+select('pid',t('Project','المشروع'),projectRows,initialProject,t('Global','عام'))+select('cat',t('System','النظام'),[])+select('effect',t('Decision','القرار'),words(root?'allow deny clear delegate':'allow deny clear'),'allow',false)+input('filter',t('Find permissions','بحث عن صلاحية'))+'</div><div class="otools">'+button('preview',t('Preview changes','معاينة التغييرات'))+(root?button('template',t('New template','قالب جديد'))+button('copy',t('Copy effective grants','نسخ المنح الفعلية'))+button('reset',t('Reset individual rules','مسح القرارات الفردية')):'')+'</div><div class="omatrix"></div>';
   const selection=()=>Object.fromEntries(['subject','id','pid','cat','effect'].map(k=>[k,get(k).value||null]));
   let generation=0;
   async function matrix(){
@@ -2404,10 +2414,10 @@ async function openOrg31(page='chart',focus=null,initialProject=null){
    get('filter').oninput()
   }
   get('filter').oninput=()=>qa('.ocap').forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(get('filter').value.toLowerCase()));
-  get('subject').onchange=run(()=>{get('id').innerHTML=options(opts(({unit:units,user:people,template:templates,organization:[]})[get('subject').value]),'',false);return matrix()});
+  get('subject').onchange=run(()=>{get('id').innerHTML=options(opts(({unit:units,user:people.filter(y=>!y.reportingOnly),template:templates,organization:[]})[get('subject').value]),'',false);return matrix()});
   get('pid').onchange=run(()=>{get('cat').innerHTML=options(systems.filter(x=>x.pid===get('pid').value).map(x=>[x.cat,x.cat]));return matrix()});
   for(const x of ['cat','id','effect'])get(x).onchange=run(matrix);
-  bind('copy',()=>dialog(t('Copy available grants for this scope','نسخ المنح المتاحة للنطاق'),select('source',h('user'),opts(people),null,false),async v=>{
+  bind('copy',()=>dialog(t('Copy available grants for this scope','نسخ المنح المتاحة للنطاق'),select('source',h('user'),opts(people.filter(y=>!y.reportingOnly)),null,false),async v=>{
    const {pid,cat}=selection(),res=await org31({op:'effective',id:v.source,pid,cat});get('effect').value='allow';
    qa('.ocap input:enabled').forEach(x=>x.checked=!!res[x.value]?.allowed&&!['transfer','delete','structure','invite','edit_user','activate','deactivate'].includes(x.value))
   }));
@@ -2436,7 +2446,7 @@ async function openOrg31(page='chart',focus=null,initialProject=null){
  bind('print',()=>window.print());
  bind('add',()=>{
   if(!active)throw Error(t('Select a project','اختر مشروعاً'));
-  dialog(active.project_name,input('label',t('Task','المهمة'))+select('worker',h('user'),opts(people),me,false)+select('cat',t('System','النظام'),systems.filter(x=>x.pid===active.id).map(x=>[x.cat,x.cat]),null,false)+select('kind',t('Activity','النشاط'),words('task cabling configuration testing maintenance commissioning issue_report planning milestone snag handover'),null,false)+select('loc',t('Location','الموقع'),data.locations.map(x=>[x.id,x.building+' / '+x.floor]))+input('due',t('Due','الموعد'),'','date'),v=>save({...v,pid:active.id,op:'task'}))
+  dialog(active.project_name,input('label',t('Task','المهمة'))+select('worker',h('user'),opts(people.filter(y=>!y.reportingOnly)),me,false)+select('cat',t('System','النظام'),systems.filter(x=>x.pid===active.id).map(x=>[x.cat,x.cat]),null,false)+select('kind',t('Activity','النشاط'),words('task cabling configuration testing maintenance commissioning issue_report planning milestone snag handover'),null,false)+select('loc',t('Location','الموقع'),data.locations.map(x=>[x.id,x.building+' / '+x.floor]))+input('due',t('Due','الموعد'),'','date'),v=>save({...v,pid:active.id,op:'task'}))
  });
  function report(){
   const match=(x,id)=>!get(x).value||get(x).value===id,from=get('from').value,to=get('to').value;
