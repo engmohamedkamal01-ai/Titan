@@ -827,7 +827,7 @@ async function users11(){
   if(!admin30())$('make32').closest('details').remove();
   function sync(){const r=$('job32').value;
    $('unit32').innerHTML=units.filter(z=>(r==='department'?['department','إدارة','قسم']:['team','فريق']).includes(z.kind.toLowerCase())).map(z=>'<option value="'+E(z.id)+'">'+E(z.label)+'</option>').join('');
-   $('scope32').textContent=$('unit32').value?(r==='department'?t('Admin for this department and its projects only','إدارة كاملة لهذا القسم ومشاريعه فقط'):admin30()?scope(r):t('Selected projects in this department','المشاريع المحددة داخل القسم')):t('Create a matching unit in Organization first','أنشئ القسم أو الفريق المناسب من الهيكل التنظيمي أولاً')
+   $('scope32').textContent=$('unit32').value?(r==='department'?t('Admin for this department and its projects only','إدارة كاملة لهذا القسم ومشاريعه فقط'):r==='team'?t('Team Leader template · assigned projects only. Project creation requires a separate grant.','قالب قائد الفريق · المشاريع المسندة فقط. إنشاء المشاريع يحتاج إذنًا مستقلًا.'):admin30()?scope(r):t('Selected projects in this department','المشاريع المحددة داخل القسم')):t('Create a matching unit in Organization first','أنشئ القسم أو الفريق المناسب من الهيكل التنظيمي أولاً')
   }
   $('job32').onchange=sync;sync();
   $('add32').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('button');btn.disabled=true;
@@ -2246,7 +2246,7 @@ function drawingRights31(pid){
 function scopedTeam24(matrix){
  return ['members','performance','dashboard'].every(k=>{
   const s=matrix?.[k]?.sources;
-  return Array.isArray(s)&&s.some(v=>v.source==='template'&&v.effect==='allow')&&!s.some(v=>v.effect==='deny')
+  return Array.isArray(s)&&s.some(v=>v.source==='template'&&v.effect==='allow')
  })
 }
 function membership31(d,uid){
@@ -2361,7 +2361,7 @@ async function openOrg31(page='chart',focus=null,initialProject=null){
   const pick=get('appointment',box),title=get('label',box),vis=get('visibility',box);
   const reflect=()=>{const selected=pick?.value==='department';title.disabled=vis.disabled=selected;if(selected){title.value='department';vis.value='department'}else if(title.value==='department'){title.value='';vis.value='selected'}};
   if(pick){pick.onchange=reflect;reflect()}
-  get('template',box).onchange=e=>{if(!vis.disabled)vis.value=find(templates,e.target.value)?.visibility||'assigned'}
+  get('template',box).onchange=e=>{if(!vis.disabled){const preset=find(templates,e.target.value);vis.value=preset?.label==='Team Leader'?'selected':preset?.visibility||'assigned'}}
  }
  function card(x){
   const m=x.member||{},n=people.filter(y=>y.member?.manager===x.uid).length;
@@ -2420,8 +2420,8 @@ async function openOrg31(page='chart',focus=null,initialProject=null){
    if(g!==generation)return;
    msg.textContent=subject==='user'&&!person(id)?.member?t('Legacy profile. Use Edit placement to enroll before assigning rules.','ملف سابق. عدّل التبعية أولًا لتفعيل الصلاحيات.'):subject==='user'&&person(id)?.role==='super_admin'?t('Protected Super Admin','مسؤول محمي'):t('Choose the scope and decision, select permissions, then preview.','حدد النطاق والقرار ثم اختر الصلاحيات وراجعها.');
    if(d.departmentAdmin&&pid&&subject==='user'&&effective.view?.canGive&&scopedTeam24(effective)){
-    msg.textContent=t('Review project view and individual work permissions. Team Leader adds the dashboard, visibility of reporting staff, and team performance. Confirm the preview to save.',
-      'راجع رؤية المشروع واختر صلاحيات العمل المطلوبة. يضيف قالب قائد الفريق لوحة المتابعة وعرض المرؤوسين وأداء الفريق. الحفظ يتم بعد المعاينة والتأكيد.');
+    msg.textContent=t('Team Leader · choose project view and work permissions. Explicit denials take priority. Preview and confirm to save.',
+      'قائد الفريق · اختر رؤية المشروع وصلاحيات العمل. المنع الصريح له الأولوية. راجع الاختيارات وأكّد الحفظ.');
    }
    area.innerHTML=groups.map(([label,ks],i)=>'<details open><summary>'+label+'</summary>'+button('all'+i,t('Select all','تحديد الكل'))+button('none'+i,t('Clear','مسح'))+ks.split(' ').map(k=>{
     const v=effective[k],scope=(k==='create'||k==='structure')?!pid:['delete','transfer'].includes(k)?pid&&subject==='user':k==='view'?pid:true;
@@ -2442,7 +2442,7 @@ async function openOrg31(page='chart',focus=null,initialProject=null){
    qa('.ocap input:enabled').forEach(x=>x.checked=!!res[x.value]?.allowed&&!['transfer','delete','structure','invite','edit_user','activate','deactivate'].includes(x.value))
   }));
   bind('template',()=>dialog(t('Create template, then assign its permissions','أنشئ القالب ثم حدد صلاحياته'),input('label',t('Name','الاسم'))+select('visibility',t('Suggested visibility','نطاق مقترح'),visibility,'assigned',false),v=>save({...v,op:'template'})));
-  bind('reset',()=>{if(get('subject').value==='user'&&confirm(t('Clear all individual grants, denials and delegation?','مسح كل المنح والمنع والتفويض الفردي؟')))return save({op:'reset',id:get('id').value})});
+  bind('reset',()=>{if(get('subject').value==='user'&&confirm(t('Reset individual rules? Explicit denials are retained for new Team Leaders. For other accounts this also clears denials.','إعادة ضبط القرارات الفردية؟ يحتفظ قادة الفرق الجدد بالمنع الصريح. لباقي الحسابات يتم مسح المنع أيضًا.')))return save({op:'reset',id:get('id').value})});
   bind('preview',async()=>{
    const j={...selection(),op:'rule',keys:qa('.ocap input:checked:enabled').map(x=>x.value)};
    if(!j.keys.length)throw Error(t('Choose at least one permission.','اختر صلاحية واحدة على الأقل.'));
