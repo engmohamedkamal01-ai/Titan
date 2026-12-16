@@ -829,7 +829,7 @@ async function users11(){
     if(admin30()){box.insertAdjacentHTML('beforeend',check('deleg32',t('Allow limited team password resets','تفويض إعادة تعيين كلمة السر لحسابات الفريق المحدودة'),u.reset)+'<button id="grant32">'+t('Save delegation','حفظ التفويض')+'</button>');
     $('grant32').onclick=async e=>{e.target.disabled=true;try{await people32('delegate',{id:u.id,enabled:$('deleg32').checked});d.close();users11()}catch(err){status.textContent=err.message}}}
    }
-   if(u.canReset)resetBox32(box,u,status);return
+   passwordAction30(box,u,status);return
   }
   const field=(id,txt,type='text',attrs='')=>'<label>'+txt+'<input id="'+id+'" type="'+type+'" '+attrs+'></label>';
   box.innerHTML='<form id="add32" autocomplete="off"><div class="umgrid">'+field('full32',t('Full name','الاسم بالكامل'),'text','required maxlength="100"')+field('alias32',t('Username','اسم المستخدم'),'text','required dir=ltr pattern="[A-Za-z][A-Za-z0-9._\\-]{2,31}"')+field('mobile32',t('Mobile (optional)','الموبايل (اختياري)'),'tel','dir=ltr')+field('mail32',t('Email (optional)','البريد (اختياري)'),'email','dir=ltr')+'</div>'+field('pass32',t('Temporary password','كلمة سر مؤقتة'),'password','autocomplete=new-password required')+'<small>'+t('Change required within 24 hours','تغيير كلمة السر مطلوب خلال ٢٤ ساعة')+'</small><div class="umgrid"><label>'+t('Position','الوظيفة')+'<select id="job32">'+Object.entries(titles32).filter(([k])=>admin30()||k!=='department').reverse().map(([k,v])=>'<option value="'+k+'">'+t(...v)+'</option>').join('')+'</select></label><label>'+t('Department / team','القسم / الفريق')+'<select id="unit32" required></select></label></div><p id="scope32"></p><h3>'+t('Direct assignments','إسناد مشاريع مباشرة')+'</h3><div class="umgrid">'+projects.filter(p=>p.is_active===true).map(p=>check('um'+p.id,p.project_name)).join('')+'</div><details><summary>'+t('Additional permissions','صلاحيات إضافية')+'</summary>'+check('make32',t('Create project','إنشاء مشروع'))+check('rst32',t('Limited team password resets','تفويض إعادة التعيين لحسابات الفريق المحدودة'))+'</details><button class="primary">'+t('Add user','إضافة المستخدم')+'</button></form>';
@@ -865,6 +865,43 @@ async function users11(){
     $('pass32').value='';if(!(await people32('create',body))?.saved)throw Error('Check account');d.close();users11()
    }catch(err){status.textContent=err.message;btn.disabled=false}}
  }
+}
+function passwordAction30(box,u,status){
+ if(!u.pending){if(u.canReset)resetBox32(box,u,status);return}
+ if(u.canReissue!==true||u.on||u.root||u.reportingOnly)return;
+ const b=document.createElement('button');
+ b.type='button';b.textContent=L('Reissue temporary password','إعادة إصدار كلمة المرور المؤقتة')+' · '+u.name;
+ b.onclick=()=>{
+  const {box:panel,d,status:note}=liveDialog(L('New temporary password','كلمة مرور مؤقتة جديدة'));
+  const info=document.createElement('p'),ok=document.createElement('button');
+  info.textContent=u.name+' — '+L('The current password will stop working. The new one must be changed within 24 hours.','هتتلغي الكلمة الحالية فور نجاح الإصدار. لازم المستخدم يغيّر الكلمة الجديدة خلال ٢٤ ساعة.');
+  ok.type='button';ok.textContent=L('Confirm reissue','تأكيد إعادة الإصدار');panel.append(info,ok);
+  ok.onclick=async()=>{
+   if(ok.disabled||b.disabled)return;
+   ok.disabled=b.disabled=true;
+   note.textContent=L('Issuing…','جارٍ الإصدار…');
+   try{
+    const result=await people32('reissue',{id:u.id});
+    if(!d.open)return;
+    if(result?.saved!==true||typeof result.temporary!=='string'||!result.temporary)throw Error();
+    const field=document.createElement('input'),show=document.createElement('button');
+    field.readOnly=true;field.type='password';field.dir='ltr';field.autocomplete='off';
+    field.setAttribute('aria-label',L('Temporary password','كلمة المرور المؤقتة'));
+    field.value=result.temporary;result.temporary='';
+    const hide=()=>{field.type='password';show.textContent=L('Show password','إظهار كلمة المرور')};
+    hide();show.type='button';
+    show.onclick=()=>{if(field.type==='password'){field.type='text';show.textContent=L('Hide password','إخفاء كلمة المرور');field.select()}else hide()};
+    const clear=()=>{field.value='';document.removeEventListener('visibilitychange',hide);window.removeEventListener('pagehide',clear)};
+    document.addEventListener('visibilitychange',hide);window.addEventListener('pagehide',clear);d.addEventListener('close',clear,{once:true});
+    info.textContent=u.name+' — '+L('Previous password cancelled. The new password expires in 24 hours.','اتلغت الكلمة القديمة. صلاحية الكلمة الجديدة ٢٤ ساعة.');
+    panel.replaceChildren(info,field,show);
+    note.textContent=L('Share privately. This password disappears when you close this window.','سلّمها للمستخدم بشكل خاص. الكلمة هتختفي عند إغلاق النافذة.');
+   }catch{
+    note.textContent=L('Unable to confirm reissue. Refresh and check account status before another request.','تعذّر تأكيد الإصدار. حدّث الصفحة وراجع حالة الحساب قبل أي طلب جديد.');
+   }
+  };
+ };
+ box.append(b)
 }
 function resetBox32(box,u,status){
  const b=document.createElement('button');b.textContent=L('Reset password','إعادة تعيين كلمة السر')+' · '+u.name;
@@ -2219,7 +2256,7 @@ function liveProjects(){
 function accountLive(){
  const {d,box,status}=liveDialog(L('My account','حسابي'));
  box.innerHTML='<label>'+L('Optional username · keep using your email anytime','اسم دخول اختياري · يمكنك استخدام بريدك في أي وقت')+'<input id="alias30" autocomplete="off" maxlength="32" dir="ltr" placeholder="user.01"></label><button id="aliasSave">'+L('Save username','حفظ اسم الدخول')+'</button><hr><label>'+L('Current password','كلمة المرور الحالية')+'<input type="password" autocomplete="current-password" id="old30"></label><label>'+L('New password · 10+ characters','كلمة مرور جديدة · ١٠ أحرف فأكثر')+'<input type="password" autocomplete="new-password" id="new30"></label><button id="passSave">'+L('Change password','تغيير كلمة المرور')+'</button>';
- if(!admin30())people32('list').then(rows=>{if(d.open)for(const u of rows)if(u.canReset)resetBox32(box,u,status)}).catch(()=>{});
+ if(!admin30())people32('list').then(rows=>{if(d.open)for(const u of rows)passwordAction30(box,u,status)}).catch(()=>{});
  rpc('titan_alias30',{p_name:null}).then(x=>{if(d.open&&!$('alias30').value)$('alias30').value=x||''}).catch(e=>status.textContent=e.message);
  $('aliasSave').onclick=async()=>{try{await rpc('titan_alias30',{p_name:$('alias30').value});status.textContent=L('Username saved','تم حفظ اسم الدخول')}catch(e){status.textContent=e.message}};
  $('passSave').onclick=async()=>{
