@@ -757,7 +757,9 @@ function stageAllowed(action){
  if(profile.role==='super_admin'||!myPerm11()?.category_restricted)return true;
  return (data.category_permissions||[]).some(c=>c.user_id===profile.user_id&&c.category_key&&allowed11(action,c.category_key));
 }
-function allowed11(action,category){if(profile.role==='super_admin')return true;let p=myPerm11();if(!p?.can_view||profile.role!=='engineer')return false;let k=({fields:'can_edit_fields',import:'can_import_serials',assign:'can_assign_models',spare:'can_assign_models',create:'can_assign_models'})[action]||'can_'+action;if(!p[k])return false;if(!p.category_restricted)return true;if(!category)return !['import','assign','spare','create'].includes(action);return (data.category_permissions||[]).some(c=>c.user_id===profile.user_id&&c.category_key===category&&c.can_view&&c[k]);}
+function allowed11(action,category){if(profile.role==='super_admin')return true;
+ if(action==='project')return profile.is_active===true&&profile.role==='engineer'&&rights31.managed===true&&rights31.create===true;
+ let p=myPerm11();if(!p?.can_view||profile.role!=='engineer')return false;let k=({fields:'can_edit_fields',import:'can_import_serials',assign:'can_assign_models',spare:'can_assign_models',create:'can_assign_models'})[action]||'can_'+action;if(!p[k])return false;if(!p.category_restricted)return true;if(!category)return !['import','assign','spare','create'].includes(action);return (data.category_permissions||[]).some(c=>c.user_id===profile.user_id&&c.category_key===category&&c.can_view&&c[k]);}
 const r11=render;render=function(){r11();if(peopleAdmin33()&&active){let b=document.createElement('button');b.textContent='User Management';b.onclick=users11;$('nav').append(b)}else{for(let f of $('main').querySelectorAll('form[data-action]')){let a=f.dataset.action;if(!allowed11(a))f.remove();else if(['issue','install','register'].includes(a)){for(let o of f.elements.device.options){let d=(data.devices||[]).find(x=>x.id===o.value);if(d&&!allowed11(a,d.category))o.remove()}}}if(tab==='Overall'&&!canDashboard())$('main').textContent='Dashboard permission not granted.';}};
 const people32=(op,body={})=>req('/functions/v1/titan-admin',{method:'POST',body:JSON.stringify({action:'people32',body:{...body,op}})},op==='list');
 const titles32={department:['Department Manager','مدير قسم'],team:['Team Leader','قائد فريق'],senior:['Senior Engineer','مهندس أول'],junior:['Junior Engineer','مهندس مبتدئ'],technician:['Technician','فني']};
@@ -804,6 +806,10 @@ async function users11(){
       try{
        const args={op:'rule',subject:'user',id:u.id,pid,keys:['view'],effect:'allow'};
        const rights=await org31({op:'effective',id:u.id,pid});
+       if(!admin30()&&rights31.departmentAdmin&&rights.view?.canGive&&scopedTeam24(rights)){
+        if(!d.open||profile?.user_id!==me)return;
+        d.close();return await openOrg31('permissions',u.id,pid)
+       }
        if(!Array.isArray(rights?.view?.sources)||rights.view.sources.some(s=>s.effect==='deny')||Object.entries(rights).some(([k,v])=>k!=='view'&&v.sources?.some(s=>s.effect==='allow')&&!v.sources?.some(s=>s.effect==='deny')))throw Error(t('Review inherited access in advanced permissions first','راجع الصلاحيات الموروثة في الإعدادات المتقدمة أولًا'));
        const next=await org31(args);
        if(next.stamp&&confirm(t('Assign project to ','إسناد المشروع إلى ')+u.name+' — '+next.projects.join(', '))){
@@ -2237,6 +2243,12 @@ function drawingRights31(pid){
  const manage=view&&profile.role==='engineer'&&rows[0].can_manage_drawings===true;
  return {view,upload:manage&&allows('drawing_upload'),remove:manage&&allows('drawing_delete'),restore:manage&&allows('drawing_restore')};
 }
+function scopedTeam24(matrix){
+ return ['members','performance','dashboard'].every(k=>{
+  const s=matrix?.[k]?.sources;
+  return Array.isArray(s)&&s.some(v=>v.source==='template'&&v.effect==='allow')&&!s.some(v=>v.effect==='deny')
+ })
+}
 function membership31(d,uid){
  const rows=Array.isArray(d?.people)&&d.people.filter(x=>x?.uid===uid);
  if(uid&&rows?.length===1){
@@ -2407,6 +2419,10 @@ async function openOrg31(page='chart',focus=null,initialProject=null){
    const effective=subject==='user'&&id?await org31({op:'effective',id,pid,cat}):{};
    if(g!==generation)return;
    msg.textContent=subject==='user'&&!person(id)?.member?t('Legacy profile. Use Edit placement to enroll before assigning rules.','ملف سابق. عدّل التبعية أولًا لتفعيل الصلاحيات.'):subject==='user'&&person(id)?.role==='super_admin'?t('Protected Super Admin','مسؤول محمي'):t('Choose the scope and decision, select permissions, then preview.','حدد النطاق والقرار ثم اختر الصلاحيات وراجعها.');
+   if(d.departmentAdmin&&pid&&subject==='user'&&effective.view?.canGive&&scopedTeam24(effective)){
+    msg.textContent=t('Review project view and individual work permissions. Team Leader adds the dashboard, visibility of reporting staff, and team performance. Confirm the preview to save.',
+      'راجع رؤية المشروع واختر صلاحيات العمل المطلوبة. يضيف قالب قائد الفريق لوحة المتابعة وعرض المرؤوسين وأداء الفريق. الحفظ يتم بعد المعاينة والتأكيد.');
+   }
    area.innerHTML=groups.map(([label,ks],i)=>'<details open><summary>'+label+'</summary>'+button('all'+i,t('Select all','تحديد الكل'))+button('none'+i,t('Clear','مسح'))+ks.split(' ').map(k=>{
     const v=effective[k],scope=(k==='create'||k==='structure')?!pid:['delete','transfer'].includes(k)?pid&&subject==='user':k==='view'?pid:true;
     const special=['invite','edit_user','activate','deactivate'].includes(k);
