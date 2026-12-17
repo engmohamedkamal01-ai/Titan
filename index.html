@@ -600,6 +600,24 @@ button.danger36{background:#a3212c!important;border-color:#a3212c!important;colo
 button.danger36:disabled{opacity:.5}
 }
 </style>
+<style id="activity-systems37">
+.org31 .activityHeader37{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:12px 0;border-block-end:1px solid var(--line)}
+.org31 .activityHeader37>div{min-width:0;flex:1 1 190px}
+.org31 .activityHeader37 button{min-height:44px}
+.org31 .ocards:has(.activity37){grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.org31 .ocard:has(.activity37){min-width:0;display:grid;grid-template-columns:42px minmax(0,1fr);grid-template-rows:auto auto;gap:10px;align-items:center;white-space:normal;overflow-wrap:anywhere;line-height:1.5;width:100%}
+.org31 .ocard:has(.activity37) :is(img,i){width:40px;height:40px}
+.org31 .activity37:not([hidden]){grid-column:1/-1;display:block;border-top:1px solid #7796aa70;padding-top:10px;font-size:13px;font-weight:500}
+.org31 .signal37,.org31 .line37{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px 9px;margin-bottom:5px}
+.org31 .signal37 strong:before{content:'';display:inline-block;width:9px;height:9px;margin-inline-end:6px;background:#b7c5d1;border-radius:50%}
+.org31 .signal37 strong.on37:before{background:#4fdfad}
+.org31 .signal37>span{background:#d7f5ef;color:#004f45;padding:3px 10px;border-radius:8px;font-weight:700}
+.org31 .line37>span,.org31 .action37{opacity:.84}
+.org31 .action37{display:block;margin-top:6px}
+.revisions16 .systemFilter37,.upload16 .systemLabel37{display:grid;gap:5px;min-width:0;margin-block:12px}
+.revisions16 :is(.systemFilter37,.systemLabel37) select{max-width:100%;min-width:0;min-height:44px;width:100%}
+.drawings16 .tag37{display:inline-block;background:#d8f6f1;color:#005f54;font-size:14px;line-height:1.5;padding:5px 10px;border-radius:8px;max-width:100%;overflow-wrap:anywhere}
+</style>
 </head><body><div class="layout"><aside class="sidebar"><div class="brand"><small>AUDIO TECHNOLOGY · ENGINEERING</small><select id="project" onchange="switchProject(this.value)"></select></div><nav id="nav"></nav><button onclick="backup()">Export backup</button><button onclick="document.getElementById('restore').click()">Import backup</button><input type="file" hidden id="restore" accept=".json" onchange="restore(this)"><div style="margin-top:20px;padding:12px 0;text-align:center;font-size:12px;opacity:.8">TITAN · 1.0.1 · Step 18</div></aside><main class="main" id="main"></main></div><style>#cloudlogin{max-width:440px;margin:10vh auto;padding:25px;background:white;border-radius:16px}#cloudlogin input{display:block;width:100%;margin:8px 0 16px}#cloudstatus{white-space:pre-wrap;color:var(--muted);padding:10px}.cloudtable{overflow:auto}.cloudtable table{width:100%}.cloudtable td,.cloudtable th{padding:9px;text-align:left;border-bottom:1px solid #dce4ed}</style><section id="cloudlogin"><h1>TITAN</h1><p>Cloud workspace · Step 18 · Internet required</p><form id="login"><label>Username, email or mobile<input id="email" type="text" required></label><label>Password<input id="password" type="password" required></label><button type="submit">Sign in</button></form><p id="loginstatus" role="status"></p></section><script>
 const $=id=>document.getElementById(id), E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const url='https://eqdhvvqlbtonzbisqrwj.supabase.co', key='sb_publishable_Q5bm_WNLCkQt9zpzR-aQfA_9_zkcZJn';let token='',profile=null,projects=[],active=null,tab='Overall',data={},seq=0;const tabs=['Overall','Projects','Buildings','Master Inventory','Model Assignment','Access Control','CCTV','Supply','Installation','Registration','Camera Explorer','Servers','Network','Accessories','Other','Spare Parts','Maintenance','Export'];
@@ -1346,6 +1364,23 @@ async function sendDrawing35(file,slot,progress,allowed){
   offset=end;progress(offset);
  }
 }
+function drawingGroup37(key){return key==null?L('General floor plan','عام للدور'):categoryName(key)}
+function systemPicker37(filter,preferred=null){
+ const label=document.createElement('label'),sel=document.createElement('select');
+ label.className=filter?'systemFilter37':'systemLabel37';
+ label.append(filter?L('Filter drawings by system','عرض رسومات النظام'):L('Drawing system','نظام الرسمة'),sel);
+ sel.name=filter?'filterSystem37':'system37';
+ if(filter)sel.add(new Option(L('All systems','كل الأنظمة'),''));
+ sel.add(new Option(drawingGroup37(null),'general'));
+ for(const c of data.categories||[]){
+  if(!c.category_key||(!filter&&c.active===false))continue;
+  sel.add(new Option(c.display_name||c.category_key,'s:'+c.category_key))
+ }
+ sel.value=filter?'':preferred||'general';
+ if(sel.selectedIndex<0)sel.value='general';
+ return label
+}
+function sameDrawing37(x,r){return x.title===r.title&&x.location_id===r.location_id&&(x.system_key??null)===(r.system_key??null)}
 function pairForm35(container,context){
  const {pid,floor,previous,allowed,status,refresh,reset}=context;
  const u=document.createElement('form');
@@ -1354,9 +1389,12 @@ function pairForm35(container,context){
  '<p data-limit></p><label>PDF<input type="file" accept=".pdf" name="pdf"></label><label>CAD · DWG / DXF<input type="file" accept=".dwg,.dxf" name="cad"></label>'+
  label(L('Change description','وصف التغيير'),'reason',1000)+
  '<button class="primary" type="submit" disabled>'+L('Save revision','حفظ الإصدار')+'</button> <button type="button">'+L('Clear selection','إلغاء الاختيار')+'</button><progress max="100" value="0" hidden style="width:100%"></progress>';
+ const systemLabel=systemPicker37(false,context.preferred),system=systemLabel.querySelector('select');
+ u.prepend(systemLabel);
  container.append(u);
  const save=u.querySelector('[type=submit]'),cancel=u.querySelector('[type=button]'),bar=u.querySelector('progress');
- const clear=()=>{u.reset();reset();u.elements.title.readOnly=false;bar.hidden=true};
+ const clear=()=>{u.reset();reset();u.elements.title.readOnly=false;system.disabled=false;system.value=context.preferred||'general';if(system.selectedIndex<0)system.value='general';bar.hidden=true};
+ u.begin37=(r)=>{u.reset();system.value=r.system_key==null?'general':'s:'+r.system_key;system.disabled=true;u.elements.title.value=r.title;u.elements.title.readOnly=true;u.elements.revision.focus();u.scrollIntoView({block:'center'})};
  cancel.onclick=clear;
  let limit=0;
  u.setLimit=n=>{
@@ -1369,7 +1407,9 @@ function pairForm35(container,context){
   let picks;
   try{picks=drawingFiles35(u.elements.pdf.files[0],u.elements.cad.files[0],limit)}
   catch(e){status.textContent=e.message;return}
-  const args={op:'plan',project:pid,location:floor,title:u.elements.title.value,revision:u.elements.revision.value,reason:u.elements.reason.value,previous:previous(),files:picks.map(x=>x.meta)};
+  if(!system.value){status.textContent=L('Choose a system','اختار النظام');return}
+  const group=system.value==='general'?null:system.value.slice(2);
+  const args={op:'plan',project:pid,location:floor,system:group,title:u.elements.title.value,revision:u.elements.revision.value,reason:u.elements.reason.value,previous:previous(),files:picks.map(x=>x.meta)};
   const total=picks.reduce((n,x)=>n+x.file.size,0);
   busy=true;bar.value=0;bar.hidden=false;
   for(const e of u.elements)e.disabled=true;
@@ -1397,7 +1437,7 @@ function pairForm35(container,context){
     e.message==='Current drawing changed'?L('Use Replace on the current drawing.','استخدم استبدال على الرسمة الحالية.'):
     L('Upload incomplete. No new revision was saved. Check the files and connection.','لم يكتمل الرفع. لم يُحفظ إصدار جديد. راجع الملفات والاتصال.');
   }finally{
-   busy=false;if(!done){for(const e of u.elements)e.disabled=false;bar.hidden=true;save.disabled=finalizing||!limit}
+   busy=false;if(!done){for(const e of u.elements)e.disabled=false;system.disabled=u.elements.title.readOnly;bar.hidden=true;save.disabled=finalizing||!limit}
   }
  };
  return u;
@@ -1476,7 +1516,7 @@ function eraseDialog36(project,row,manifest,floor,valid,refresh){
  const {box,d,status}=liveDialog(L('Permanently delete files?','حذف الملفات نهائيًا؟'));
  const names=manifest?manifest.map(x=>x.name):[row.filename],word=L('DELETE','حذف');
  box.className='erase36';
- box.innerHTML='<p dir="auto">'+E(active.project_name)+' · '+E(floor?floor.building+' / '+floor.floor:row.location_id)+'</p><strong dir="auto">'+E(row.title)+' · '+L('Rev ','إصدار ')+E(row.revision)+'</strong><ul>'+names.map(n=>'<li dir="auto">'+E(n)+'</li>').join('')+'</ul><p>'+L('All files of this revision will be permanently deleted. This cannot be undone. Other revisions and the audit history will stay.','سيتم حذف كل ملفات هذا الإصدار نهائيًا. لا يمكن التراجع. ستبقى باقي الإصدارات وسجل العملية.')+'</p><label>'+L('Reason','سبب الحذف')+'<textarea maxlength="1000" required></textarea></label><label>'+L('Type DELETE to confirm','اكتب حذف للتأكيد')+'<input autocomplete="off" required></label><button class="cancel36 secondary">'+L('Cancel','إلغاء')+'</button><button class="danger36" disabled>'+L('Delete permanently','حذف نهائي')+'</button>';
+ box.innerHTML='<p dir="auto">'+E(active.project_name)+' · '+E(floor?floor.building+' / '+floor.floor:row.location_id)+' · '+E(drawingGroup37(row.system_key))+'</p><strong dir="auto">'+E(row.title)+' · '+L('Rev ','إصدار ')+E(row.revision)+'</strong><ul>'+names.map(n=>'<li dir="auto">'+E(n)+'</li>').join('')+'</ul><p>'+L('All files of this revision will be permanently deleted. This cannot be undone. Other revisions and the audit history will stay.','سيتم حذف كل ملفات هذا الإصدار نهائيًا. لا يمكن التراجع. ستبقى باقي الإصدارات وسجل العملية.')+'</p><label>'+L('Reason','سبب الحذف')+'<textarea maxlength="1000" required></textarea></label><label>'+L('Type DELETE to confirm','اكتب حذف للتأكيد')+'<input autocomplete="off" required></label><button class="cancel36 secondary">'+L('Cancel','إلغاء')+'</button><button class="danger36" disabled>'+L('Delete permanently','حذف نهائي')+'</button>';
  const why=box.querySelector('textarea'),typed=box.querySelector('input'),ok=box.querySelector('.danger36');
  box.querySelector('.cancel36').onclick=()=>d.close();
  const ready=()=>valid()&&d.open&&why.value.trim()&&typed.value.trim()===word;
@@ -1487,15 +1527,16 @@ function eraseDialog36(project,row,manifest,floor,valid,refresh){
   status.textContent=L('Checking deletion…','جارٍ التحقق من الحذف…');
   let done=false;
   try{
-   const res=await pairEdge35({op:'purge',project,id:row.id,location:row.location_id,revision:row.revision,active:row.active,state:row.purge_state,reason:why.value.trim(),confirm:'DELETE',names});
+   const res=await pairEdge35({op:'purge',project,id:row.id,location:row.location_id,system:row.system_key??null,revision:row.revision,active:row.active,state:row.purge_state,reason:why.value.trim(),confirm:'DELETE',names});
    done=res?.deleted===true&&res.id===row.id;
   }catch{}finally{busy=false}
   if(d.open)d.close();
   if(valid())await refresh(done);
  };
 }
-const render16=render;render=function(){render16();if(!active||tab!=='Buildings')return;const actor35=profile.user_id,pid=active.id,main=$('main'),locations=data.locations||[],devices=data.devices||[],drawing=drawingRights31(pid);const p=document.createElement('section');p.className='panel';p.innerHTML=`<h3>Buildings, floors & drawings</h3><label>Building / floor<select class="location"></select></label><div class="progress16"></div><div class="devices16"></div><div class="edit16"></div><section class="revisions16"><h3>Drawing revisions</h3><div class="grant36"></div><label><input type="checkbox" class="arch16"> Show archived drawings</label><p class="uploadhint16">Select a specific building / floor to add a drawing.</p><div class="upload16"></div></section><p class="status16" role="status"></p><div class="drawings16"></div>`;main.insertBefore(p,main.querySelector('.cloudtable')||null);const q=s=>p.querySelector(s),sel=q('.location'),status=q('.status16');q('.revisions16').hidden=q('.drawings16').hidden=!drawing.view;sel.append(new Option('All locations',''),...locations.map(l=>new Option(l.building+' / '+l.floor,l.id)));const valid=()=>p.isConnected&&active?.id===pid&&profile?.user_id===actor35;let generation=0,previous=null;async function draw(){let g=++generation,l=locations.find(x=>x.id===sel.value),ds=devices.filter(d=>l?d.location_id===l.id:!!d.location_id);q('.progress16').innerHTML='<div class="cards">'+metric('Assigned',ds.length)+metric('Supplied',ds.filter(d=>d.supply_status==='Supplied').length)+metric('Installed',ds.filter(d=>d.install_status==='Installed').length)+metric('Registered',ds.filter(d=>d.registered&&d.install_status==='Installed').length)+'</div>'+table(['System','Assigned','Installed','Registered'],[...new Set(ds.map(d=>d.category))].map(c=>{let a=ds.filter(d=>d.category===c);return [categoryName(c),a.length,a.filter(d=>d.install_status==='Installed').length,a.filter(d=>d.registered&&d.install_status==='Installed').length]}));q('.devices16').innerHTML='<details><summary>View location devices</summary>'+table(['Device ID','Model','System','Installation','Registered'],ds.map(d=>[d.device_id,d.model,categoryName(d.category),d.install_status,d.registered?'Yes':'No']))+'</details>';q('.edit16').replaceChildren();q('.upload16').replaceChildren();q('.uploadhint16').textContent=!drawing.upload?L('Drawing upload permission required.','يلزم إذن رفع الرسومات.'):l?'Add a new drawing or revision below. Archived drawings remain in history.':'Select a specific building / floor to add a drawing.';if(may31('locations',pid)&&l){let f=document.createElement('form');f.innerHTML='<h4>Edit location</h4><p>Building name and code apply to all its floors.</p>'+[['building','Building',l.building],['floor','Floor',l.floor],['bc','Building code',l.building_code],['fc','Floor code',l.floor_code]].map(([n,t,v])=>`<label>${t}<input name="${n}" value="${E(v||'')}" ${n==='building'||n==='floor'?'required':''}></label>`).join('')+'<button>Save location</button>';q('.edit16').append(f);f.onsubmit=async e=>{e.preventDefault();if(busy||!valid())return;let v=Object.fromEntries(new FormData(f));busy=true;try{await rpc('titan_location_edit16',{p_project:pid,p_location:l.id,p_building:v.building,p_floor:v.floor,p_bc:v.bc,p_fc:v.fc});if(valid()){if(!await reloadCurrent(pid))return;go('Buildings')}}catch(e){status.textContent=e.message}finally{busy=false}};}const permitted=()=>valid()&&g===generation&&drawingRights31(pid).view;
-const uploader=drawing.upload&&l?pairForm35(q('.upload16'),{pid,floor:l.id,previous:()=>previous,allowed:()=>permitted()&&drawingRights31(pid).upload,status,refresh:()=>draw(),reset:()=>{previous=null}}):null;
+const render16=render;render=function(){render16();if(!active||tab!=='Buildings')return;const actor35=profile.user_id,pid=active.id,main=$('main'),locations=data.locations||[],devices=data.devices||[],drawing=drawingRights31(pid);const p=document.createElement('section');p.className='panel';p.innerHTML=`<h3>Buildings, floors & drawings</h3><label>Building / floor<select class="location"></select></label><div class="progress16"></div><div class="devices16"></div><div class="edit16"></div><section class="revisions16"><h3>Drawing revisions</h3><div class="grant36"></div><label><input type="checkbox" class="arch16"> Show archived drawings</label><p class="uploadhint16">Select a specific building / floor to add a drawing.</p><div class="upload16"></div></section><p class="status16" role="status"></p><div class="drawings16"></div>`;main.insertBefore(p,main.querySelector('.cloudtable')||null);const q=s=>p.querySelector(s),sel=q('.location'),status=q('.status16');const filterLabel=systemPicker37(true),filter37=filterLabel.querySelector('select');q('.uploadhint16').before(filterLabel);
+q('.revisions16').hidden=q('.drawings16').hidden=!drawing.view;sel.append(new Option('All locations',''),...locations.map(l=>new Option(l.building+' / '+l.floor,l.id)));const valid=()=>p.isConnected&&active?.id===pid&&profile?.user_id===actor35;let generation=0,previous=null;async function draw(){let g=++generation,l=locations.find(x=>x.id===sel.value),ds=devices.filter(d=>l?d.location_id===l.id:!!d.location_id);q('.progress16').innerHTML='<div class="cards">'+metric('Assigned',ds.length)+metric('Supplied',ds.filter(d=>d.supply_status==='Supplied').length)+metric('Installed',ds.filter(d=>d.install_status==='Installed').length)+metric('Registered',ds.filter(d=>d.registered&&d.install_status==='Installed').length)+'</div>'+table(['System','Assigned','Installed','Registered'],[...new Set(ds.map(d=>d.category))].map(c=>{let a=ds.filter(d=>d.category===c);return [categoryName(c),a.length,a.filter(d=>d.install_status==='Installed').length,a.filter(d=>d.registered&&d.install_status==='Installed').length]}));q('.devices16').innerHTML='<details><summary>View location devices</summary>'+table(['Device ID','Model','System','Installation','Registered'],ds.map(d=>[d.device_id,d.model,categoryName(d.category),d.install_status,d.registered?'Yes':'No']))+'</details>';q('.edit16').replaceChildren();q('.upload16').replaceChildren();q('.uploadhint16').textContent=!drawing.upload?L('Drawing upload permission required.','يلزم إذن رفع الرسومات.'):l?'Add a new drawing or revision below. Archived drawings remain in history.':'Select a specific building / floor to add a drawing.';if(may31('locations',pid)&&l){let f=document.createElement('form');f.innerHTML='<h4>Edit location</h4><p>Building name and code apply to all its floors.</p>'+[['building','Building',l.building],['floor','Floor',l.floor],['bc','Building code',l.building_code],['fc','Floor code',l.floor_code]].map(([n,t,v])=>`<label>${t}<input name="${n}" value="${E(v||'')}" ${n==='building'||n==='floor'?'required':''}></label>`).join('')+'<button>Save location</button>';q('.edit16').append(f);f.onsubmit=async e=>{e.preventDefault();if(busy||!valid())return;let v=Object.fromEntries(new FormData(f));busy=true;try{await rpc('titan_location_edit16',{p_project:pid,p_location:l.id,p_building:v.building,p_floor:v.floor,p_bc:v.bc,p_fc:v.fc});if(valid()){if(!await reloadCurrent(pid))return;go('Buildings')}}catch(e){status.textContent=e.message}finally{busy=false}};}const permitted=()=>valid()&&g===generation&&drawingRights31(pid).view;
+const uploader=drawing.upload&&l?pairForm35(q('.upload16'),{pid,floor:l.id,preferred:filter37.value,previous:()=>previous,allowed:()=>permitted()&&drawingRights31(pid).upload,status,refresh:()=>{filter37.value='';return draw()},reset:()=>{previous=null}}):null;
 q('.grant36').replaceChildren();if(!drawing.view)return;q('.drawings16').textContent='Loading drawings…';try{let list=[],manifests={},limit=0;
 const rights=await removeRPC36({op:'status',project:pid}).catch(()=>null);
 if(!permitted())return;
@@ -1503,18 +1544,20 @@ if(rights?.admin===true){
  const grant=document.createElement('button');grant.textContent=L('Permanent deletion access','صلاحية الحذف النهائي');
  grant.onclick=()=>grants36(pid,permitted);q('.grant36').append(grant)
 }
-for(let offset=0;;offset+=500){let a=await req('/rest/v1/titan_drawings16?select=id,location_id,title,revision,filename,extension,created_at,active,change_description,created_by,purge_state&project_id=eq.'+pid+(l?'&location_id=eq.'+l.id:'')+'&order=created_at.desc,id&limit=500&offset='+offset);if(!permitted())return;
+for(let offset=0;;offset+=500){let a=await req('/rest/v1/titan_drawings16?select=id,location_id,title,revision,filename,extension,created_at,active,change_description,created_by,purge_state,system_key&project_id=eq.'+pid+(l?'&location_id=eq.'+l.id:'')+'&order=created_at.desc,id&limit=500&offset='+offset);if(!permitted())return;
 const page=await pairRPC35({op:'list',project:pid,location:l?.id||null,ids:a.map(row=>row.id)});
 if(!permitted())return;
-limit=page.limit;Object.assign(manifests,page.items);list.push(...a);if(a.length<500)break}if(!permitted())return;if(uploader)uploader.setLimit(limit);let out=q('.drawings16');out.replaceChildren();for(let r of list.filter(r=>r.active||r.purge_state==='pending'||q('.arch16').checked)){let line=document.createElement('div');line.className='panel';let t=document.createElement('p');t.textContent=r.title+' · Rev '+r.revision+' · '+r.created_at.slice(0,10);line.append(t);let meta=document.createElement('p');const live=r.purge_state==='live',pending=r.purge_state==='pending';
-meta.textContent=(pending?L('Deletion incomplete','حذف غير مكتمل'):!live?L('Files permanently deleted','تم حذف الملفات نهائيًا'):r.active?'Current':'Archived')+' · '+(r.change_description||'Legacy revision')+' · '+(r.created_by||'');line.append(meta);function actionButton(label,fn){let btn=document.createElement('button');btn.textContent=label;btn.onclick=fn;line.append(btn);return btn}if(live&&drawing.upload){if(l&&!r.active&&!list.some(x=>x.active&&x.location_id===r.location_id&&x.title===r.title))actionButton('Add New Revision',()=>{if(sel.value!==r.location_id){sel.value=r.location_id;previous=null;draw()}previous=null;let u=q('.upload16 form');if(!u)return;u.reset();u.elements.title.value=r.title;u.elements.title.readOnly=true;u.elements.revision.focus();u.scrollIntoView({block:'center'})});if(r.active&&l)actionButton('Replace',()=>{previous=r.id;let u=q('.upload16 form');u.elements.title.value=r.title;u.elements.title.readOnly=true;u.elements.revision.focus();u.scrollIntoView({block:'center'})});}if(live&&(r.active?drawing.remove:drawing.restore)){actionButton(r.active?L('Archive','أرشفة'):L('Restore','استرجاع'),async()=>{if(busy||!valid())return;let reason=prompt(r.active?L('Archive only. Files can be restored. Reason for archiving','أرشفة قابلة للاسترجاع. اكتب السبب'):L('Reason for restoration','سبب الاسترجاع'));if(!reason?.trim())return;busy=true;try{if(!drawingRights31(pid)[r.active?'remove':'restore'])return;await rpc('titan_drawing_action16a',{p_project:pid,p_drawing:r.id,p_action:r.active?'remove':'restore',p_reason:reason});if(valid()){previous=null;await draw()}}catch(e){status.textContent=e.message}finally{busy=false}})}actionButton('History',async()=>{try{let ids=list.filter(x=>x.location_id===r.location_id&&x.title===r.title).map(x=>x.id);let rows=await req('/rest/v1/titan_drawing_history16a?project_id=eq.'+pid+'&drawing_id=in.('+ids.join(',')+')&order=created_at.desc&limit=500');if(!valid()||g!==generation)return;let h=document.createElement('div');h.innerHTML=table(['Date','Revision','Action','Reason','Actor'],rows.map(x=>[x.created_at,list.find(y=>y.id===x.drawing_id)?.revision,x.action,x.reason,x.actor_id]));line.append(h)}catch(e){status.textContent=e.message}});
+limit=page.limit;Object.assign(manifests,page.items);list.push(...a);if(a.length<500)break}if(!permitted())return;if(uploader)uploader.setLimit(limit);let out=q('.drawings16');out.replaceChildren();for(let r of list.filter(r=>(!filter37.value||filter37.value===(r.system_key==null?'general':'s:'+r.system_key))&&(r.active||r.purge_state==='pending'||q('.arch16').checked))){let line=document.createElement('div');line.className='panel';
+const tag=document.createElement('bdi'),where=locations.find(x=>x.id===r.location_id);tag.className='tag37';tag.textContent=drawingGroup37(r.system_key)+(!l&&where?' · '+where.building+' / '+where.floor:'');line.append(tag);
+let t=document.createElement('p');t.textContent=r.title+' · Rev '+r.revision+' · '+r.created_at.slice(0,10);line.append(t);let meta=document.createElement('p');const live=r.purge_state==='live',pending=r.purge_state==='pending';
+meta.textContent=(pending?L('Deletion incomplete','حذف غير مكتمل'):!live?L('Files permanently deleted','تم حذف الملفات نهائيًا'):r.active?'Current':'Archived')+' · '+(r.change_description||'Legacy revision')+' · '+(r.created_by||'');line.append(meta);function actionButton(label,fn){let btn=document.createElement('button');btn.textContent=label;btn.onclick=fn;line.append(btn);return btn}if(live&&drawing.upload&&(r.system_key==null||data.categories?.some(c=>c.active!==false&&c.category_key===r.system_key))){if(l&&!r.active&&!list.some(x=>x.active&&sameDrawing37(x,r)))actionButton('Add New Revision',()=>{if(sel.value!==r.location_id){sel.value=r.location_id;previous=null;draw()}previous=null;let u=q('.upload16 form');if(!u)return;u.begin37(r)});if(r.active&&l)actionButton('Replace',()=>{previous=r.id;let u=q('.upload16 form');u.begin37(r)});}if(live&&(r.active?drawing.remove:drawing.restore)){actionButton(r.active?L('Archive','أرشفة'):L('Restore','استرجاع'),async()=>{if(busy||!valid())return;let reason=prompt(r.active?L('Archive only. Files can be restored. Reason for archiving','أرشفة قابلة للاسترجاع. اكتب السبب'):L('Reason for restoration','سبب الاسترجاع'));if(!reason?.trim())return;busy=true;try{if(!drawingRights31(pid)[r.active?'remove':'restore'])return;await rpc('titan_drawing_action16a',{p_project:pid,p_drawing:r.id,p_action:r.active?'remove':'restore',p_reason:reason});if(valid()){previous=null;await draw()}}catch(e){status.textContent=e.message}finally{busy=false}})}actionButton('History',async()=>{try{let ids=list.filter(x=>sameDrawing37(x,r)).map(x=>x.id);let rows=await req('/rest/v1/titan_drawing_history16a?project_id=eq.'+pid+'&drawing_id=in.('+ids.join(',')+')&order=created_at.desc&limit=500');if(!valid()||g!==generation)return;let h=document.createElement('div');h.innerHTML=table(['Date','Revision','Action','Reason','Actor'],rows.map(x=>[x.created_at,list.find(y=>y.id===x.drawing_id)?.revision,x.action,x.reason,x.actor_id]));line.append(h)}catch(e){status.textContent=e.message}});
 if(live)drawingButtons35(line,r,manifests[r.id],pid,permitted);
 if(rights?.allowed===true&&(live||pending)){
  actionButton(pending?L('Review incomplete deletion','مراجعة الحذف المعلّق'):L('Delete permanently','حذف نهائي'),()=>eraseDialog36(pid,r,manifests[r.id],locations.find(x=>x.id===r.location_id),permitted,async done=>{
  previous=null;status.textContent=done?L('Revision files permanently deleted.','تم حذف ملفات الإصدار نهائيًا.'):L('Deletion unconfirmed. Review the revision and history first.','لم يتأكد اكتمال الحذف. راجع حالة الإصدار والسجل أولًا.');await draw()
  })).className='danger36'
 }
-out.append(line)}if(!out.children.length)out.textContent=list.length?'No active drawings. Add a new revision above or enable Show archived drawings.':'No drawings uploaded'}catch(e){if(valid()&&g===generation)q('.drawings16').textContent=e.message}}sel.onchange=q('.arch16').onchange=()=>{previous=null;status.textContent='';draw()};draw()};
+out.append(line)}if(!out.children.length)out.textContent=filter37.value?L('No drawings match this system and archive filter.','لا توجد رسومات لهذا النظام ضمن الاختيار الحالي.'):list.length?'No active drawings. Add a new revision above or enable Show archived drawings.':'No drawings uploaded'}catch(e){if(valid()&&g===generation)q('.drawings16').textContent=e.message}}sel.onchange=filter37.onchange=q('.arch16').onchange=()=>{previous=null;status.textContent='';draw()};draw()};
 
 const render17=render;
 render=function(){render17();if(!active||tab!=='Installation')return;const pid=active.id;const p=document.createElement('section');p.className='panel';p.id='matching17ad';p.innerHTML=`<h3>Smart Scan & Excel Matching</h3><label>System<select class="sys"></select></label><label>Photo (camera or gallery)<input class="photo" type="file" accept="image/*" capture="environment"></label><button class="ocr">Read photo (OCR)</button><label>Device ID<input class="label" placeholder="BC-T1-C15"></label><label>MAC suffix<input class="suffix" placeholder="40-55" maxlength="5"></label><label>Location<select class="loc"></select></label><button class="save">Save photo evidence</button><hr><label>Excel / CSV<input class="excel" type="file" accept=".xlsx,.xls,.csv"></label><label>Worksheet<select class="sheet"></select></label><div class="mapping"></div><button class="import">Save MAC list</button><button class="refresh">Refresh matches</button><p class="status" role="status"></p><div class="matches"></div>`;$('main').prepend(p);const q=s=>p.querySelector(s),status=q('.status'),valid=()=>p.isConnected&&active?.id===pid;let photo=null,book=null,X=null;const norm=v=>String(v??'').trim().replace(/[:-]/g,'').toUpperCase();const mac=v=>/^[0-9A-F]{12}$/.test(norm(v))?norm(v).match(/../g).join(':'):null;const sys=q('.sys');sys.append(...(data.categories||[]).filter(c=>c.active&&allowed11('install',c.category_key)).map(c=>new Option(c.category_name||categoryName(c.category_key),c.category_key)));q('.loc').append(new Option('Select location',''),...(data.locations||[]).map(l=>new Option(l.building+' / '+l.floor,l.id)));async function task(fn){if(busy||!valid())return;busy=true;try{await fn()}catch(e){if(valid())status.textContent=e.message||String(e)}finally{busy=false}}q('.photo').onchange=()=>task(async()=>{photo=null;let f=q('.photo').files[0];if(!f)return;let bmp=await createImageBitmap(f);let c=document.createElement('canvas'),scale=Math.min(1,1600/Math.max(bmp.width,bmp.height));c.width=Math.round(bmp.width*scale);c.height=Math.round(bmp.height*scale);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close();photo=c.toDataURL('image/jpeg',.75);if(photo.length>2000000){photo=null;throw Error('Photo too large')}status.textContent='Photo ready'});q('.ocr').onclick=()=>task(async()=>{if(!photo)throw Error('Select photo first');if(!window.Tesseract)await new Promise((ok,no)=>{let s=document.createElement('script');s.src='./ocr/tesseract.min.js';s.onload=ok;s.onerror=()=>no(Error('OCR unavailable; enter label manually'));document.head.append(s)});status.textContent='Reading photo…';let r=await Tesseract.recognize(photo,'eng',{workerPath:new URL('./ocr/worker.min.js',location.href).href,corePath:new URL('./ocr/tesseract-core-lstm.wasm.js',location.href).href,langPath:new URL('./ocr',location.href).href,workerBlobURL:false,cacheMethod:'none'});if(!valid())return;let m=r.data.text.toUpperCase().match(/\b([A-Z0-9]+-[A-Z0-9]+-[A-Z0-9]+)[- ]([0-9A-F]{2})[-: ]([0-9A-F]{2})\b/);if(!m)throw Error('No label recognized; enter manually');q('.label').value=m[1];q('.suffix').value=m[2]+m[3];let [bc,fc]=m[1].split('-'),ls=(data.locations||[]).filter(l=>String(l.building_code).toUpperCase()===bc&&String(l.floor_code).toUpperCase()===fc);if(ls.length===1)q('.loc').value=ls[0].id;status.textContent='Review OCR result before saving'});q('.save').onclick=()=>task(async()=>{if(!photo||!q('.label').value.trim()||!/^[0-9A-F]{4}$/.test(norm(q('.suffix').value))||!q('.loc').value)throw Error('Photo, label, suffix and location required');await rpc('titan_scan_save17',{p_project:pid,p_category:sys.value,p_label:q('.label').value.trim(),p_suffix:norm(q('.suffix').value),p_location:q('.loc').value,p_photo:photo});photo=null;q('.photo').value='';q('.label').value='';q('.suffix').value='';await refresh()});q('.excel').onchange=()=>task(async()=>{book=null;let f=q('.excel').files[0];if(!f)return;if(f.size>20000000)throw Error('File exceeds 20 MB');X=await excel12();book=X.read(await f.arrayBuffer(),{type:'array'});q('.sheet').replaceChildren(...book.SheetNames.map(n=>new Option(n,n)));q('.sheet').parentElement.hidden=book.SheetNames.length===1;mapping()});function matrix(){return X.utils.sheet_to_json(book.Sheets[q('.sheet').value],{header:1,raw:false,defval:''})}function mapping(){let h=matrix()[0]||[];q('.mapping').replaceChildren();for(let k of ['mac','serial','ip','server']){let l=document.createElement('label');l.textContent=k;let s=document.createElement('select');s.dataset.key=k;s.append(new Option('Not mapped',''),...h.map((v,i)=>new Option(String(v),String(i))));let idx=h.findIndex(v=>String(v).toLowerCase().replace(/[^a-z]/g,'')===k||String(v).toLowerCase().replace(/[^a-z]/g,'')===k+'address');if(idx>=0)s.value=String(idx);l.append(s);q('.mapping').append(l)}}q('.sheet').onchange=mapping;q('.import').onclick=()=>task(async()=>{if(!book)throw Error('Select Excel first');let map=Object.fromEntries([...q('.mapping').querySelectorAll('select')].map(s=>[s.dataset.key,s.value]));if(map.mac==='')throw Error('Map MAC column');let rs=matrix().slice(1).filter(r=>r.some(v=>String(v).trim())).map(r=>Object.fromEntries(Object.entries(map).map(([k,i])=>[k,i===''?'':String(r[Number(i)]||'').trim()])));if(!rs.length||rs.length>500||rs.some(r=>!mac(r.mac)))throw Error('1–500 rows required; all MACs must be valid');rs.forEach(r=>r.mac=mac(r.mac));await rpc('titan_scan_excel17',{p_project:pid,p_category:sys.value,p_rows:rs});await refresh()});async function refresh(){let cat=sys.value;if(!cat)return;let a=await req('/rest/v1/titan_scan17?select=id,label,suffix,location_id,matched_mac&project_id=eq.'+pid+'&category=eq.'+encodeURIComponent(cat)+'&limit=500'),b=await req('/rest/v1/titan_scan_excel17?project_id=eq.'+pid+'&category=eq.'+encodeURIComponent(cat)+'&limit=500');if(!valid()||sys.value!==cat)return;let out=q('.matches');out.replaceChildren();for(let r of a.map(x=>scProjection(x,cat))){let candidates=b.filter(x=>norm(x.mac).endsWith(r.suffix));let line=document.createElement('div');line.className='panel';let t=document.createElement('p');t.textContent=r.label+' · '+r.suffix+' · '+(r.matched_mac?'Confirmed '+r.matched_mac:candidates.length===1?'Unique candidate':candidates.length?'Multiple candidates':'Pending');line.append(t);let view=document.createElement('button');view.textContent='View photo';view.onclick=()=>task(async()=>{let z=await req('/rest/v1/titan_scan17?select=photo&project_id=eq.'+pid+'&id=eq.'+r.id);if(z[0]?.photo?.startsWith('data:image/jpeg;base64,')){let im=document.createElement('img');im.src=z[0].photo;im.style.maxWidth='100%';line.append(im)}});line.append(view);if(!r.sc07&&!r.matched_mac&&candidates.length){let s=document.createElement('select');s.append(new Option('Confirm candidate',''),...candidates.map(x=>new Option(x.mac+' · '+(x.serial||'No serial')+' · '+(x.ip||''),x.mac)));let btn=document.createElement('button');btn.textContent='Confirm match';btn.onclick=()=>task(async()=>{if(!s.value)throw Error('Select candidate');await rpc('titan_scan_match17',{p_project:pid,p_scan:r.id,p_mac:s.value});await refresh()});let hint=document.createElement('p');hint.className='sub';s.onchange=async()=>{let v=s.value;hint.textContent='';if(!v)return;try{let a=await rpc('titan_prefix_hint17c',{p_project:pid,p_category:cat,p_mac:v});if(s.value===v&&valid())hint.textContent=a.length?'Prefix hints: '+a.map(x=>[x.brand,x.model].filter(Boolean).join(' ')).join(' / ')+' (verify manually)':'No known prefix'}catch(e){if(valid())hint.textContent='Prefix lookup unavailable'}};line.append(s,btn,hint)}out.append(line)}status.textContent=a.length+' photo records · '+b.length+' Excel MAC records. Matches do not change execution stages.'}q('.refresh').onclick=()=>task(refresh);sys.onchange=()=>task(refresh);task(refresh)};
@@ -2590,6 +2633,68 @@ function membership31(d,uid){
 async function enrolled31(uid){
  return membership31(await org31({op:'list'}),uid);
 }
+// Presence is a foreground signal. Do not cache user activity, queue offline requests or infer it from sign-in.
+let watch37=null,pulsing37=false;
+const activityRPC37=op=>req('/rest/v1/rpc/titan_activity37',{method:'POST',body:JSON.stringify({op})},op==='list');
+async function pulse37(){
+ if(pulsing37||demo30||!profile?.is_active||!token||document.hidden||!navigator.onLine||resume32.expired())return;
+ pulsing37=true;
+ const stamp=token;
+ try{await activityRPC37('seen')}catch{}finally{pulsing37=false}
+ if(stamp===token&&watch37)void watch37();
+}
+function clock37(v){
+ if(!v||!Number.isFinite(Date.parse(v)))return '—';
+ return new Date(v).toLocaleString(arabic?'ar-EG':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Cairo'})
+}
+function action37(e){
+ if(!e)return L('No recorded operations','لا توجد عمليات مسجلة');
+ const verbs={INSERT:L('Added','إضافة'),UPDATE:L('Updated','تعديل'),DELETE:L('Deleted','حذف')};
+ const sources={titan_drawings16:L('Drawing','رسمة'),titan_devices:L('Device','جهاز'),titan_inventory:L('Inventory','المخزون'),titan_locations:L('Location','موقع'),titan_work30:L('Field work','العمل الميداني'),titan_projects:L('Project','مشروع'),titan_users:L('Account','حساب'),titan_project_permissions:L('Project access','صلاحيات المشروع'),titan_categories:L('System','نظام'),titan_category_permissions:L('System access','صلاحيات النظام'),titan_installation_history:L('Installation','تركيب')};
+ const readable=s=>String(s||'').replace(/^titan_/,'').replace(/\d+[a-z]*$/,'').replaceAll('_',' ');
+ const title=projects.find(p=>p.id===e.project)?.project_name;
+ return [verbs[e.verb]||readable(e.verb),sources[e.source]||readable(e.source),title].filter(Boolean).join(' · ')
+}
+function staffSummary37(s){
+ if(!s)return '';
+ const line=(title,value)=>'<span class="line37"><span>'+E(title)+'</span><bdi>'+E(value)+'</bdi></span>';
+ return '<span class="signal37"><strong class="'+(s.online?'on37':'')+'">'+(s.online?L('Online','متصل'):L('Offline','غير متصل'))+'</strong><span>'+L('Today','اليوم')+' · '+E(s.today)+'</span></span>'+
+ line(L('Last seen','آخر ظهور'),s.seen?clock37(s.seen):L('No signal yet','لم يُرصد بعد'))+
+ line(L('Last sign-in','آخر دخول'),s.login?clock37(s.login):L('Never','لم يدخل بعد'))+
+ '<span class="action37">'+L('Last operation','آخر عملية')+'</span><bdi>'+E(action37(s.last))+'</bdi>'+(s.last?'<small>'+E(clock37(s.last.at))+'</small>':'')
+}
+function trackCards37(mount,me){
+ const header=document.createElement('div');header.className='activityHeader37';
+ header.innerHTML='<div><b>'+L('Team activity','نشاط الفريق')+'</b><small>'+L('Cairo time · online within 90 seconds · grouped changes today','بتوقيت القاهرة · اتصال خلال ٩٠ ثانية · عمليات اليوم المجمّعة')+'</small><small role="status"></small></div><button type="button">'+L('Refresh','تحديث')+'</button>';
+ mount.querySelector('.oscroll').before(header);
+ const text=header.querySelector('[role=status]'),refresh=header.querySelector('button');
+ let data=null,busy=false,serial=0;
+ const current=()=>mount.isConnected&&profile?.user_id===me&&!!token&&watch37===update;
+ const paint=()=>{
+  if(!current())return;
+  for(const el of document.querySelectorAll('.org31 .activity37')){
+   const s=data?.[el.dataset.uid];el.hidden=!s;el.innerHTML=staffSummary37(s)
+  }
+ };
+ const clear=()=>{data=null;paint();text.textContent=L('Update unavailable','تعذّر تحديث النشاط')};
+ async function update(){
+  if(!current()){if(watch37===update)watch37=null;return}
+  if(document.hidden||!navigator.onLine){serial++;clear();return}
+  if(busy)return;
+  const n=++serial,stamp=token;busy=refresh.disabled=true;
+  try{
+   const next=await activityRPC37('list');
+   if(!current()||n!==serial||stamp!==token)return;
+   if(!next?.rows||!next.at)throw Error();
+   data=next.rows;paint();text.textContent=L('Updated ','آخر تحديث ')+clock37(next.at)
+  }catch{if(current()&&serial===n)clear()}finally{busy=refresh.disabled=false}
+ }
+ update.reset=()=>{serial++;clear()};watch37=update;refresh.onclick=update;void update();
+ return paint
+}
+window.addEventListener('offline',()=>{if(watch37)void watch37()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&watch37)void watch37()});
+window.addEventListener('online',()=>{if(!document.hidden&&profile&&token)void validate31()});
 async function validate31(){
  if(!profile||!token)return false;
  if(resume32.expired()){resume32.end();return false}
@@ -2600,14 +2705,14 @@ async function validate31(){
   try{
    const n=await rpc('titan_org31',{j:{op:'revision'}});
    if(token!==stamp)return false;
-   if(n===rights31.rev){resume32.unlock();return true}
+   if(n===rights31.rev){resume32.unlock();void pulse37();return true}
    if(!Number.isInteger(n))throw Error('Invalid revision');
    // Hide the old data before loading a newly authorized snapshot.
    if(!history.state?.t32){resume32.end();return false}
    document.body.replaceChildren();location.reload();return false
   }catch(e){
    if(stamp!==token)return false;
-   if(resume32.network(e)){resume32.pause();return false}
+   if(resume32.network(e)){if(watch37)watch37.reset?.();resume32.pause();return false}
    if(/Inactive/.test(e.message))await queue30.prune31(profile.user_id,true).catch(()=>{});
    resume32.end();return false
   }
@@ -2634,6 +2739,7 @@ const strings31={
  create:'إنشاء مشروع',view:'رؤية المشروع',edit:'تعديل المشروع',archive:'أرشفة',restore:'استعادة',delete:'حذف نهائي',transfer:'نقل المشروع',inventory:'عرض المخزون',import:'استيراد',assign:'تعيين الطرازات',issue:'صرف',install:'تركيب',register:'تسجيل',fields:'تعديل الحقول',camera:'المسح بالكاميرا',drawing_view:'عرض الرسومات',drawing_upload:'رفع إصدار',drawing_delete:'إزالة رسم',drawing_restore:'استعادة رسم',dashboard:'لوحة المشروع',export:'تصدير',members:'عرض المرؤوسين',performance:'أداء الفريق',cabling:'سحب الكابلات',configuration:'التهيئة',commissioning:'التشغيل',testing:'الاختبار',maintenance:'الصيانة',issue_report:'تسجيل مشكلة',planning:'التخطيط',task:'مهمة',submit:'إرسال للمراجعة',review:'المراجعة',approve:'اعتماد',reject:'رفض',rework:'إعادة العمل',reopen:'إعادة فتح',structure:'إدارة الفروع',department:'مشاريع القسم',all:'كل المشاريع',team:'مشاريع الفريق',own:'مشاريعي',assigned:'المسندة',own_assigned:'مشاريعي والمسندة',selected:'المختارة',allow:'سماح',deny:'منع',delegate:'تفويض',clear:'إزالة القرار',user:'موظف',unit:'وحدة',organization:'المؤسسة',template:'قالب',new:'لم يبدأ',working:'قيد التنفيذ',pending:'بانتظار المراجعة',approved:'معتمد',rejected:'مرفوض',admin:'الإدارة'}
 const human31=k=>arabic&&strings31[k]||({create:'Create project',issue:'Supply materials',assign:'Assign models',delete:'Permanent deletion',new:'Not started',pending:'Completed · pending review',rework:'Rework required',own_assigned:'Own and assigned',clear:'Clear decision'}[k]||k.replaceAll('_',' ').replace(/^./,x=>x.toUpperCase()));
 async function openOrg31(page='chart',focus=null,initialProject=null){
+ watch37=null;let paint37=()=>{};
  resume32.remember('org',page);
  const mount=document.createElement('section');mount.className='org31';$('main').classList.remove('overview');$('main').replaceChildren(mount);window.scrollTo(0,0);
  const t=L,h=human31,me=profile.user_id,root=admin30(),q=x=>mount.querySelector(x),qa=x=>[...mount.querySelectorAll(x)];
@@ -2695,7 +2801,7 @@ async function openOrg31(page='chart',focus=null,initialProject=null){
  }
  function card(x){
   const m=x.member||{},n=people.filter(y=>y.member?.manager===x.uid).length;
-  return '<button class="ocard" draggable="'+(root&&!x.reportingOnly)+'" data-person="'+E(x.uid)+'">'+avatar(x)+'<span><b>'+E(x.name)+'</b><small>'+E(x.reportingOnly?(x.role==='engineer'?t('Engineer','مهندس'):t('Viewer','مشاهد')):m.title==='department'?t('Department manager','مدير قسم'):m.title||x.role)+' · '+E(unit(m.unit))+'</small><small>'+t('Reports to ','يتبع ')+E(name(m.manager))+' · '+n+' '+t('direct reports','مرؤوسين')+'</small><small>'+x.projects.length+' '+t('projects','مشروع')+' · '+(x.active?t('Active','نشط'):t('Inactive','معطل'))+'</small></span></button>'
+  return '<button class="ocard" draggable="'+(root&&!x.reportingOnly)+'" data-person="'+E(x.uid)+'">'+avatar(x)+'<span><b>'+E(x.name)+'</b><small>'+E(x.reportingOnly?(x.role==='engineer'?t('Engineer','مهندس'):t('Viewer','مشاهد')):m.title==='department'?t('Department manager','مدير قسم'):m.title||x.role)+' · '+E(unit(m.unit))+'</small><small>'+t('Reports to ','يتبع ')+E(name(m.manager))+' · '+n+' '+t('direct reports','مرؤوسين')+'</small><small>'+x.projects.length+' '+t('projects','مشروع')+' · '+(x.active?t('Active','نشط'):t('Inactive','معطل'))+'</small></span>'+((root||d.departmentAdmin)?'<span class="activity37" data-uid="'+E(x.uid)+'" hidden></span>':'')+'</button>'
  }
  function show(x){
   const m=x.member||{},desc=people.filter(y=>[y.member?.manager,y.member?.engineer].includes(x.uid));
@@ -2713,11 +2819,12 @@ async function openOrg31(page='chart',focus=null,initialProject=null){
    if(global('edit_user')){box.insertAdjacentHTML('beforeend',button('rename',t('Edit full name','تعديل الاسم')));bind('rename',()=>{dlg.close();dialog(x.name,input('name',t('Full name','الاسم الكامل'),x.name),v=>staff('edit',{...v,id:x.uid}))},box)}
    if((!x.reportingOnly||root)&&global(x.active?'deactivate':'activate')){box.insertAdjacentHTML('beforeend',button('status',h(x.active?'deactivate':'activate')));bind('status',async()=>{if(confirm(x.name+'?')){await staff(x.active?'disable':'enable',{id:x.uid});dlg.close()}},box)}
   }
-  bind('edit',()=>{dlg.close();employee(x)},box);for(const [k,v] of [['access','permissions'],['activity','performance']])bind(k,()=>{dlg.close();openOrg31(v,x.uid)},box)
+  paint37();bind('edit',()=>{dlg.close();employee(x)},box);for(const [k,v] of [['access','permissions'],['activity','performance']])bind(k,()=>{dlg.close();openOrg31(v,x.uid)},box)
  }
  if(page==='chart'){
   body.innerHTML='<div class="otools">'+input('search',t('Search people and teams','بحث في الأفراد والفرق'))+button('open',t('Expand','توسيع'))+button('close',t('Collapse','طي'))+button('minus','−')+button('plus','＋')+((root||d.structure)?button('add',t('New unit','وحدة جديدة')):'')+(!d.departmentAdmin&&global('invite')&&person(me)?.member?.unit?button('invite',h('invite')):'')+(root||projects.some(p=>may31('transfer',p.id))?button('transfer',t('Transfer project','نقل مشروع')):'')+'</div><div class="oscroll"><div class="otree"></div></div>';
   const tree=q('.otree');let zoom=1;
+  if(root||d.departmentAdmin)paint37=trackCards37(mount,me);
   bind('plus',()=>tree.style.zoom=zoom=Math.min(1.6,zoom+.1));bind('minus',()=>tree.style.zoom=zoom=Math.max(.6,zoom-.1));
   bind('open',()=>qa('details').forEach(x=>x.open=true));bind('close',()=>qa('details').forEach(x=>x.open=false));bind('add',()=>unitEdit());
   bind('invite',()=>dialog(t('Invite to my team · no project grant','دعوة لفريقي دون صلاحية مشاريع'),input('name',t('Name','الاسم'))+input('email',t('Email','البريد'),'','email'),v=>staff('invite',v)));
@@ -2729,7 +2836,7 @@ async function openOrg31(page='chart',focus=null,initialProject=null){
   function draw(){
    const term=get('search').value.trim().toLowerCase();
    tree.innerHTML=term?'<div class="ocards">'+people.filter(x=>[x.name,x.member?.title,unit(x.member?.unit)].join(' ').toLowerCase().includes(term)).map(card).join('')+'</div>':units.filter(x=>!find(units,x.parent)).map(x=>branch(x)).join('')+'<div class="ocards">'+people.filter(x=>!x.member?.unit).map(card).join('')+'</div>';
-   qa('[data-person]').forEach(b=>{b.onclick=()=>show(person(b.dataset.person));b.ondragstart=e=>e.dataTransfer.setData('text/plain',b.dataset.person)});
+   paint37();qa('[data-person]').forEach(b=>{b.onclick=()=>show(person(b.dataset.person));b.ondragstart=e=>e.dataTransfer.setData('text/plain',b.dataset.person)});
    for(const x of units){
     const node=q('[data-node="'+x.id+'"]');if(!node)continue;
     bind('e'+x.id,()=>unitEdit(x));bind('n'+x.id,()=>unitEdit({},x.id));bind('r'+x.id,()=>confirm(x.label+'?')&&save({op:'remove',id:x.id}));
@@ -2909,7 +3016,7 @@ const resume32=(()=>{
   const chosen=projects.find(x=>x.id===stored?.route?.pid&&x.is_active!==false)||projects.find(x=>x.is_active!==false)||projects[0];
   restoring=!!stored;
   try{
-   $('cloudlogin').hidden=true;layout.hidden=false;layout.style.display='';
+   $('cloudlogin').hidden=true;layout.hidden=false;layout.style.display='';void pulse37();
    if(await switchProject(chosen?.id)&&stored)await visit(stored.route)
   }finally{restoring=false}
   if(stored&&(chosen?.id||null)!==stored.route?.pid)remember('tab',tab,true)
