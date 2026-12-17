@@ -618,6 +618,24 @@ button.danger36:disabled{opacity:.5}
 .revisions16 :is(.systemFilter37,.systemLabel37) select{max-width:100%;min-width:0;min-height:44px;width:100%}
 .drawings16 .tag37{display:inline-block;background:#d8f6f1;color:#005f54;font-size:14px;line-height:1.5;padding:5px 10px;border-radius:8px;max-width:100%;overflow-wrap:anywhere}
 </style>
+<style>
+.liveDialog .qa40,.liveDialog .qaPanel{min-width:0;overflow-wrap:anywhere}
+.liveDialog :is(.qa40,.qaPanel) [hidden],.liveDialog #qaNew[hidden]{display:none!important}
+.liveDialog .qa40 strong,.liveDialog .qa40 small{display:block;margin:6px 0;line-height:1.55}
+.liveDialog .qa40 .qaWarning{color:#a64a18;background:#fff4df;border-radius:9px;padding:9px}
+.liveDialog .qa40 article,.liveDialog .qaConfirm article{padding:9px 12px;margin:8px 0;border:1px solid #8598aa66;border-radius:12px}
+.liveDialog .qa40 article:has(>label input:checked){border-color:#0d9588}
+.liveDialog .qa40 article>label,.liveDialog .qa40 details label{display:flex;align-items:center;gap:12px;min-height:44px;margin:0}
+.liveDialog .qa40 input[type=checkbox]{flex:0 0 21px;width:21px;height:21px;min-height:21px;accent-color:#00766c}
+.liveDialog .qa40 label span{min-width:0;line-height:1.45}
+.liveDialog .qa40 details{margin:6px 0;padding:8px}
+.liveDialog .qa40 summary{min-height:34px;line-height:1.7;cursor:pointer}
+.liveDialog .qaPanel button,.liveDialog #quickUser40{width:100%;margin:6px 0;min-height:44px}
+.liveDialog .qaPanel p,.liveDialog .qaPanel li{line-height:1.65}
+.liveDialog .qaPanel ul{padding-inline-start:20px}
+.liveDialog .qaPanel .qaReview{position:sticky;bottom:0}
+.liveDialog #qaNew .qaList{max-height:36dvh;overflow:auto;overscroll-behavior:contain}
+</style>
 </head><body><div class="layout"><aside class="sidebar"><div class="brand"><small>AUDIO TECHNOLOGY · ENGINEERING</small><select id="project" onchange="switchProject(this.value)"></select></div><nav id="nav"></nav><button onclick="backup()">Export backup</button><button onclick="document.getElementById('restore').click()">Import backup</button><input type="file" hidden id="restore" accept=".json" onchange="restore(this)"><div style="margin-top:20px;padding:12px 0;text-align:center;font-size:12px;opacity:.8">TITAN · 1.0.1 · Step 18</div></aside><main class="main" id="main"></main></div><style>#cloudlogin{max-width:440px;margin:10vh auto;padding:25px;background:white;border-radius:16px}#cloudlogin input{display:block;width:100%;margin:8px 0 16px}#cloudstatus{white-space:pre-wrap;color:var(--muted);padding:10px}.cloudtable{overflow:auto}.cloudtable table{width:100%}.cloudtable td,.cloudtable th{padding:9px;text-align:left;border-bottom:1px solid #dce4ed}</style><section id="cloudlogin"><h1>TITAN</h1><p>Cloud workspace · Step 18 · Internet required</p><form id="login"><label>Username, email or mobile<input id="email" type="text" required></label><label>Password<input id="password" type="password" required></label><button type="submit">Sign in</button></form><p id="loginstatus" role="status"></p></section><script>
 const $=id=>document.getElementById(id), E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const url='https://eqdhvvqlbtonzbisqrwj.supabase.co', key='sb_publishable_Q5bm_WNLCkQt9zpzR-aQfA_9_zkcZJn';let token='',profile=null,projects=[],active=null,tab='Overall',data={},seq=0;const tabs=['Overall','Projects','Buildings','Master Inventory','Model Assignment','Access Control','CCTV','Supply','Installation','Registration','Camera Explorer','Servers','Network','Accessories','Other','Spare Parts','Maintenance','Export'];
@@ -815,6 +833,96 @@ function allowed11(action,category){if(profile.role==='super_admin')return true;
 const r11=render;render=function(){r11();if(peopleAdmin33()&&active){let b=document.createElement('button');b.textContent='User Management';b.onclick=users11;$('nav').append(b)}else{for(let f of $('main').querySelectorAll('form[data-action]')){let a=f.dataset.action;if(!allowed11(a))f.remove();else if(['issue','install','register'].includes(a)){for(let o of f.elements.device.options){let d=(data.devices||[]).find(x=>x.id===o.value);if(d&&!allowed11(a,d.category))o.remove()}}}if(tab==='Overall'&&!canDashboard())$('main').textContent='Dashboard permission not granted.';}};
 const people32=(op,body={})=>req('/functions/v1/titan-admin',{method:'POST',body:JSON.stringify({action:'people32',body:{...body,op}})},op==='list');
 const titles32={department:['Department Manager','مدير قسم'],team:['Team Leader','قائد فريق'],senior:['Senior Engineer','مهندس أول'],junior:['Junior Engineer','مهندس مبتدئ'],technician:['Technician','فني']};
+const quick40=j=>req('/rest/v1/rpc/titan_quick40',{method:'POST',body:JSON.stringify({j})},j.op!=='apply');
+const quickTitle40=()=>L('Quick permissions','الصلاحيات السريعة');
+function projectPicker40(host,items,editing=false){
+ const t=L;
+ host.classList.add('qa40');
+ host.innerHTML='<input type="search" aria-label="'+t('Find a project','بحث عن مشروع')+'" placeholder="'+t('Find a project','بحث عن مشروع')+'"><strong aria-live="polite"></strong><div class="qaList"></div><small hidden>'+t('No matching projects','لا توجد مشاريع مطابقة')+'</small>';
+ const list=host.querySelector('.qaList'),find=host.querySelector('input');
+ const rows=items.map(p=>{
+  const line=document.createElement('article'),rules=p.rules,view=rules?.view;
+  line.innerHTML='<label><input type="checkbox" '+(view?.on?'checked ':'')+(view?.locked?'disabled ':'')+'><span><bdi>'+E(p.name)+'</bdi></span></label>';
+  const toggle=line.querySelector('input');
+  if(view?.locked)line.querySelector('span').insertAdjacentHTML('beforeend','<small>'+ (view.denied?t('Explicit denial','منع صريح'):t('Protected assignment','إسناد محمي'))+'</small>');
+  const choices=[];
+  if(editing){
+   const detail=document.createElement('details');line.append(detail);
+   detail.innerHTML='<summary>'+t('Operations','الصلاحيات التشغيلية')+'</summary>'+(p.limited?'<p>'+t('System restrictions still apply.','قيود الأنظمة تظل سارية.')+'</p>':'');
+   for(const [key,r] of Object.entries(rules)){
+    if(key==='view')continue;
+    const label=document.createElement('label'),hint=r.denied?t('Explicit denial','منع صريح'):r.locked?t('Protected','محمية'):p.defaults.includes(key)&&r.on?t('Job default','تلقائي من الوظيفة'):'';
+    label.innerHTML='<input type="checkbox" '+(r.on?'checked ':'')+(r.locked?'disabled ':'')+'><span>'+E(human31(key))+(hint?'<small>'+hint+'</small>':'')+'</span>';
+    detail.append(label);choices.push({key,input:label.querySelector('input'),on:r.on})
+   }
+  }
+  list.append(line);return {p,line,toggle,choices}
+ });
+ const selected=()=>rows.filter(r=>r.toggle.checked).map(r=>r.p.id);
+ const changes=()=>rows.flatMap(({p,toggle,choices})=>{
+  const out=[],add=(key,on)=>out.push({pid:p.id,key,on});
+  if(toggle.checked!==p.rules.view.on)add('view',toggle.checked);
+  if(toggle.checked)for(const x of choices)if(x.input.checked!==x.on)add(x.key,x.input.checked);
+  return out
+ });
+ function update(){
+  let matches=0;
+  for(const r of rows){
+   r.line.hidden=!r.p.name.toLowerCase().includes(find.value.trim().toLowerCase());
+   if(!r.line.hidden)matches++;
+   if(editing){
+    r.line.querySelector('details').hidden=!r.toggle.checked;
+    r.line.querySelector('summary').textContent=t('Operations','الصلاحيات التشغيلية')+' · '+r.choices.filter(x=>x.input.checked).length;
+   }
+  }
+  const n=selected().length;
+  host.querySelector('strong').textContent=n?t('Selected projects','المشاريع المختارة')+' · '+n:t('No project selected. Job permissions need a project.','لم تختر مشروعًا. صلاحيات الوظيفة تحتاج إسناد مشروع.');
+  host.querySelector('strong').classList.toggle('qaWarning',!n);
+  host.querySelector(':scope > small').hidden=matches>0;
+ }
+ find.oninput=update;find.onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};list.addEventListener('change',update);update();
+ return {selected,changes}
+}
+async function openQuick40(id,name,done){
+ if(!peopleAdmin33())return;
+ const me=profile.user_id,t=L,{box,d,status}=liveDialog(quickTitle40());
+ const valid=()=>d.open&&profile?.user_id===me&&peopleAdmin33();
+ box.className='um32 qaPanel';box.textContent=t('Checking access…','جارٍ مراجعة الصلاحيات…');
+ let data;
+ try{data=await quick40({op:'list',id})}catch{
+  box.textContent=t('Quick editing is unavailable. Check account status and advanced permissions.','التعديل السريع غير متاح. راجع حالة الحساب والصلاحيات المتقدمة.');return
+ }
+ if(!valid())return;
+ const items=Object.entries(data.projects).map(([id,p])=>({...p,id,defaults:data.defaults})).sort((a,b)=>a.name.localeCompare(b.name));
+ const title=titles32[data.job]?t(...titles32[data.job]):({tech_install:t('Installation technician','فني تركيب'),tech_cabling:t('Cabling technician','فني كابلات'),tech_commission:t('Commissioning technician','فني تشغيل واختبارات'),tech_maintenance:t('Maintenance technician','فني صيانة')})[data.job]||t('Technician','فني');
+ box.innerHTML='<h3><bdi>'+E(name)+'</bdi> · '+E(title)+'</h3><section class="qaEdit"><details><summary>'+t('Job defaults','صلاحيات الوظيفة التلقائية')+' · '+data.defaults.length+'</summary><p>'+E(data.defaults.map(human31).join(' · '))+'</p></details><p>'+t('Select projects. Expand a project to adjust operations. Explicit denials stay locked.','اختَر المشاريع وافتح الصلاحيات التشغيلية لكل مشروع للتعديل. المنع الصريح يظل مقفولًا.')+'</p><section></section><button type="button" class="primary qaReview">'+t('Review changes','مراجعة التعديلات')+'</button></section><section class="qaConfirm" hidden></section>';
+ const edit=box.querySelector('.qaEdit'),review=box.querySelector('.qaConfirm'),picker=projectPicker40(edit.querySelector('section'),items,true);
+ edit.querySelector('.qaReview').onclick=()=>{
+  const changes=picker.changes();
+  if(!changes.length){status.textContent=t('No changes selected','لا توجد تعديلات للمراجعة');return}
+  status.textContent='';edit.hidden=true;review.hidden=false;d.scrollTop=0;
+  review.innerHTML='<h3>'+t('Review changes','مراجعة التعديلات')+'</h3>'+items.filter(p=>changes.some(c=>c.pid===p.id)).map(p=>{
+   const selected=changes.filter(c=>c.pid===p.id);
+   const desc=selected.map(({key,on})=>key==='view'?(on?t('Assign project','إسناد المشروع'):t('Remove assignment only','فك الإسناد فقط')):(on?t('Allow ','سماح · '):t('Deny ','منع · '))+E(human31(key)));
+   if(selected.some(c=>c.key==='view'&&c.on))desc.push(t('Enabled operations','العمليات المتاحة')+' · '+E(Object.keys(p.rules).filter(k=>k!=='view'&&(selected.find(c=>c.key===k)?.on??p.rules[k].on)).map(human31).join(' · ')));
+   return '<article><bdi>'+E(p.name)+'</bdi><ul>'+desc.map(s=>'<li>'+s+'</li>').join('')+'</ul></article>'
+  }).join('')+'<p>'+t('System restrictions remain. Removing a project keeps its rules. New denials need advanced review to lift.','قيود الأنظمة مستمرة. فك الإسناد يحفظ قواعد المشروع. رفع المنع يحتاج مراجعة الصلاحيات المتقدمة.')+'</p><button type="button" class="primary qaSave">'+t('Confirm and save','تأكيد وحفظ')+'</button><button type="button" class="qaBack">'+t('Back','رجوع')+'</button>';
+  const back=review.querySelector('.qaBack'),save=review.querySelector('.qaSave');
+  back.onclick=()=>{edit.hidden=false;review.hidden=true;status.textContent=''};
+  save.onclick=async()=>{
+   if(!valid()||save.disabled)return;
+   save.disabled=back.disabled=true;
+   try{
+    const r=await quick40({op:'apply',id,changes,stamp:data.stamp});
+    if(!r?.saved||r.count!==changes.length)throw Error();
+   }catch{
+    status.textContent=t('Save unconfirmed. Close and reopen to verify current access.','لم يتأكد الحفظ. أغلق الشاشة وافتحها لمراجعة الصلاحيات الحالية.');
+    return
+   }
+   if(valid()){box.textContent=t('Changes saved','تم حفظ التعديلات');done()}
+  }
+ };
+}
 async function users11(){
  if(!peopleAdmin33())return;resume32.remember('users','users');
  const me=profile.user_id,root=document.createElement('section'),t=L;
@@ -852,6 +960,7 @@ async function users11(){
  }
  $('search32').oninput=$('filter32').onchange=draw;draw();
  function edit(u){
+  const $=id=>box.querySelector('#'+CSS.escape(id));
   const {box,d,status}=liveDialog(u?t('Manage user','إدارة حساب'):t('Add user','إضافة مستخدم'));
   box.className='um32';
   const check=(id,title,on=false)=>'<label><input type="checkbox" id="'+id+'" '+(on?'checked':'')+'> '+E(title)+'</label>';
@@ -860,7 +969,10 @@ async function users11(){
    if(u.reportingOnly)$('assign32').textContent=t('View supervisor and current access','عرض المدير والصلاحيات الحالية');
    $('assign32').onclick=()=>{d.close();openOrg31('chart',u.id)};
    if(!u.reportingOnly&&!u.root&&u.on&&u.id!==me){
-    if(u.visibility){
+    if(u.visibility==='selected'&&!u.pending&&u.title!=='department'){
+     $('assign32').insertAdjacentHTML('beforebegin','<button type="button" class="primary" id="quickUser40">'+quickTitle40()+'</button>');
+     $('quickUser40').onclick=()=>{d.close();openQuick40(u.id,u.name,users11)}
+    }else if(u.visibility&&u.title!=='department'){
      box.insertAdjacentHTML('beforeend','<label>'+t('Assign a project','إسناد مشروع')+'<select id="direct32"><option value="">—</option>'+projects.filter(p=>p.is_active&&!u.projects.includes(p.id)).map(p=>'<option value="'+E(p.id)+'">'+E(p.project_name)+'</option>').join('')+'</select></label><button id="view32">'+t('Review assignment','مراجعة الإسناد')+'</button>');
      $('view32').onclick=async e=>{const pid=$('direct32').value;if(!pid)return;
       const btn=e.target;btn.disabled=true;
@@ -884,11 +996,22 @@ async function users11(){
    passwordAction30(box,u,status);return
   }
   const field=(id,txt,type='text',attrs='')=>'<label>'+txt+'<input id="'+id+'" type="'+type+'" '+attrs+'></label>';
-  box.innerHTML='<form id="add32" autocomplete="off"><div class="umgrid">'+field('full32',t('Full name','الاسم بالكامل'),'text','required maxlength="100"')+field('alias32',t('Username','اسم المستخدم'),'text','required dir=ltr pattern="[A-Za-z][A-Za-z0-9._\\-]{2,31}"')+field('mobile32',t('Mobile (optional)','الموبايل (اختياري)'),'tel','dir=ltr')+field('mail32',t('Email (optional)','البريد (اختياري)'),'email','dir=ltr')+'</div>'+field('pass32',t('Temporary password','كلمة سر مؤقتة'),'password','autocomplete=new-password required')+'<small>'+t('Change required within 24 hours','تغيير كلمة السر مطلوب خلال ٢٤ ساعة')+'</small><div class="umgrid"><label>'+t('Position','الوظيفة')+'<select id="job32">'+Object.entries(titles32).filter(([k])=>admin30()||k!=='department').reverse().map(([k,v])=>'<option value="'+k+'">'+t(...v)+'</option>').join('')+'</select></label><label>'+t('Department / team','القسم / الفريق')+'<select id="unit32" required></select></label></div><p id="scope32"></p><h3>'+t('Direct assignments','إسناد مشاريع مباشرة')+'</h3><div class="umgrid">'+projects.filter(p=>p.is_active===true).map(p=>check('um'+p.id,p.project_name)).join('')+'</div><details><summary>'+t('Additional permissions','صلاحيات إضافية')+'</summary>'+check('make32',t('Create project','إنشاء مشروع'))+check('rst32',t('Limited team password resets','تفويض إعادة التعيين لحسابات الفريق المحدودة'))+'</details><button class="primary">'+t('Add user','إضافة المستخدم')+'</button></form>';
+  box.innerHTML='<form id="add32" autocomplete="off"><div class="umgrid">'+field('full32',t('Full name','الاسم بالكامل'),'text','required maxlength="100"')+field('alias32',t('Username','اسم المستخدم'),'text','required dir=ltr pattern="[A-Za-z][A-Za-z0-9._\\-]{2,31}"')+field('mobile32',t('Mobile (optional)','الموبايل (اختياري)'),'tel','dir=ltr')+field('mail32',t('Email (optional)','البريد (اختياري)'),'email','dir=ltr')+'</div>'+field('pass32',t('Temporary password','كلمة سر مؤقتة'),'password','autocomplete=new-password required')+'<small>'+t('Change required within 24 hours','تغيير كلمة السر مطلوب خلال ٢٤ ساعة')+'</small><div class="umgrid"><label>'+t('Position','الوظيفة')+'<select id="job32">'+Object.entries(titles32).filter(([k])=>admin30()||k!=='department').reverse().map(([k,v])=>'<option value="'+k+'">'+t(...v)+'</option>').join('')+'</select></label><label>'+t('Department / team','القسم / الفريق')+'<select id="unit32" required></select></label></div><p id="scope32"></p><div id="qaNew"><h3>'+quickTitle40()+' · '+t('Projects','المشاريع')+'</h3><div id="qaPicker"></div><small id="qaBase"></small></div><details><summary>'+t('Additional permissions','صلاحيات إضافية')+'</summary>'+check('make32',t('Create project','إنشاء مشروع'))+check('rst32',t('Limited team password resets','تفويض إعادة التعيين لحسابات الفريق المحدودة'))+'</details><button type="submit" class="primary" disabled>'+t('Add user','إضافة المستخدم')+'</button></form>';
   if(!admin30())$('make32').closest('details').remove();
   $('unit32').closest('label').insertAdjacentHTML('beforebegin','<label id="wrap26">'+t('Technician specialty','تخصص الفني')+'<select id="specialty26"><option value="">'+t('Select a specialty','اختر التخصص')+'</option>'+Object.entries(specialties26).map(([k,v])=>'<option value="'+k+'">'+E(t(...v))+'</option>').join('')+'</select></label>');
+  let picker40,catalog40;
+  const addBtn40=$('add32').querySelector('[type=submit]');
+  quick40({op:'catalog'}).then(data=>{
+   if(!d.open||profile?.user_id!==me)return;
+   catalog40=data;picker40=projectPicker40($('qaPicker'),data.projects);
+   describe26();addBtn40.disabled=false
+  }).catch(()=>{status.textContent=t('Cannot verify projects. Reopen to refresh.','تعذر التحقق من المشاريع. افتح النافذة من جديد.')});
   function describe26(){
    const role=$('job32').value, tech=$('specialty26').value;
+   $('qaNew').hidden=role==='department';
+   const defaults=catalog40?.defaults[role==='technician'?tech:role];
+   $('qaBase').textContent=defaults?t('Automatic after activation','تلقائي بعد التفعيل')+' · '+defaults.length+' · '+t('Explicit denials take priority','المنع الصريح له الأولوية'):'';
+
    const hints={
     senior:['Dashboard, inventory, installation, registration, camera, photos, drawings, planning, testing, commissioning, submission and review. Approval requires a separate grant.','لوحة المتابعة والمخزون والتركيب والتسجيل والكاميرا والصور والرسومات والتخطيط والاختبار والتشغيل والإرسال والمراجعة. الاعتماد يحتاج تفويضًا منفصلًا.'],
     junior:['Dashboard, inventory, installation, registration, camera, photos, drawings and submission. Testing and commissioning require delegation.','لوحة المتابعة والمخزون والتركيب والتسجيل والكاميرا والصور والرسومات والإرسال. الاختبارات والتشغيل بتفويض.'],
@@ -912,8 +1035,16 @@ async function users11(){
    describe26();
   }
   $('job32').onchange=sync;sync();
-  $('add32').onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('button');btn.disabled=true;
-   try{const body={name:$('full32').value,alias:$('alias32').value,phone:$('mobile32').value,email:$('mail32').value,password:$('pass32').value,unit:$('unit32').value,job:$('job32').value==='technician'?$('specialty26').value:$('job32').value,projects:projects.filter(p=>$('um'+p.id)?.checked).map(p=>p.id),create:admin30()&&$('make32').checked,reset:admin30()&&$('rst32').checked};
+  $('add32').onsubmit=async e=>{e.preventDefault();const btn=addBtn40;
+   if(!picker40||btn.disabled||profile?.user_id!==me||!d.open)return;
+   const department=$('job32').value==='department',ids=department?[]:picker40.selected();
+   if(!department){
+    const names=catalog40.projects.filter(p=>ids.includes(p.id)).map(p=>p.name);
+    const msg=ids.length?t('Create with job permissions on these projects?','إنشاء بصلاحيات الوظيفة على المشاريع التالية؟')+'\n'+names.join(' · '):t('No projects. Job operations will be unavailable. Create anyway?','لم تختر أي مشروع. لن تتاح عمليات الوظيفة. إنشاء الحساب بدون مشاريع؟');
+    if(!confirm($('full32').value+' · '+$('job32').selectedOptions[0].textContent+'\n'+msg))return
+   }
+   btn.disabled=true;
+   try{const body={name:$('full32').value,alias:$('alias32').value,phone:$('mobile32').value,email:$('mail32').value,password:$('pass32').value,unit:$('unit32').value,job:$('job32').value==='technician'?$('specialty26').value:$('job32').value,projects:ids,create:admin30()&&$('make32').checked,reset:admin30()&&$('rst32').checked};
     $('pass32').value='';if(!(await people32('create',body))?.saved)throw Error('Check account');d.close();users11()
    }catch(err){status.textContent=err.message;btn.disabled=false}}
  }
@@ -2815,6 +2946,10 @@ async function openOrg31(page='chart',focus=null,initialProject=null){
    }).join('')+'</ul>'
   }).join('');
   box.innerHTML=card(x)+'<p>'+E([x.email,x.alias,x.role,h(m.visibility||'assigned'),find(templates,m.template)?.label].filter(Boolean).join(' · '))+'</p><p>'+t('Supervisor / engineer','المشرف / المهندس')+' · '+E(name(m.manager))+' / '+E(name(m.engineer))+'</p><p>'+E(desc.map(y=>y.name).join(' · '))+'</p>'+x.projects.map(id=>'<p>'+E(project(id))+' · '+(d.progress[id]??'—')+'%</p>').join('')+ (x.reportingOnly?reportAccess():(root||d.departmentAdmin&&x.canManage&&m.visibility==='selected'?button('edit',t('Edit placement','تعديل التبعية')):'')+button('access',t('Effective permissions','الصلاحيات الفعلية'))+button('activity',t('Performance','الأداء')));
+  if(peopleAdmin33()&&x.uid!==me&&x.active&&!x.reportingOnly&&x.role==='engineer'&&m.visibility==='selected'&&m.title!=='department'&&(root||d.departmentAdmin)){
+   box.insertAdjacentHTML('afterbegin',button('quick40',quickTitle40()));
+   bind('quick40',()=>{dlg.close();openQuick40(x.uid,x.name,()=>openOrg31('chart'))},box)
+  }
   if(x.uid!==me&&x.role!=='super_admin'&&(!d.departmentAdmin||x.canManage||x.canRenameReport)){
    if(global('edit_user')){box.insertAdjacentHTML('beforeend',button('rename',t('Edit full name','تعديل الاسم')));bind('rename',()=>{dlg.close();dialog(x.name,input('name',t('Full name','الاسم الكامل'),x.name),v=>staff('edit',{...v,id:x.uid}))},box)}
    if((!x.reportingOnly||root)&&global(x.active?'deactivate':'activate')){box.insertAdjacentHTML('beforeend',button('status',h(x.active?'deactivate':'activate')));bind('status',async()=>{if(confirm(x.name+'?')){await staff(x.active?'disable':'enable',{id:x.uid});dlg.close()}},box)}
