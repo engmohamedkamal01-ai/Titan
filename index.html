@@ -636,7 +636,50 @@ button.danger36:disabled{opacity:.5}
 .liveDialog .qaPanel .qaReview{position:sticky;bottom:0}
 .liveDialog #qaNew .qaList{max-height:36dvh;overflow:auto;overscroll-behavior:contain}
 </style>
-</head><body><div class="layout"><aside class="sidebar"><div class="brand"><small>AUDIO TECHNOLOGY · ENGINEERING</small><select id="project" onchange="switchProject(this.value)"></select></div><nav id="nav"></nav><button onclick="backup()">Export backup</button><button onclick="document.getElementById('restore').click()">Import backup</button><input type="file" hidden id="restore" accept=".json" onchange="restore(this)"><div style="margin-top:20px;padding:12px 0;text-align:center;font-size:12px;opacity:.8">TITAN · 1.0.1 · Step 18</div></aside><main class="main" id="main"></main></div><style>#cloudlogin{max-width:440px;margin:10vh auto;padding:25px;background:white;border-radius:16px}#cloudlogin input{display:block;width:100%;margin:8px 0 16px}#cloudstatus{white-space:pre-wrap;color:var(--muted);padding:10px}.cloudtable{overflow:auto}.cloudtable table{width:100%}.cloudtable td,.cloudtable th{padding:9px;text-align:left;border-bottom:1px solid #dce4ed}</style><section id="cloudlogin"><h1>TITAN</h1><p>Cloud workspace · Step 18 · Internet required</p><form id="login"><label>Username, email or mobile<input id="email" type="text" required></label><label>Password<input id="password" type="password" required></label><button type="submit">Sign in</button></form><p id="loginstatus" role="status"></p></section><script>
+<style>
+.org31 .pa41{color:var(--ink);line-height:1.5;min-width:0}
+.org31 .pa41 [hidden]{display:none!important}
+.paTools,.paControls{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:end;gap:12px;margin:12px 0}
+.org31 .pa41 select,.org31 .pa41 input{margin:4px 0 0;min-height:44px;font-size:16px;width:100%;min-width:0;background:var(--panel);color:var(--ink)}
+.org31 .pa41 button,.org31.paReview button{min-height:44px;margin:0;font-weight:600;line-height:1.25}
+.org31 .pa41 .paAdvanced{justify-self:end;background:var(--panel);color:var(--ink)}
+.paSummary,.paAssignment>.paRow{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px;font-size:14px}
+.paSummary b{font-size:17px}.paSummary div{margin-top:4px}
+.paBar{display:flex;align-items:center;gap:8px;position:sticky;top:70px;z-index:7;padding:10px 0;background:var(--panel);border-bottom:1px solid var(--line);margin-bottom:8px}
+.paBar span{flex:1;font-size:14px}.org31 .paBar button.paSave,.org31.paReview button.paConfirm{background:#006d61;color:white;border-color:#006d61}
+.org31 .paBar button.paSave:disabled{background:#486773;border-color:#486773;cursor:default}
+.paNotice,.paSummary small{font-size:14px;color:var(--muted)}
+.paRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(84px,21%) minmax(85px,19%);min-width:0;align-items:center;padding:9px 8px;gap:8px;border-bottom:1px solid var(--line);font-size:14px}
+.paRow>:not(:first-child){text-align:center;font-size:13px;justify-self:center}
+.paRow small{display:block;color:var(--muted);font-size:13px;line-height:1.35;margin-top:3px}
+.paState{background:#edf1f4;color:#3f5063;border-radius:14px;font-weight:650;padding:4px 9px}
+.paState.yes{background:#d7f5eb;color:#005a47}.paState.no{background:#ffe5e1;color:#923729}
+.paList h4{border-radius:6px;margin:10px 0 0;padding:9px;background:var(--panel2);font-size:15px}
+.paCols{color:var(--muted);font-size:13px}
+.org31 .pa41 [role=switch]{display:grid;align-items:center;width:52px;padding:0 1px;margin:auto;border:0;background:transparent;position:relative}
+.org31 .pa41 [role=switch] i{display:block;background:#687b8d;border-radius:22px;padding:4px;width:50px}
+.org31 .pa41 [role=switch] i:after{display:block;content:"";background:#fff;border-radius:50%;width:20px;height:20px}
+.org31 .pa41 [role=switch][aria-checked=true] i{background:#00796b}
+.org31 .pa41 [role=switch][aria-checked=true] i:after{margin-inline-start:auto}
+.paRow:has(.paPending){box-shadow:inset 0 -2px #c88723}.paRow small.paPending{color:var(--amber);font-weight:700}
+.paReview ul{padding-inline-start:22px}.paReview bdi{font-weight:700}
+@media(max-width:600px){
+ .org31 .pa41 .paTools:first-child{grid-template-columns:minmax(0,1fr) 96px}
+ .paBar{top:62px;gap:4px}.org31 .paBar button,.org31 .pa41 .paAdvanced{padding:7px;font-size:13px;max-width:43%}.org31 .pa41 .paAdvanced{max-width:100%}
+ .paBar span{font-size:12px}
+ .paTools,.paControls{gap:7px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .paRow,.paAssignment>.paRow{padding:9px 2px;gap:3px;grid-template-columns:minmax(0,1fr) 74px 70px;font-size:13px}
+ .paRow>:not(:first-child),.paRow small{font-size:12px}.paState{padding:4px 5px}
+ .paRow b{word-break:normal;overflow-wrap:break-word}.paSummary{padding:10px}.paAssignment>.paRow{padding-inline:6px}
+}
+
+.paBar>div{min-width:0;flex:1}.paWho{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.paCount{color:var(--muted);font-size:14px;margin-top:12px}.paBar span{display:block}.paBar .paSave:disabled{opacity:1!important}.paBar{box-shadow:0 4px 5px -6px #1237}.paBar button{flex-shrink:0}@media(max-width:600px){.paBar .paWho{font-size:12px}.org31 .pa41 .paScope .paTools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.paScope .paTools:has(.paSystem[hidden])>label:first-child{grid-column:1/-1}}
+
+.main .org31 .paBar button.paSave:not(:disabled),.liveDialog .paReview .paConfirm{background:#006e62!important;color:#fff!important;border-color:#006e62!important}
+.main .org31 .paBar button.paDiscard,.main .org31 .pa41 .paAdvanced,.liveDialog .paReview .paCancel{background:var(--panel)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+.main .org31 .pa41 [role=switch]{background:transparent!important;border:0!important}
+
+</style></head><body><div class="layout"><aside class="sidebar"><div class="brand"><small>AUDIO TECHNOLOGY · ENGINEERING</small><select id="project" onchange="switchProject(this.value)"></select></div><nav id="nav"></nav><button onclick="backup()">Export backup</button><button onclick="document.getElementById('restore').click()">Import backup</button><input type="file" hidden id="restore" accept=".json" onchange="restore(this)"><div style="margin-top:20px;padding:12px 0;text-align:center;font-size:12px;opacity:.8">TITAN · 1.0.1 · Step 18</div></aside><main class="main" id="main"></main></div><style>#cloudlogin{max-width:440px;margin:10vh auto;padding:25px;background:white;border-radius:16px}#cloudlogin input{display:block;width:100%;margin:8px 0 16px}#cloudstatus{white-space:pre-wrap;color:var(--muted);padding:10px}.cloudtable{overflow:auto}.cloudtable table{width:100%}.cloudtable td,.cloudtable th{padding:9px;text-align:left;border-bottom:1px solid #dce4ed}</style><section id="cloudlogin"><h1>TITAN</h1><p>Cloud workspace · Step 18 · Internet required</p><form id="login"><label>Username, email or mobile<input id="email" type="text" required></label><label>Password<input id="password" type="password" required></label><button type="submit">Sign in</button></form><p id="loginstatus" role="status"></p></section><script>
 const $=id=>document.getElementById(id), E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const url='https://eqdhvvqlbtonzbisqrwj.supabase.co', key='sb_publishable_Q5bm_WNLCkQt9zpzR-aQfA_9_zkcZJn';let token='',profile=null,projects=[],active=null,tab='Overall',data={},seq=0;const tabs=['Overall','Projects','Buildings','Master Inventory','Model Assignment','Access Control','CCTV','Supply','Installation','Registration','Camera Explorer','Servers','Network','Accessories','Other','Spare Parts','Maintenance','Export'];
 const layout=document.querySelector('.layout');layout.hidden=true;layout.style.display='none';document.querySelectorAll('.sidebar > button,.sidebar > input').forEach(x=>x.remove());const signout=document.createElement('button');signout.textContent='Sign out';signout.onclick=()=>location.reload();document.querySelector('.sidebar').append(signout);
@@ -2869,7 +2912,181 @@ const strings31={
  invite:'دعوة مستخدم',edit_user:'تعديل الاسم',activate:'تفعيل مستخدم',deactivate:'تعطيل مستخدم',settings:'إعدادات التبويبات',locations:'المباني والطوابق والمواقع',spares:'قطع الغيار',spare_swap:'استبدال المخزون',replace:'استبدال جهاز',undo_import:'التراجع عن الاستيراد',non_serial:'مواد بدون مسلسل',address:'استيراد العناوين',match:'مطابقة العناوين',milestone:'مرحلة أساسية',snag:'ملاحظة موقع',handover:'التسليم',
  create:'إنشاء مشروع',view:'رؤية المشروع',edit:'تعديل المشروع',archive:'أرشفة',restore:'استعادة',delete:'حذف نهائي',transfer:'نقل المشروع',inventory:'عرض المخزون',import:'استيراد',assign:'تعيين الطرازات',issue:'صرف',install:'تركيب',register:'تسجيل',fields:'تعديل الحقول',camera:'المسح بالكاميرا',drawing_view:'عرض الرسومات',drawing_upload:'رفع إصدار',drawing_delete:'إزالة رسم',drawing_restore:'استعادة رسم',dashboard:'لوحة المشروع',export:'تصدير',members:'عرض المرؤوسين',performance:'أداء الفريق',cabling:'سحب الكابلات',configuration:'التهيئة',commissioning:'التشغيل',testing:'الاختبار',maintenance:'الصيانة',issue_report:'تسجيل مشكلة',planning:'التخطيط',task:'مهمة',submit:'إرسال للمراجعة',review:'المراجعة',approve:'اعتماد',reject:'رفض',rework:'إعادة العمل',reopen:'إعادة فتح',structure:'إدارة الفروع',department:'مشاريع القسم',all:'كل المشاريع',team:'مشاريع الفريق',own:'مشاريعي',assigned:'المسندة',own_assigned:'مشاريعي والمسندة',selected:'المختارة',allow:'سماح',deny:'منع',delegate:'تفويض',clear:'إزالة القرار',user:'موظف',unit:'وحدة',organization:'المؤسسة',template:'قالب',new:'لم يبدأ',working:'قيد التنفيذ',pending:'بانتظار المراجعة',approved:'معتمد',rejected:'مرفوض',admin:'الإدارة'}
 const human31=k=>arabic&&strings31[k]||({create:'Create project',issue:'Supply materials',assign:'Assign models',delete:'Permanent deletion',new:'Not started',pending:'Completed · pending review',rework:'Rework required',own_assigned:'Own and assigned',clear:'Clear decision'}[k]||k.replaceAll('_',' ').replace(/^./,x=>x.toUpperCase()));
-async function openOrg31(page='chart',focus=null,initialProject=null){
+async function simplePermissions41(ctx){
+ const {d,body,mount,root,me,focus,initialProject,groups,project,options,show}=ctx;
+ const t=L,h=human31,users=d.people||[],here=()=>mount.isConnected&&profile?.user_id===me;
+ const scope=new Set(Object.keys(d.projects||{}));
+ let who,quick,pid='',cat='',rights={},generation=0,pending=false,busy=false,stale=false,verified=false;
+ const draft=new Map(),entries=()=>[...draft.values()],tag=(id,k)=>id+'|'+k;
+ const el=s=>body.querySelector(s);
+ const ids=()=> (quick?Object.keys(quick.projects):who.projects||[]).filter(id=>scope.has(id));
+ const name=id=>quick?.projects[id]?.name||project(id);
+ const rule=(id,k)=>quick?.projects[id]?.rules[k];
+ const assigned=id=>!!(rule(id,'view')?.on??who.projects?.includes(id));
+ const value=(id,k)=>draft.get(tag(id,k))?.on??(k==='view'?assigned(id):!!rule(id,k)?.on);
+ const valid=()=>here()&&!pending&&!busy&&!stale&&verified;
+ const leave=()=>!draft.size||confirm(t('Discard unsaved changes?','تجاهل التعديلات غير المحفوظة؟'));
+ const selected=users.find(x=>x.uid===focus)||users.find(x=>x.uid!==me&&x.active&&!x.reportingOnly&&x.member?.visibility==='selected')||users[0];
+ if(!selected){body.textContent=t('No users in scope','لا يوجد مستخدمون في نطاقك');return}
+ body.innerHTML='<section class="pa41"><div class="paTools"><label>'+t('User','المستخدم')+'<select class="paUser">'+options(users.map(x=>[x.uid,x.name+(x.alias?' · @'+x.alias:'')]),selected.uid,false)+'</select></label><button class="paAdvanced">'+t('Advanced settings','الإعدادات المتقدمة')+'</button></div><section class="paSummary"></section><div class="paBar"><div><b class="paWho"></b><span aria-live="polite"></span></div><button class="paDiscard">'+t('Undo all','تراجع')+'</button><button class="paSave" disabled>'+t('Save changes','حفظ التغييرات')+'</button></div><div class="paNotice" role="status"></div><section class="paScope"></section><div class="paControls"></div><section class="paList"></section></section>';
+ const selectUser=el('.paUser'),notice=el('.paNotice'),save=el('.paSave'),undo=el('.paDiscard'),advanced=el('.paAdvanced');
+ function bar(){
+  el('.paWho').textContent=who.name+(pid?' · '+name(pid):'');
+  save.disabled=!valid()||!draft.size||draft.size>256;
+  undo.hidden=!draft.size;undo.disabled=busy||pending||stale;
+  selectUser.disabled=busy;advanced.disabled=busy||who.reportingOnly||!who.member;
+  el('.paBar span').textContent=busy?t('Saving…','جارٍ الحفظ…'):stale?t('Refresh required','يلزم التحديث'):pending?t('Checking…','جارٍ التحقق…'):draft.size>256?t('Maximum 256 changes','الحد ٢٥٦ تعديلًا'):draft.size?t('Unsaved changes · ','تعديلات لم تُحفظ · ')+draft.size:!quick?t('View only','عرض فقط'):t('No unsaved changes','لا توجد تعديلات');
+ }
+ function fail(){
+  stale=true;pending=false;busy=false;verified=false;bar();
+  for(const s of ['.paList','.paControls','.paScope','.paSummary'])el(s).replaceChildren();
+  notice.innerHTML=t('Access could not be verified. Reload before editing.','تعذر التأكد من الصلاحيات الحالية. حدّث البيانات قبل التعديل.')+' <button class="paReload">'+t('Reload','تحديث البيانات')+'</button>';
+  el('.paReload').onclick=()=>openOrg31('permissions',who.uid);
+ }
+ function summary(){
+  const current=[...new Set([...ids().filter(assigned),...(who.projects||[]).filter(id=>scope.has(id)&&!quick?.projects[id]&&project(id)!=='—')])],job=quick?.job,template=d.templates?.find(x=>x.id===who.member?.template)?.label;
+  const position=who.role==='super_admin'?'Super Admin':titles32[job]?t(...titles32[job]):template||(titles32[who.member?.title]?t(...titles32[who.member.title]):who.role);
+  const labels=current.map(id=>'<bdi>'+E(name(id))+'</bdi>').join(' · ');
+  el('.paSummary').innerHTML='<b>'+E(who.name)+'</b> · '+E(position)+' · '+(who.active?t('Active','نشط'):t('Inactive','غير نشط'))+
+   '<div>'+t('Current projects in scope','المشاريع الحالية في نطاقك')+' ('+current.length+') '+(labels||t('No assignments','بدون إسناد'))+'</div>'+
+   (!current.length&&quick?'<small>'+t('Assign a project to activate job permissions.','أسند مشروعًا لتفعيل صلاحيات الوظيفة فيه.')+'</small>':'');
+ }
+ async function choose(x,preferred){
+  const g=++generation;who=x;quick=null;draft.clear();pid=cat='';pending=true;verified=stale=false;bar();notice.textContent='';
+  for(const s of ['.paSummary','.paList','.paControls','.paScope'])el(s).replaceChildren();
+  if(x.active&&x.uid!==me&&x.role==='engineer'&&!x.reportingOnly&&x.member?.visibility==='selected'&&x.member.title!=='department'&&(root||d.departmentAdmin)){
+   try{
+    const data=await quick40({op:'list',id:x.uid});
+    if(!here()||g!==generation)return;
+    if(!data?.stamp||!data.projects)return fail();
+    quick=data
+   }catch{if(!here()||g!==generation)return}
+  }
+  if(!here()||g!==generation)return;
+  summary();
+  if(!x.active||x.reportingOnly||!x.member){
+   pending=false;bar();
+   notice.textContent=!x.active?t('Inactive accounts have no active permissions.','لا توجد صلاحيات فعّالة لحساب غير نشط.'):x.reportingOnly?t('Reporting relationship only. Project access is read-only.','تبعية إدارية فقط. صلاحيات المشاريع للعرض فقط.'):t('Legacy account. Review its original settings.','حساب سابق. راجع إعداداته الأصلية.');
+   if(x.active&&x.reportingOnly){notice.insertAdjacentHTML('beforeend',' <button class="paReport">'+t('View project permissions','عرض صلاحيات المشاريع')+'</button>');el('.paReport').onclick=()=>show(x)}
+   return
+  }
+  const ps=ids().sort((a,b)=>Number(assigned(b))-Number(assigned(a))||name(a).localeCompare(name(b)));
+  pid=ps.includes(preferred)?preferred:ps[0]||'';
+  el('.paScope').innerHTML='<div class="paTools"><label>'+t('Project','المشروع')+'<select class="paProject">'+options(ps.map(id=>[id,(assigned(id)?'✓ ':'')+name(id)]),pid,t('General permissions','الصلاحيات العامة'))+'</select></label><label class="paSystem">'+t('System','النظام')+'<select></select></label></div><div class="paAssignment"></div>';
+  el('.paProject').onchange=e=>{pid=e.target.value;cat='';loadScope(true)};
+  el('.paSystem select').onchange=e=>{cat=e.target.value;loadScope(false)};
+  await loadScope(true)
+ }
+ async function loadScope(reset){
+  const g=++generation;pending=true;verified=false;bar();notice.textContent='';
+  el('.paControls').replaceChildren();el('.paList').replaceChildren();el('.paAssignment').replaceChildren();
+  if(reset){
+   const systems=(d.systems||[]).filter(x=>x.pid===pid);
+   el('.paSystem').hidden=!systems.length||!assigned(pid);
+   el('.paSystem select').innerHTML=options(systems.map(x=>[x.cat,x.cat]),'',t('Project level','مستوى المشروع'));
+  }
+  try{
+   const r=await org31({op:'effective',id:who.uid,pid:pid||null,cat:cat||null});
+   if(!here()||g!==generation)return;
+   if(!r||!d.keys.every(k=>typeof r[k]?.allowed==='boolean')||(pid&&!cat&&quick&&r.view.allowed!==assigned(pid)))return fail();
+   rights=r;pending=false;verified=true;
+   notice.textContent=cat?t('System access is read-only here. Edit at project level.','صلاحيات النظام للعرض فقط هنا. عدّل على مستوى المشروع.'):!pid?t('General permissions only. Choose a project for job permissions.','هذه الصلاحيات العامة فقط. اختَر مشروعًا لعرض صلاحيات الوظيفة.'):!quick?t('Read-only here. Check account eligibility or advanced settings.','للعرض فقط هنا. راجع أهلية الحساب أو الإعدادات المتقدمة.'):quick.projects[pid].limited?t('System restrictions still apply.','قيود الأنظمة تظل سارية.'):'';
+   el('.paControls').innerHTML='<label>'+t('Find permissions','بحث عن صلاحية')+'<input type="search" class="paFind"></label><label>'+t('Show','عرض')+'<select class="paFilter">'+options([['all',t('All','الكل')],['on',t('Currently enabled','المفعّلة حاليًا')],['edit',t('Editable','القابلة للتعديل')],['draft',t('Changes','التعديلات')]],'all',false)+'</select></label>';
+   el('.paFilter').onchange=el('.paFind').oninput=draw;draw()
+  }catch{if(here()&&g===generation)fail()}
+ }
+ function source(k){
+  const v=rights[k],r=pid&&!cat&&rule(pid,k),s=v.sources||[];
+  if(r?.denied)return t('Explicit denial','منع صريح');
+  if(v.allowed&&who.role==='super_admin')return t('Administrator','مسؤول النظام');
+  if(v.allowed&&v.departmentAdmin)return t('Department manager','مدير القسم');
+  if(!v.allowed&&r&&!assigned(pid)&&r.on)return quick.defaults.includes(k)?t('Job default on assignment','تلقائية عند الإسناد'):t('Available on assignment','متاحة عند الإسناد');
+  if(!v.allowed&&r&&!r.locked)return t('Not granted','غير ممنوحة');
+  const rows=s.filter(z=>z.effect===(v.allowed?'allow':'deny'));
+  const labels=rows.map(z=>({job:t('Job default','من الوظيفة'),user:z.supervisor?t('Delegated rule','قرار مفوّض'):t('User rule','قرار فردي'),unit:t('Team or department','الفريق أو القسم'),organization:t('Organization','المؤسسة'),template:t('Template','القالب')})[z.source]).filter(Boolean);
+  return [...new Set(labels)].join(' · ')||(v.allowed?t('Role or scope','الدور أو النطاق'):t('Not enabled','غير مفعّلة'))
+ }
+ function control(k,title){
+  const change=draft.get(tag(pid,k)),checked=value(pid,k);
+  return '<button type="button" role="switch" data-op="'+E(k)+'" aria-label="'+E(title)+'" aria-checked="'+checked+'"><i></i></button>'+
+   (change?'<small class="paPending">'+(change.on?t('Will enable','سيتم التفعيل'):k==='view'?t('Will unassign','سيُفك الإسناد'):t('Will deny','سيتم المنع'))+'</small>':'')
+ }
+ function draw(){
+  bar();
+  const active=!!pid&&!cat&&!!quick,view=active&&rule(pid,'view'),next=active&&value(pid,'view');
+  const title=t('Project assignment','إسناد المشروع');
+  el('.paAssignment').innerHTML=active?'<div class="paRow"><div><b>'+title+'</b><small>'+(view.denied?t('Explicit denial','منع صريح'):view.locked?t('Protected assignment','إسناد محمي'):t('Switch to assign or unassign','اضغط للإسناد أو فك الإسناد'))+'</small></div><span class="paState '+(assigned(pid)?'yes':'')+'">'+(assigned(pid)?t('Assigned','مسند'):t('Unassigned','غير مسند'))+'</span><div>'+(view.locked?t('Locked','مقفول'):control('view',title))+'</div></div>':'';
+  const filter=el('.paFilter').value,search=el('.paFind').value.trim().toLowerCase();
+  let count=0;
+  const sections=active?[...groups.map(([label,list])=>[label,list.split(' ').filter(k=>rule(pid,k)).join(' ')]),[t('Other permissions · view only','صلاحيات أخرى · عرض فقط'),groups.flatMap(([,list])=>list.split(' ')).filter(k=>!rule(pid,k)).join(' ')]]:groups;
+  const rows=sections.map(([group,list])=>{
+   let html='';
+   for(const k of list.split(' ')){
+    if(active&&k==='view')continue;
+    const v=rights[k],r=active&&rule(pid,k),edit=next&&r&&!r.locked,allowed=v?.allowed===true;
+    if(!v||!h(k).toLowerCase().includes(search)||(filter==='on'&&!allowed)||(filter==='edit'&&!edit)||(filter==='draft'&&(!draft.has(tag(pid,k))||!active)))continue;
+    count++;
+    const state=allowed?t('Enabled','مفعّلة'):r?.denied?t('Denied','ممنوعة'):t('Off','غير مفعّلة');
+    html+='<div class="paRow" data-key="'+E(k)+'"><div><b>'+E(h(k))+'</b><small>'+E(source(k))+'</small></div><span class="paState '+(allowed?'yes':r?.denied?'no':'')+'">'+state+'</span><div>'+(edit?control(k,h(k)):r?.locked?t('Locked','مقفول'):t('View only','عرض فقط'))+'</div></div>'
+   }
+   return html?'<section><h4>'+group+'</h4>'+html+'</section>':''
+  }).join('');
+  const countOn=Object.keys(rights).filter(k=>k!=='view'&&rights[k].allowed).length;
+  el('.paList').innerHTML='<div class="paCount">'+t('Currently enabled','المفعّلة حاليًا')+' · '+countOn+'</div><div class="paRow paCols"><b>'+t('Permission & source','الصلاحية والمصدر')+'</b><b>'+t('Current','حاليًا')+'</b><b>'+t('After save','بعد الحفظ')+'</b></div>'+(count?rows:'<p>'+t('No matching permissions','لا توجد صلاحيات مطابقة')+'</p>');
+ }
+ body.addEventListener('click',e=>{
+  const sw=e.target.closest('[data-op]');if(!sw||!valid()||cat||!pid)return;
+  const k=sw.dataset.op,r=rule(pid,k);if(!r||r.locked||k!=='view'&&!value(pid,'view'))return;
+  const on=!value(pid,k);
+  if(k==='view'&&!on){
+   const extra=entries().filter(x=>x.pid===pid&&x.key!=='view');
+   if(extra.length&&!confirm(t('Discard changes to operations for this project?','تجاهل تعديلات العمليات لهذا المشروع؟')))return;
+   for(const item of extra)draft.delete(tag(pid,item.key))
+  }
+  if(on===r.on)draft.delete(tag(pid,k));else draft.set(tag(pid,k),{pid,key:k,on});
+  draw();el('[data-op="'+k+'"]')?.focus({preventScroll:true})
+ });
+ selectUser.onchange=()=>{
+  const x=users.find(x=>x.uid===selectUser.value);
+  if(!x||busy||!leave()){selectUser.value=who.uid;return}
+  mount.querySelector('[role=status]').textContent='';choose(x)
+ };
+ undo.onclick=()=>{if(valid()){draft.clear();draw()}};
+ advanced.onclick=()=>{if(here()&&!busy&&leave())openOrg31('permissions',who.uid,pid||null,true)};
+ mount.querySelector('.opages').addEventListener('click',e=>{
+  if(e.target.closest('button')&&(busy||!leave()))e.stopImmediatePropagation()
+ },true);
+ save.onclick=()=>{
+  if(!valid()||!draft.size||draft.size>256||!quick)return;
+  const changes=entries(),id=who.uid,stamp=quick.stamp,g=generation;
+  const {box,d:dlg,status}=liveDialog(t('Review and save','مراجعة وحفظ'));
+  box.className='org31 paReview';
+  box.innerHTML='<h3>'+E(who.name)+'</h3>'+[...new Set(changes.map(x=>x.pid))].map(p=>{
+   const list=changes.filter(x=>x.pid===p);
+   const lines=list.map(x=>x.key==='view'?(x.on?t('Assign project','إسناد المشروع'):t('Unassign and retain rules','فك الإسناد مع حفظ القواعد')):(x.on?t('Enable · ','تفعيل · '):t('Deny · ','منع · '))+E(h(x.key)));
+   if(list.some(x=>x.key==='view'&&x.on))lines.push(t('Operations on assignment · ','العمليات بعد الإسناد · ')+E(Object.keys(quick.projects[p].rules).filter(k=>k!=='view'&&value(p,k)).map(h).join(' · ')));
+   return '<bdi>'+E(name(p))+'</bdi><ul>'+lines.map(x=>'<li>'+x+'</li>').join('')+'</ul>'
+  }).join('')+'<p>'+t('System restrictions remain. Turning off an operation creates an explicit denial that cannot be lifted here.','قيود الأنظمة مستمرة. إيقاف عملية يسجل منعًا صريحًا لا يمكن رفعه من هذه الشاشة.')+'</p><button class="paConfirm">'+t('Confirm and save','تأكيد وحفظ')+'</button> <button class="paCancel">'+t('Back','رجوع')+'</button>';
+  const ok=box.querySelector('.paConfirm'),cancel=box.querySelector('.paCancel'),close=dlg.querySelector('.closeLive');
+  cancel.onclick=()=>dlg.close();
+  dlg.oncancel=e=>{if(busy)e.preventDefault()};
+  ok.onclick=async()=>{
+   if(!valid()||!dlg.open||id!==who.uid||g!==generation||ok.disabled)return;
+   busy=ok.disabled=cancel.disabled=close.disabled=true;bar();
+   try{
+    const saved=await quick40({op:'apply',id,stamp,changes});
+    if(!saved?.saved||saved.count!==changes.length)throw Error()
+   }catch{
+    busy=false;close.disabled=false;cancel.disabled=false;fail();
+    status.textContent=t('Save not confirmed. Close and refresh to check the current state.','لم يتأكد الحفظ. أغلق النافذة وحدّث البيانات لمراجعة الحالة الحالية.');return
+   }
+   draft.clear();busy=false;dlg.close();if(!here())return;
+   await openOrg31('permissions',id,pid||null,false,true)
+  }
+ };
+ await choose(selected,initialProject)
+}
+async function openOrg31(page='chart',focus=null,initialProject=null,advanced41=false,saved41=false){
  watch37=null;let paint37=()=>{};
  resume32.remember('org',page);
  const mount=document.createElement('section');mount.className='org31';$('main').classList.remove('overview');$('main').replaceChildren(mount);window.scrollTo(0,0);
@@ -2982,8 +3199,14 @@ async function openOrg31(page='chart',focus=null,initialProject=null){
  }
  if(page==='permissions'){
   const groups=[[t('Projects','المشاريع'),'create view edit archive restore delete transfer settings locations'],[t('Inventory & site','المخزون والموقع'),'inventory status import assign issue install register fields camera photo address match spares non_serial spare_swap replace undo_import'],[t('Drawings','الرسومات'),'drawing_view drawing_upload drawing_delete drawing_restore'],[t('Field work','الأعمال الميدانية'),'cabling configuration commissioning testing maintenance issue_report resolve planning task milestone snag handover'],[t('Review','المراجعة'),'submit review approve reject rework reopen approve_commissioning approve_handover'],[t('Administration & reports','الإدارة والتقارير'),'members structure dashboard performance history reports export invite edit_user activate deactivate']];
+  if(!advanced41){
+   if(saved41)msg.textContent=t('Changes saved.','تم حفظ التغييرات.');
+   return simplePermissions41({d,body,mount,root,me,focus,initialProject,groups,project,options,show})
+  }
   const subjects=root?'user unit template organization':'user unit';
   body.innerHTML='<div class="ogrid">'+select('subject',t('Apply to','تطبيق على'),words(subjects),'user',false)+select('id',t('Target','الهدف'),opts(people.filter(y=>!y.reportingOnly)),focus||me,false)+select('pid',t('Project','المشروع'),projectRows,initialProject,t('Global','عام'))+select('cat',t('System','النظام'),[])+select('effect',t('Decision','القرار'),words(root?'allow deny clear delegate':'allow deny clear'),'allow',false)+input('filter',t('Find permissions','بحث عن صلاحية'))+'</div><div class="otools">'+button('preview',t('Preview changes','معاينة التغييرات'))+(root?button('template',t('New template','قالب جديد'))+button('copy',t('Copy effective grants','نسخ المنح الفعلية'))+button('reset',t('Reset individual rules','مسح القرارات الفردية')):'')+'</div><div class="omatrix"></div>';
+  body.insertAdjacentHTML('afterbegin',button('simple41',t('Back to current permissions','العودة للصلاحيات الحالية')));
+  bind('simple41',()=>openOrg31('permissions',get('subject').value==='user'?get('id').value:focus,get('pid').value||null));
   const selection=()=>Object.fromEntries(['subject','id','pid','cat','effect'].map(k=>[k,get(k).value||null]));
   let generation=0;
   async function matrix(){
