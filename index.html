@@ -679,12 +679,19 @@ button.danger36:disabled{opacity:.5}
 .main .org31 .paBar button.paDiscard,.main .org31 .pa41 .paAdvanced,.liveDialog .paReview .paCancel{background:var(--panel)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
 .main .org31 .pa41 [role=switch]{background:transparent!important;border:0!important}
 
+
+#stockPager .stockTools{display:grid;gap:9px;margin:12px 0;min-width:0}
+#stockPager input{width:100%;min-width:0;box-sizing:border-box;font-size:16px}
+#stockPager .stockNav{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#stockPager .stockNav>*{width:auto;flex:1 1 auto;min-height:44px;padding:8px;font-size:14px}
+#stockCount{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+@media print{#stockPager .stockTools{display:none}#stockRows .cloudtable{overflow:visible;max-height:none}}
 </style></head><body><div class="layout"><aside class="sidebar"><div class="brand"><small>AUDIO TECHNOLOGY · ENGINEERING</small><select id="project" onchange="switchProject(this.value)"></select></div><nav id="nav"></nav><button onclick="backup()">Export backup</button><button onclick="document.getElementById('restore').click()">Import backup</button><input type="file" hidden id="restore" accept=".json" onchange="restore(this)"><div style="margin-top:20px;padding:12px 0;text-align:center;font-size:12px;opacity:.8">TITAN · 1.0.1 · Step 18</div></aside><main class="main" id="main"></main></div><style>#cloudlogin{max-width:440px;margin:10vh auto;padding:25px;background:white;border-radius:16px}#cloudlogin input{display:block;width:100%;margin:8px 0 16px}#cloudstatus{white-space:pre-wrap;color:var(--muted);padding:10px}.cloudtable{overflow:auto}.cloudtable table{width:100%}.cloudtable td,.cloudtable th{padding:9px;text-align:left;border-bottom:1px solid #dce4ed}</style><section id="cloudlogin"><h1>TITAN</h1><p>Cloud workspace · Step 18 · Internet required</p><form id="login"><label>Username, email or mobile<input id="email" type="text" required></label><label>Password<input id="password" type="password" required></label><button type="submit">Sign in</button></form><p id="loginstatus" role="status"></p></section><script>
 const $=id=>document.getElementById(id), E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const url='https://eqdhvvqlbtonzbisqrwj.supabase.co', key='sb_publishable_Q5bm_WNLCkQt9zpzR-aQfA_9_zkcZJn';let token='',profile=null,projects=[],active=null,tab='Overall',data={},seq=0;const tabs=['Overall','Projects','Buildings','Master Inventory','Model Assignment','Access Control','CCTV','Supply','Installation','Registration','Camera Explorer','Servers','Network','Accessories','Other','Spare Parts','Maintenance','Export'];
 const layout=document.querySelector('.layout');layout.hidden=true;layout.style.display='none';document.querySelectorAll('.sidebar > button,.sidebar > input').forEach(x=>x.remove());const signout=document.createElement('button');signout.textContent='Sign out';signout.onclick=()=>location.reload();document.querySelector('.sidebar').append(signout);
 // Step 18: public API key identifies the application. Only a signed-in user has a bearer token.
-async function req(path,opts={},readOnly=false){
+async function req(path,opts={},readOnly=false,inventoryMeta=null){
  const login=path.startsWith('/auth/v1/token?')||path==='/functions/v1/titan-login';
  if(!login&&!token)throw Error('Session unavailable. Please sign in again.');
  const headers={apikey:key,'Content-Type':'application/json',...opts.headers};
@@ -693,6 +700,21 @@ async function req(path,opts={},readOnly=false){
  const timeout=setTimeout(()=>controller.abort(),opts.method==='POST'?90000:30000);
  try{
   const r=await fetch(url+path,{...opts,headers,signal:controller.signal});
+  if(inventoryMeta){
+   if(!r.ok){
+    let code;
+    if(r.status===500||r.status===504){
+     try{code=(await r.clone().json())?.code}catch{}
+    }
+    if(code==='57014')throw Error(inventoryMeta.label+' query cancelled or timed out. Please try later.');
+    if([408,429,502,503,504].includes(r.status)){
+     const cooldown=r.headers.get('Retry-After');
+     throw Object.assign(Error(inventoryMeta.label+' temporarily unavailable ('+r.status+').'),{retryInventory:cooldown===null});
+    }
+    if(r.status===500)throw Error(inventoryMeta.label+' server error (500). Please try later.');
+   }
+   inventoryMeta.range=r.headers.get('Content-Range');
+  }
   if(!login&&(opts.method!=='POST'||readOnly)&&[408,429,500,502,503,504].includes(r.status))throw Object.assign(Error('Connection unavailable'),{transient:true});
    const raw=await r.text();let j=null;
   if(raw){try{j=JSON.parse(raw)}catch{throw Error('Unexpected server response ('+r.status+').')}}
@@ -716,10 +738,53 @@ const tableOrder={
  titan_device_types:'type_key',titan_custom_fields:'type_key,field_key',
  titan_category_fields:'category_key,field_key'
 };
-async function rows(t,q=''){
+// Project inventory and device reads have stable UUID ordering.
+async function projectPages(t,q,pid,check){
+ const label=t==='titan_devices'?'Devices':'Inventory';
+ const out=[];
+ let last='',total;
+ for(;;){
+  const path='/rest/v1/'+t+'?select=*'+q+'&order=id.asc&limit=500'+(last?'&id=gt.'+last:'');
+  const meta={label};
+  let page;
+  for(let attempt=0;;attempt++){
+   check();
+   try{
+    page=await req(path,{cache:'no-store',headers:last?{}:{Prefer:'count=exact'}},true,meta);
+    break;
+   }catch(e){
+    check();
+    if(attempt||!(e.retryInventory||e.transient)||navigator.onLine===false)throw e;
+    await new Promise(done=>setTimeout(done,350+Math.random()*300));
+   }
+  }
+  check();
+  if(!Array.isArray(page)||page.length>500)throw Error(label+': Invalid page.');
+  if(!last){
+   const match=/^(?:0-\d+|\*)\/(\d+)$/.exec(meta.range||'');
+   total=match?Number(match[1]):NaN;
+   if(!Number.isSafeInteger(total))throw Error(label+': Unable to verify count.');
+  }
+  for(const row of page){
+   if(!row||row.project_id!==pid||typeof row.id!=='string'||
+      !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(row.id)||row.id<=last)
+    throw Error(label+': Inconsistent page. Please reload.');
+   last=row.id;
+   out.push(row);
+  }
+  if(out.length>total||(!page.length&&out.length!==total))throw Error(label+': Data changed. Please reload.');
+  if(page.length<500){
+   if(out.length!==total)throw Error(label+': Incomplete response. Please reload.');
+   return out;
+  }
+ }
+}
+async function rows(t,q='',check=()=>{}){
  const out=[],filter=new URLSearchParams(q).get('project_id');
  const expected=filter?.startsWith('eq.')?filter.slice(3):null;
+ if((t==='titan_inventory'||t==='titan_devices')&&expected)return projectPages(t,q,expected,check);
  for(let offset=0;;offset+=500){
+  check();
   const page=await req('/rest/v1/'+t+'?select=*'+q+'&order='+(tableOrder[t]||'id')+'&limit=500&offset='+offset);
   if(!Array.isArray(page))throw Error('Incomplete response for '+t);
   if(page.some(r=>!r||typeof r!=='object'||Array.isArray(r)||(expected&&r.project_id!==expected)))
@@ -773,7 +838,27 @@ async function switchProject(id,keepTab=false){
   let snapshot={};
   if(project){
    const q='&project_id=eq.'+encodeURIComponent(id);
-   const results=await Promise.all(projectKeys.map(k=>rows('titan_'+k,q)));
+   const actor=profile?.user_id,session=token,rev=rights31?.rev;
+   let next=0,stopped=false;
+   const results=[];
+   function check(){
+    if(stopped||seq!==n||token!==session||!actor||profile?.user_id!==actor||
+        !Number.isInteger(rev)||rights31?.rev!==rev)throw Error('Project access changed. Please refresh.');
+   }
+   async function worker(){
+    while(next<projectKeys.length){
+     check();
+     const i=next++;
+     results[i]=await rows('titan_'+projectKeys[i],q,check);
+    }
+   }
+   try{
+    await Promise.all(Array.from({length:4},worker));
+    check();
+    const confirmed=await rpc('titan_org31',{j:{op:'revision'}});
+    check();
+    if(confirmed!==rev)throw Error('Project access changed. Please refresh.');
+   }finally{stopped=true}
    if(n!==seq)return false;
    snapshot=Object.fromEntries(projectKeys.map((k,i)=>[k,results[i]]));
   }
@@ -796,12 +881,71 @@ function allTabs(){return [...new Set([...tabs.filter(t=>!['CCTV','Access Contro
  const iso=new Date(s).toISOString();
  return '<time datetime="'+E(s)+'" title="'+E(s)+'">'+iso.slice(0,10)+'<small>'+iso.slice(11,19)+' UTC</small></time>'
 }
+// Presentation only. Keep the authorized snapshot intact for all other modules.
+let stockDisplayText=value=>value;
+function stockPager(items){
+ const host=$('stockPager');
+ if(!host)return;
+ const text=L('Search model, serial or category','بحث بالموديل أو السيريال أو الفئة');
+ const step=100, pid=active?.id, owner=profile?.user_id, revision=rights31?.rev;
+ host.innerHTML=`<div class="stockTools">
+  <input type="search" id="stockQuery" autocomplete="off" placeholder="${E(text)}" aria-label="${E(text)}">
+  <div id="stockCount" role="status" aria-live="polite"></div>
+  <div class="stockNav">
+   <button type="button" id="stockPrev">${L('Previous','السابق')}</button>
+   <select id="stockPage" aria-label="${L('Inventory page','صفحة المخزون')}"></select>
+   <button type="button" id="stockNext">${L('Next','التالي')}</button>
+  </div></div><div id="stockRows"></div>`;
+ const q=$('stockQuery'),prev=$('stockPrev'),next=$('stockNext'),jump=$('stockPage'),count=$('stockCount'),output=$('stockRows');
+ const current=()=>host.isConnected&&active?.id===pid&&tab==='Master Inventory'&&profile?.user_id===owner&&rights31?.rev===revision&&data.inventory===items;
+ let page=0,subset=items,labels;
+ function draw(index,printing=false){
+  if(!current())return;
+  const pages=Math.ceil(subset.length/step);
+  page=Math.max(0,Math.min(index,pages-1));
+  const start=page*step,end=Math.min(start+step,subset.length);
+  prev.disabled=page===0;
+  next.disabled=page+1>=pages;
+  jump.disabled=pages<=1;
+  if(jump.options.length!==pages){
+   jump.replaceChildren();
+   for(let i=0;i<pages;i++)jump.add(new Option(L('Page '+(i+1)+' / '+pages,'صفحة '+(i+1)+' من '+pages),String(i)));
+  }
+  jump.value=String(page);
+  count.textContent=subset.length?L((start+1)+'–'+end+' of ',(start+1)+' إلى '+end+' من ')+subset.length:L('No results','لا توجد نتائج');
+  const visible=printing?subset:subset.slice(start,end);
+  output.innerHTML=table(['Model','Serial','Category','Stock'],visible.map(x=>[x.model,x.serial,categoryName(x.category),x.spare?'Spare':'Main']));
+ }
+ q.oninput=()=>{
+  if(!current())return;
+  const term=q.value.trim().toLowerCase();
+  if(term&&!labels){
+   const names=new Map();
+   labels=items.map(x=>{
+    if(!names.has(x.category)){
+     const name=String(categoryName(x.category)??'');
+     names.set(x.category,[x.category,name,stockDisplayText(name)].join('\n'));
+    }
+    return [x.model,x.serial,names.get(x.category),x.spare?'Spare':'Main',stockDisplayText(x.spare?'Spare':'Main')].join('\n').toLowerCase();
+   });
+  }
+  subset=term?items.filter((_,i)=>labels[i].includes(term)):items;
+  draw(0);
+ };
+ prev.onclick=()=>draw(page-1);
+ next.onclick=()=>draw(page+1);
+ jump.onchange=()=>draw(Number(jump.value));
+ host.addEventListener('stockPrint',e=>draw(page,e.detail));
+ draw(0);
+}
+for(const type of ['beforeprint','afterprint'])window.addEventListener(type,()=>$('stockPager')?.dispatchEvent(new CustomEvent('stockPrint',{detail:type==='beforeprint'})));
+
 function table(cols,rs){
  const dates=cols[0]==='Date';
  return '<div class="cloudtable'+(dates?' dates36':['Model','ModelName'].includes(cols[0])?' models':'')+'"><table><thead><tr>'+cols.map(c=>'<th>'+E(c)+'</th>').join('')+'</tr></thead><tbody>'+rs.map(r=>'<tr>'+r.map((v,i)=>'<td>'+(dates&&!i?dateCell36(v):E(v))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 }
 function metric(n,v){return `<div class="metric"><small>${E(n)}</small><h2>${E(v)}</h2></div>`}
-function render(){let cfg=new Map((data.project_tabs||[]).map(x=>[x.tab_key,x]));let nav=allTabs().filter(t=>cfg.get(t)?.visible!==false&&!(data.categories||[]).some(c=>c.category_key===t&&!c.active)).sort((a,b)=>(cfg.get(a)?.sort_order??allTabs().indexOf(a))-(cfg.get(b)?.sort_order??allTabs().indexOf(b)));if(!nav.includes(tab))tab=nav[0]||'Projects';$('nav').innerHTML=nav.map(t=>`<button class="navbtn ${t===tab?'active':''}" data-tab="${E(t)}">${E(cfg.get(t)?.display_name||categoryName(t))}</button>`).join('');for(const b of $('nav').querySelectorAll('[data-tab]'))b.onclick=()=>go(b.dataset.tab);let inv=data.inventory||[],dev=data.devices||[],loc=data.locations||[], cams=dev.filter(d=>/cctv|camera/i.test(d.category)),stock=inv.filter(x=>!x.spare),h=`<div class="topbar"><div><h2>${E(cfg.get(tab)?.display_name||categoryName(tab))}</h2><div class="sub">${E(active?.project_name||'No projects')} · ${E(profile.full_name)} (${E(profile.role)})</div></div><button onclick="switchProject(active?.id,true)">Refresh</button></div><p id="cloudstatus">Use Field work & sync for offline entries.</p>`;if(tab==='Overall'){h+=`<div class="hero"><h2>${stock.length}</h2>Main stock</div><div class="cards">${metric('Total inventory',inv.length)}${metric('Spare',inv.length-stock.length)}${metric('Camera stock',stock.filter(x=>/cctv|camera/i.test(x.category)).length)}${metric('Installed cameras',cams.filter(x=>x.install_status==='Installed').length)}${metric('Registered cameras',cams.filter(x=>x.registered&&x.install_status==='Installed').length)}</div><h3>Categories</h3><div class="cards">${(data.categories||[]).map(c=>metric(c.display_name,stock.filter(x=>x.category===c.category_key).length)).join('')}</div>`}else if(tab==='Projects')h+=table(['Code','Name'],projects.map(p=>[p.project_code,p.project_name]));else if(tab==='Buildings')h+=table(['Building','Floor','Building code','Floor code'],loc.map(x=>[x.building,x.floor,x.building_code,x.floor_code]));else if(['Master Inventory','Model Assignment','Spare Parts'].includes(tab)){let a=tab==='Spare Parts'?inv.filter(x=>x.spare):inv;h+=table(['Model','Serial','Category','Stock'],a.map(x=>[x.model,x.serial,categoryName(x.category),x.spare?'Spare':'Main']))}else if(['CCTV','Access Control','Servers','Network','Accessories','Other','Supply','Installation','Registration','Camera Explorer'].includes(tab)){let cats={'CCTV':/cctv|camera/i,'Access Control':/access control/i,'Servers':/server|storage/i,'Network':/network/i,'Accessories':/accessor/i,'Other':/^other$/i};let a=cats[tab]?dev.filter(x=>cats[tab].test(x.category)):tab==='Camera Explorer'?cams:dev;h+=table(['Device ID','Model','Supply','Installation','Registered','MAC','IP'],a.map(x=>[x.device_id,x.model,x.supply_status,x.install_status,x.registered?'Yes':'No',x.mac,x.ip]))}else if((data.categories||[]).some(c=>c.category_key===tab)){let a=inv.filter(x=>x.category===tab);h+=`<div class="cards">${metric('Main stock',a.filter(x=>!x.spare).length)}${metric('Spare stock',a.filter(x=>x.spare).length)}${metric('Installed',dev.filter(x=>x.category===tab&&x.install_status==='Installed').length)}</div>`+table(['Model','Serial','Stock','Device ID','Supply','Installation'],a.map(x=>{let d=dev.find(d=>d.inventory_id===x.id);return [x.model,x.serial,x.spare?'Spare':'Main',d?.device_id||'',d?.supply_status||'',d?.install_status||'']}))}else h+='<div class="panel">This module is not connected in this preview.</div>';$('main').innerHTML=h;editPanel()}
+function render(){let cfg=new Map((data.project_tabs||[]).map(x=>[x.tab_key,x]));let nav=allTabs().filter(t=>cfg.get(t)?.visible!==false&&!(data.categories||[]).some(c=>c.category_key===t&&!c.active)).sort((a,b)=>(cfg.get(a)?.sort_order??allTabs().indexOf(a))-(cfg.get(b)?.sort_order??allTabs().indexOf(b)));if(!nav.includes(tab))tab=nav[0]||'Projects';$('nav').innerHTML=nav.map(t=>`<button class="navbtn ${t===tab?'active':''}" data-tab="${E(t)}">${E(cfg.get(t)?.display_name||categoryName(t))}</button>`).join('');for(const b of $('nav').querySelectorAll('[data-tab]'))b.onclick=()=>go(b.dataset.tab);let inv=data.inventory||[],dev=data.devices||[],loc=data.locations||[], cams=dev.filter(d=>/cctv|camera/i.test(d.category)),stock=inv.filter(x=>!x.spare),h=`<div class="topbar"><div><h2>${E(cfg.get(tab)?.display_name||categoryName(tab))}</h2><div class="sub">${E(active?.project_name||'No projects')} · ${E(profile.full_name)} (${E(profile.role)})</div></div><button onclick="switchProject(active?.id,true)">Refresh</button></div><p id="cloudstatus">Use Field work & sync for offline entries.</p>`;if(tab==='Overall'){h+=`<div class="hero"><h2>${stock.length}</h2>Main stock</div><div class="cards">${metric('Total inventory',inv.length)}${metric('Spare',inv.length-stock.length)}${metric('Camera stock',stock.filter(x=>/cctv|camera/i.test(x.category)).length)}${metric('Installed cameras',cams.filter(x=>x.install_status==='Installed').length)}${metric('Registered cameras',cams.filter(x=>x.registered&&x.install_status==='Installed').length)}</div><h3>Categories</h3><div class="cards">${(data.categories||[]).map(c=>metric(c.display_name,stock.filter(x=>x.category===c.category_key).length)).join('')}</div>`}else if(tab==='Projects')h+=table(['Code','Name'],projects.map(p=>[p.project_code,p.project_name]));else if(tab==='Buildings')h+=table(['Building','Floor','Building code','Floor code'],loc.map(x=>[x.building,x.floor,x.building_code,x.floor_code]));else if(['Master Inventory','Model Assignment','Spare Parts'].includes(tab)){let a=tab==='Spare Parts'?inv.filter(x=>x.spare):inv;h+=tab==='Master Inventory'&&a.length>100?'<section id="stockPager"></section>':table(['Model','Serial','Category','Stock'],a.map(x=>[x.model,x.serial,categoryName(x.category),x.spare?'Spare':'Main']))}else if(['CCTV','Access Control','Servers','Network','Accessories','Other','Supply','Installation','Registration','Camera Explorer'].includes(tab)){let cats={'CCTV':/cctv|camera/i,'Access Control':/access control/i,'Servers':/server|storage/i,'Network':/network/i,'Accessories':/accessor/i,'Other':/^other$/i};let a=cats[tab]?dev.filter(x=>cats[tab].test(x.category)):tab==='Camera Explorer'?cams:dev;h+=table(['Device ID','Model','Supply','Installation','Registered','MAC','IP'],a.map(x=>[x.device_id,x.model,x.supply_status,x.install_status,x.registered?'Yes':'No',x.mac,x.ip]))}else if((data.categories||[]).some(c=>c.category_key===tab)){let a=inv.filter(x=>x.category===tab);h+=`<div class="cards">${metric('Main stock',a.filter(x=>!x.spare).length)}${metric('Spare stock',a.filter(x=>x.spare).length)}${metric('Installed',dev.filter(x=>x.category===tab&&x.install_status==='Installed').length)}</div>`+table(['Model','Serial','Stock','Device ID','Supply','Installation'],a.map(x=>{let d=dev.find(d=>d.inventory_id===x.id);return [x.model,x.serial,x.spare?'Spare':'Main',d?.device_id||'',d?.supply_status||'',d?.install_status||'']}))}else h+='<div class="panel">This module is not connected in this preview.</div>';$('main').innerHTML=h;if(tab==='Master Inventory'&&inv.length>100)stockPager(inv);editPanel()}
 
 let busy=false;
 const rpc=(name,args)=>req('/rest/v1/rpc/'+name,{method:'POST',body:JSON.stringify(args)},
@@ -2383,6 +2527,7 @@ async function photo30(file){
    .replace(/^Set a password for (.+) using at least 10 characters\.$/,'اختر كلمة مرور للحساب $1 من عشرة أحرف على الأقل.');
   return v!==t?s.replace(s.trim(),()=>v):s
  }
+ stockDisplayText=tr;
  document.documentElement.lang=arabic?'ar':'en';document.documentElement.dir=arabic?'rtl':'ltr';
  for(const parent of [document.querySelector('.entry'),document.querySelector('.workspaceHead')]){
   if(!parent)continue;
