@@ -864,7 +864,7 @@ async function switchProject(id,keepTab=false){
   }
   if(n!==seq)return false;
   active=project;data=snapshot;projectState='ready';if(active&&navigator.onLine)queue30.flush().catch(()=>{});tab=project&&project.is_active!==false?(previousTab||'Overall'):'Projects';
-  $('main').setAttribute('aria-busy','false');render();resume32.remember();return true;
+  if(!await loadCamChoices(tab)||n!==seq)return false;$('main').setAttribute('aria-busy','false');render();resume32.remember();return true;
  }catch(e){
   if(n!==seq)return false;
   active=null;data={};projectState='error';projectNotice(project,e);
@@ -875,7 +875,7 @@ async function reloadCurrent(id){
  if(projectState!=='ready'||active?.id!==id)return false;
  return switchProject(id);
 }
-function allTabs(){return [...new Set([...tabs.filter(t=>!['CCTV','Access Control','Servers','Network','Accessories','Other'].includes(t)||profile.role==='super_admin'||(data.categories||[]).some(c=>c.category_key===t)),...(data.categories||[]).filter(c=>c.active).sort((a,b)=>a.sort_order-b.sort_order).map(c=>c.category_key)])]}function categoryName(k){return (data.categories||[]).find(x=>x.category_key===k)?.display_name||k}async function go(t){if(projectState!=='ready')return;tab=t;render();resume32.remember();if(!active||!(data.categories||[]).some(c=>c.category_key===t))return;let pid=active.id,n=seq;try{let q="&project_id=eq."+pid;let [types,fields,devices,common]=await Promise.all(["device_types","custom_fields","devices","category_fields"].map(k=>rows("titan_"+k,q)));if(active?.id!==pid||seq!==n||tab!==t||!$("main").querySelector("#cloudstatus"))return;Object.assign(data,{device_types:types,custom_fields:fields,devices,category_fields:common});render()}catch(e){let el=$("cloudstatus");if(el&&tab===t&&active?.id===pid)el.textContent="Refresh failed: "+e.message}}function dateCell36(v){
+function allTabs(){return [...new Set([...tabs.filter(t=>!['CCTV','Access Control','Servers','Network','Accessories','Other'].includes(t)||profile.role==='super_admin'||(data.categories||[]).some(c=>c.category_key===t)),...(data.categories||[]).filter(c=>c.active).sort((a,b)=>a.sort_order-b.sort_order).map(c=>c.category_key)])]}function categoryName(k){return (data.categories||[]).find(x=>x.category_key===k)?.display_name||k}async function go(t){if(projectState!=='ready')return;tab=t;if(!await loadCamChoices(t))return;render();resume32.remember();if(!active||!(data.categories||[]).some(c=>c.category_key===t))return;let pid=active.id,n=seq;try{let q="&project_id=eq."+pid;let [types,fields,devices,common]=await Promise.all(["device_types","custom_fields","devices","category_fields"].map(k=>rows("titan_"+k,q)));if(active?.id!==pid||seq!==n||tab!==t||!$("main").querySelector("#cloudstatus"))return;Object.assign(data,{device_types:types,custom_fields:fields,devices,category_fields:common});render()}catch(e){let el=$("cloudstatus");if(el&&tab===t&&active?.id===pid)el.textContent="Refresh failed: "+e.message}}function dateCell36(v){
  const s=String(v??'');
  if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(s)||!Number.isFinite(Date.parse(s)))return E(v);
  const iso=new Date(s).toISOString();
@@ -950,6 +950,44 @@ function render(){let cfg=new Map((data.project_tabs||[]).map(x=>[x.tab_key,x]))
 let busy=false;
 const rpc=(name,args)=>req('/rest/v1/rpc/'+name,{method:'POST',body:JSON.stringify(args)},
  (name==='titan_org31'&&['revision','access','outbox'].includes(args.j?.op))||args.p_preview===true||['titan_prefix_hint17c','titan_prefix_list17c'].includes(name));
+function normInstall(v){
+ return String(v??'').replace(/[٠-٩]/g,n=>'٠١٢٣٤٥٦٧٨٩'.indexOf(n)).toUpperCase().replace(/[\s._:/-]/g,'');
+}
+function installPicker(f,rows,stock){
+ const select=f.elements.device,wrap=document.createElement('div');
+ wrap.style.cssText='flex:1 1 100%;min-width:0;display:grid;gap:8px';
+ wrap.innerHTML='<label>'+L('Search devices','البحث عن جهاز')+'<input dir="auto" class="stockQuery" type="search" autocomplete="off" placeholder="'+L('Serial, model or last digits','السيريال أو الموديل أو آخر الأرقام')+'"></label><label>'+L('System','النظام')+'<select class="stockCat"></select></label><small role="status"></small><div class="stockHits" style="display:grid;gap:6px"></div>';
+ select.closest('label').before(wrap);
+ const q=wrap.querySelector('input'),cat=wrap.querySelector('select'),cnt=wrap.querySelector('small'),hits=wrap.querySelector('div');
+ const map=new Map(stock.map(i=>[i.id,i]));
+ const list=rows.map(d=>{
+  const i=map.get(d.inventory_id),sn=i?.serial||d.id,model=i?.model||d.model||'',name=categoryName(d.category);
+  return {d,sn,title:[sn,model,name].join(' · '),keys:[sn,model,name,d.category,d.id].map(normInstall)}
+ });
+ cat.add(new Option(L('All systems','كل الأنظمة'),''));
+ for(const key of new Set(rows.map(d=>d.category)))cat.add(new Option(categoryName(key),key));
+ const more=document.createElement('button');more.type='button';wrap.append(more);
+ let limit=100;
+ more.onclick=()=>{limit+=100;show()};
+ function show(){
+  const k=normInstall(q.value),res=list.filter(x=>(!cat.value||x.d.category===cat.value)&&x.keys.some(a=>a.includes(k)));
+  select.replaceChildren(new Option(L('Select…','اختر…'),''));
+  for(const x of res.slice(0,limit))select.add(new Option(x.title,x.d.id));
+  more.hidden=res.length<=limit;more.textContent=L('Show more devices','عرض أجهزة أكثر');
+  cnt.textContent=res.length?(L('Available devices','الأجهزة المتاحة')+' · '+res.length+(res.length>limit?L(' · Showing ',' · المعروض ')+limit:''))
+   :list.length?L('No matches. Try other digits.','لا توجد نتائج. جرّب أرقامًا أخرى.'):L('No eligible devices loaded. Check connection and permissions.','لم يتم تحميل أجهزة مؤهلة. راجع الاتصال والصلاحيات.');
+  hits.replaceChildren();
+  if(k)for(const x of res.slice(0,5)){
+   const b=document.createElement('button');b.type='button';b.textContent=x.title;b.dir='auto';
+   b.style.cssText='min-height:44px;white-space:normal;overflow-wrap:anywhere;text-align:start;background:var(--panel2);color:var(--ink);border:1px solid var(--line)';
+   b.onclick=()=>{select.value=x.d.id;select.dispatchEvent(new Event('change',{bubbles:true}));hits.replaceChildren();select.scrollIntoView({block:'nearest'})};
+   hits.append(b)
+  }
+  select.dispatchEvent(new Event('change',{bubbles:true}));
+ }
+ q.oninput=cat.onchange=()=>{limit=100;show()};show();
+}
+
 function editPanel(){
  const admin=profile.role==='super_admin', engineer=profile.role==='engineer';if(!admin&&!engineer&&!(tab==='Projects'&&rights31.create))return;
  const pid=active?.id, inv=data.inventory||[], dev=data.devices||[], loc=data.locations||[];
@@ -965,12 +1003,15 @@ function editPanel(){
  if(pid&&tab==='Model Assignment')h+=form('assign','Assign model',select('model','Model',opt(models,x=>x.id))+select('category','Category',opt((data.categories||[]).filter(x=>x.active).sort((a,b)=>a.sort_order-b.sort_order).map(x=>({id:x.category_key,name:x.display_name})),x=>x.name)));
  if(pid&&tab==='Spare Parts')h+=form('spare','Set spare quantity',select('model','Model',opt(models,x=>x.id))+field('qty','Spare quantity','number'));
  if(pid&&tab==='Supply')h+=form('create','Create device from main stock',select('inventory','Stock',opt(inv.filter(x=>!x.spare&&x.category!=='Unassigned'&&!dev.some(d=>d.inventory_id===x.id)),x=>x.model+' / '+x.serial)))+form('issue','Issue device',select('device','Device',opt(dev.filter(x=>x.supply_status!=='Supplied'),x=>x.model+' / '+x.id)));
- if(pid&&tab==='Installation')h+=form('install','Install device',select('device','Device',opt(dev.filter(x=>x.supply_status==='Supplied'&&x.install_status!=='Installed'&&!x.registered),x=>x.model+' / '+x.id))+select('location','Location',opt(loc,x=>x.building+' / '+x.floor))+field('label','Device ID'));
- if(pid&&tab==='Registration')h+=form('register','Register camera',select('device','Camera',opt(dev.filter(x=>x.category==='CCTV'&&x.install_status==='Installed'&&!x.registered),x=>x.device_id))+field('mac','MAC')+field('ip','IPv4')+select('server','Installed server',opt(dev.filter(x=>x.category==='Servers'&&x.install_status==='Installed'),x=>x.device_id)));
+ const installRows=tab==='Installation'?dev.concat(scopedCam('manual')).filter(d=>d.supply_status==='Supplied'&&d.install_status!=='Installed'&&!d.registered&&allowed11('install',d.category)):[];
+ if(pid&&tab==='Installation')h+=form('install',L('Install device','تركيب جهاز'),select('device',L('Device','الجهاز'),'')+select('location',L('Location','الموقع'),opt(loc,x=>x.building+' / '+x.floor))+field('label',L('Device ID','كود الجهاز')));
+ if(pid&&tab==='Registration'&&(!scopedCam('manualreg').length&&!scopedCam('register').length||dev.some(x=>x.category==='CCTV'&&x.install_status==='Installed'&&!x.registered)))h+=form('register','Register camera',select('device','Camera',opt(dev.filter(x=>x.category==='CCTV'&&x.install_status==='Installed'&&!x.registered),x=>x.device_id))+field('mac','MAC')+field('ip','IPv4')+select('server','Installed server',opt(dev.filter(x=>x.category==='Servers'&&x.install_status==='Installed'),x=>x.device_id)));
  if(!h)return;const panel=document.createElement('section');panel.className='editpanel';panel.innerHTML='<p>Online operations · Server validates permissions</p><p role="status" class="editstatus"></p>'+h;$('main').append(panel);
- panel.querySelectorAll('form').forEach(f=>f.onsubmit=async e=>{e.preventDefault();if(busy||active?.id!==pid)return;busy=true;const b=f.querySelector('button'),status=panel.querySelector('.editstatus');b.disabled=true;let v=Object.fromEntries(new FormData(f));try{let a=f.dataset.action,r;
+ const installForm=panel.querySelector('form[data-action="install"]');
+ if(installForm)installPicker(installForm,installRows,inv);
+ panel.querySelectorAll('form').forEach(f=>f.onsubmit=async e=>{e.preventDefault();if(busy||active?.id!==pid||!panel.isConnected)return;busy=true;const b=f.querySelector('button[type=submit]'),status=panel.querySelector('.editstatus');b.disabled=true;let v=Object.fromEntries(new FormData(f));try{let a=f.dataset.action,r;
  if(a==='project'){r=await rpc('titan_project30',{p_action:'create',p_project:null,p_body:{code:v.code.trim(),name:v.name.trim()}});await access31();projects=await rows('titan_projects');$('project').innerHTML=opt(projects,x=>x.project_code+' — '+x.project_name);$('project').value=r[0].id;if(!await switchProject(r[0].id))return;}
- else{if(a==='location')r=await rpc('titan_create_location',{p_project:pid,p_building:v.building,p_floor:v.floor,p_building_code:v.bc,p_floor_code:v.fc});if(a==='import')r=await rpc('titan_import_inventory',{p_project:pid,p_rows:JSON.parse(v.items)});if(a==='assign')r=await rpc('titan_assign_models',{p_project:pid,p_model:v.model,p_category:v.category});if(a==='spare')r=await rpc('titan_manage_spares',{p_project:pid,p_model:v.model,p_spare_qty:Number(v.qty)});if(a==='create')r=await rpc('titan_create_device',{p_project:pid,p_inventory:v.inventory});if(['issue','install','register'].includes(a)){let d=dev.find(x=>x.id===v.device);if(!d)throw Error('Select device');let args={p_device:d.id,p_version:d.version,p_stage:a};if(a==='install')Object.assign(args,{p_location:v.location,p_label:v.label});if(a==='register')Object.assign(args,{p_mac:v.mac,p_ip:v.ip,p_server:v.server});r=await rpc('titan_update_stage',args)}if(active?.id===pid){let t=tab;if(!await reloadCurrent(pid))return;go(t)}}
+ else{if(a==='location')r=await rpc('titan_create_location',{p_project:pid,p_building:v.building,p_floor:v.floor,p_building_code:v.bc,p_floor_code:v.fc});if(a==='import')r=await rpc('titan_import_inventory',{p_project:pid,p_rows:JSON.parse(v.items)});if(a==='assign')r=await rpc('titan_assign_models',{p_project:pid,p_model:v.model,p_category:v.category});if(a==='spare')r=await rpc('titan_manage_spares',{p_project:pid,p_model:v.model,p_spare_qty:Number(v.qty)});if(a==='create')r=await rpc('titan_create_device',{p_project:pid,p_inventory:v.inventory});if(['issue','install','register'].includes(a)){let d=(a==='install'?installRows:dev).find(x=>x.id===v.device);if(!d||d.limited&&!scopedCam('manual').includes(d))throw Error(L('Reload device list','حدّث قائمة الأجهزة'));let args={p_device:d.id,p_version:d.version,p_stage:a};if(a==='install')Object.assign(args,{p_location:v.location,p_label:v.label});if(a==='register')Object.assign(args,{p_mac:v.mac,p_ip:v.ip,p_server:v.server});r=d.limited?await rpc('titan_field_install',{p_project:pid,p_device:d.id,p_version:d.version,p_location:v.location,p_label:v.label}):await rpc('titan_update_stage',args)}if(active?.id===pid){let t=tab;if(!await reloadCurrent(pid))return;go(t)}}
  if(a!=='project'&&active?.id!==pid)return;let target=$('main').querySelector('.editstatus')||$('cloudstatus');if(target)target.textContent='Saved to cloud. '+(typeof r==='object'&&r?.added!==undefined?`Added: ${r.added}; skipped: ${r.skipped}`:'');
  }catch(err){status.textContent=err.message}finally{busy=false;b.disabled=false}});
 }
@@ -2165,6 +2206,10 @@ render=function(){
  $('refreshPage').disabled=!active;$('findPage').disabled=false;
  if(tab==='Overall'&&canDashboard())overview();else refineExecution();
  if(active&&(tab==='Registration'||tab==='Overall'&&canDashboard()))scPanel(main,active.id);
+ if(active&&tab==='Registration'){camRegistration(main);manualRegistration(main)}
+ if(active&&['Installation','Registration'].includes(tab)&&camChoices.get(data)?.failed){
+  const note=document.createElement('p');note.textContent=L('Device list unavailable. Reopen this tab to retry.','تعذر تحميل الأجهزة. افتح التبويب مرة أخرى.');main.prepend(note)
+ }
 };
 })();
 
@@ -2264,17 +2309,17 @@ const queue30=(()=>{
      if(!['titan_work30_save','titan_camera30','titan_update_stage','titan_sc07'].includes(x.fn)||
        (x.fn==='titan_update_stage'?!data.devices.some(d=>d.id===x.args.p_device):x.args.p_project!==active.id))throw Error('Invalid queued operation');
      if(x.after&&(await list()).some(y=>y.id===x.after))continue;
-     await rpc(x.fn,x.args);await remove(x.id);
+     await camSend(x.fn,x.args);await remove(x.id);
      if(x.fn==='titan_sc07'&&owner===scope())try{
       const fresh=await rows('titan_devices','&project_id=eq.'+active.id);
-      if(owner===scope())data.devices=fresh;document.querySelectorAll(".sc07").forEach(el=>el.dispatchEvent(new Event("sc07sync")))
+      if(owner===scope()){data.devices=fresh;if(['Installation','Registration'].includes(tab))await loadCamChoices(tab)}if(owner===scope())document.querySelectorAll(".sc07").forEach(el=>el.dispatchEvent(new Event("sc07sync")))
      }catch{}}
     catch(e){if(!navigator.onLine||/network|connection|timed out/i.test(e.message))break;x.error=e.message;await put(x)}
    }
   }finally{running=false}
  }
  async function send(fn,args,name){
-  if(navigator.onLine){await rpc(fn,args);return L('Saved to server','تم الحفظ على الخادم')}
+  if(navigator.onLine){await camSend(fn,args);return L('Saved to server','تم الحفظ على الخادم')}
   const owner=scope();
   const existing=(await list()).filter(x=>x.owner===owner&&(x.args.p_device||x.args.p_id)===(args.p_device||args.p_id));
   const parent=existing.length===1&&fn==='titan_sc07'&&args.p_op==='add'&&existing[0].fn==='titan_sc07'&&existing[0].args.p_op==='skip'&&existing[0].args.p_request===args.p_payload.ref&&!existing[0].error?existing[0]:null;
@@ -2603,10 +2648,131 @@ function scMac(raw){
  if(!/^(?:[A-F0-9]{12}|(?:[A-F0-9]{2}:){5}[A-F0-9]{2}|(?:[A-F0-9]{2}-){5}[A-F0-9]{2}|(?:[A-F0-9]{4}\.){2}[A-F0-9]{4})$/.test(s))return '';
  const m=mac30(s);return ['000000000000','FFFFFFFFFFFF'].includes(m)?'':m
 }
+// Only the camera picker reads the additional projections. Never append to data.devices.
+const camChoices=new WeakMap();
+let camFlight=0;
+function scopedCam(kind){
+ const s=camChoices.get(data);
+ return s && s.actor===profile?.user_id && active?.id===s.pid && s.rev===rights31.rev && s.session===token &&
+   s.page===tab && projectState==='ready' ? s[kind]||[] : [];
+}
+async function loadCamChoices(page){
+ const ticket=++camFlight, snapshot=data,pid=active?.id, actor=profile?.user_id,session=token,rev=rights31.rev;
+ const valid=()=>ticket===camFlight&&snapshot===data&&pid===active?.id&&actor===profile?.user_id&&session===token&&rights31.rev===rev&&tab===page;
+ if(!pid||!actor||demo30||!['Installation','Registration'].includes(page)||!rights31.managed||admin30())return true;
+ if(!navigator.onLine)return true;
+ camChoices.delete(snapshot);
+ const stock=new Map(snapshot.inventory.map(i=>[i.id,i])),s={pid,actor,session,rev,page};
+ async function read(kind){
+  const result=[];let after=null;
+  for(;;){
+   if(!valid())return;
+   const rows=await req('/rest/v1/rpc/titan_cam_pick',{method:'POST',cache:'no-store',body:JSON.stringify({p_project:pid,p_kind:kind,p_after:after})},true);
+   if(!Array.isArray(rows)||rows.length>250)throw Error('Invalid selection');
+   for(const row of rows){
+    const i=stock.get(row.inventory_id);
+    if(!i||i.project_id!==pid||i.spare||(!kind.startsWith('manual')&&i.category!==(kind==='server'?'Servers':'CCTV'))||!row.id||after&&row.id<=after||result.length>=stock.size)throw Error('Stale selection');
+    after=row.id;
+    result.push({id:row.id,inventory_id:i.id,version:row.version,category:i.category,
+      supply_status:'Supplied',registered:false,install_status:['install','manual'].includes(kind)?'Unknown':'Installed',
+      mac_suffix:row.suffix,expected_mac_suffix:row.suffix,sc07_ref:row.ref,canAdd:row.can_add===true,limited:true});
+   }
+   if(rows.length<250)break;
+  }
+  s[kind]=result;
+ }
+ try{
+  const kinds=[];
+  if(page==='Installation'&&allowed11('install'))kinds.push('manual');
+  if(page==='Registration'&&allowed11('register'))kinds.push('manualreg');
+  if(!system31('status','CCTV')&&page==='Installation'&&allowed11('install','CCTV'))kinds.push('install');
+  if(!system31('status','CCTV')&&allowed11('register','CCTV'))kinds.push('missing');
+  if(!system31('status','CCTV')&&page==='Registration'&&allowed11('register','CCTV'))kinds.push('register','server');
+  if(kinds.length){
+   await Promise.all(kinds.map(read));
+   if(!valid())return false;
+   if(await rpc('titan_org31',{j:{op:'revision'}})!==rev)throw Error('Access changed');
+   if(valid())camChoices.set(snapshot,s);
+  }
+ }catch{if(valid())camChoices.set(snapshot,{...s,install:[],register:[],server:[],missing:[],failed:true})}
+ return valid();
+}
+function manualRegistration(host){
+ const rows=scopedCam('manualreg'),servers=scopedCam('server'),pid=active.id,view=data;
+ if(!rows.length)return;
+ const box=document.createElement('section');box.className='panel';box.id='stockReg';
+ box.innerHTML='<h3>'+L('Register installed device','تسجيل جهاز مركب')+'</h3><form class="editform"><label>'+L('Device','الجهاز')+'<select required name="device"></select></label><label>MAC<input name="mac" dir="ltr" required></label><label>IPv4<input name="ip" dir="ltr" required></label><label>'+L('Installed server','السيرفر المركب')+'<select name="server"></select></label><button type="submit">'+L('Register','تسجيل')+'</button></form><p role="status"></p>';
+ const f=box.querySelector('form'),v=f.elements,msg=box.querySelector('p'),save=f.querySelector('[type=submit]'),ls=v.server;
+ ls.add(new Option(L('Select…','اختر…'),''));
+ const index=new Map(data.inventory.map(i=>[i.id,i]));
+ for(const x of servers){const i=index.get(x.inventory_id);ls.add(new Option([i.serial,i.model].join(' · '),x.id))}
+ const current=()=>rows.find(r=>r.id===v.device.value);
+ v.device.onchange=()=>{
+  const cam=current()?.category==='CCTV';
+  ls.required=cam;ls.closest('label').hidden=!cam;ls.value='';v.mac.value=v.ip.value='';
+  msg.textContent=cam&&!servers.length?L('Install a server first','يرجى تركيب سيرفر أولاً'):'';
+  save.disabled=!current()||cam&&!servers.length
+ };
+ installPicker(f,rows,view.inventory);
+ f.onsubmit=async e=>{
+  e.preventDefault();
+  const x=current(),mac=scMac(v.mac.value),ip=v.ip.value.trim();
+  if(!x||save.disabled||!box.isConnected||scopedCam('manualreg')!==rows)return;
+  if(!mac||!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)||ip.split('.').some(n=>+n>255)){msg.textContent=L('Check MAC and IPv4','راجع MAC وعنوان IP');return}
+  if(!navigator.onLine){msg.textContent=L('Reconnect to register','اتصل بالإنترنت للتسجيل');return}
+  if(!confirm([index.get(x.inventory_id).serial,mac,ip].join(' · ')))return;
+  save.disabled=true;
+  try{
+   await rpc('titan_field_register',{p_project:pid,p_device:x.id,p_version:x.version,p_ip:ip,p_mac:mac,p_server:x.category==='CCTV'?ls.value:null});
+   if(box.isConnected&&view===data&&pid===active?.id&&await reloadCurrent(pid))await go('Registration')
+  }catch(e){msg.textContent=e.message;save.disabled=false}
+ };
+ host.prepend(box);
+}
+
+function camRegistration(host){
+ const cameras=scopedCam('register'),servers=scopedCam('server');
+ if(!cameras.length||tab!=='Registration')return;
+ const snapshot=data,pid=active.id,stock=new Map(snapshot.inventory.map(i=>[i.id,i]));
+ const box=document.createElement('section');box.className='panel';box.id='camReg';
+ box.innerHTML=`<h3>${L('Smart Cam registration','تسجيل الكاميرا')}</h3>
+ <form class="editform"><label>${L('Camera serial','مسلسل الكاميرا')}<select required name="camera"></select></label>
+ <label>IPv4<input required name="ip" inputmode="decimal" autocomplete="off"></label>
+ <label>${L('Installed server','السيرفر المركب')}<select required name="server"></select></label>
+ <button>${L('Confirm registration','تأكيد التسجيل')}</button></form><p role="status"></p>`;
+ const form=box.querySelector('form'),msg=box.querySelector('p'),btn=box.querySelector('button');
+ for(const [key,list] of [['camera',cameras],['server',servers]]){
+  const select=form.elements[key];select.add(new Option(L('Select…','اختر…'),''));
+  for(const x of list){const i=stock.get(x.inventory_id);select.add(new Option([i.model,i.serial].join(' · '),x.id))}
+ }
+ if(!servers.length){btn.disabled=true;msg.textContent=L('No eligible server','لا يوجد سيرفر متاح')}
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  const cam=cameras.find(d=>d.id===form.elements.camera.value),server=form.elements.server.value,ip=form.elements.ip.value.trim();
+  if(btn.disabled||!cam||!servers.some(x=>x.id===server)||!box.isConnected||scopedCam('register')!==cameras)return;
+  if(!navigator.onLine){msg.textContent=L('Reconnect to register','اتصل بالإنترنت للتسجيل');return}
+  if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)||ip.split('.').some(v=>Number(v)>255)){msg.textContent=L('Invalid IPv4','عنوان غير صالح');return}
+  if(!confirm([stock.get(cam.inventory_id).serial,ip,form.elements.server.selectedOptions[0].text].join(' · ')))return;
+  btn.disabled=true;
+  try{
+   await rpc('titan_cam_register',{p_project:pid,p_device:cam.id,p_version:cam.version,p_server:server,p_ip:ip});
+   if(box.isConnected&&data===snapshot&&active.id===pid){
+    msg.textContent=L('Registered','تم التسجيل');
+    if(await reloadCurrent(pid))await go('Registration');
+   }
+  }catch(e){msg.textContent=e.message;btn.disabled=false}
+ };
+ host.prepend(box);
+}
+
+function camSend(fn,args){
+ return rpc(fn==='titan_sc07'&&args.p_payload?.viaPicker===true?'titan_cam_action':fn,args)
+}
+
 function scPanel(host,pid){
  if(!host||!active||active.id!==pid||demo30)return;
  const t=L, inv=new Map(data.inventory.map(i=>[i.id,i]));
- let cams=data.devices.filter(d=>d.category==='CCTV'&&d.install_status==='Installed');
+ let cams=data.devices.filter(d=>d.category==='CCTV'&&d.install_status==='Installed').concat(scopedCam('missing'));
  let missing=cams.filter(d=>!d.mac);
  const box=document.createElement('details');box.className='panel sc07';
  const make=(el,tag,label)=>{const x=document.createElement(tag);x.textContent=label;el.append(x);return x};
@@ -2627,7 +2793,7 @@ function scPanel(host,pid){
     const b=make(line,'button',label);b.type='button';
     b.onclick=async()=>{
      if(busy||active?.id!==pid||!host.isConnected)return;
-     const body={confirmed:true,ref:d.sc07_ref};
+     const body={confirmed:true,ref:d.sc07_ref,...(d.limited?{viaPicker:true}:{})};
      if(op==='add'){
       const v=prompt(t('Full MAC address','عنوان MAC بالكامل'));if(v===null)return;
       body.mac=scMac(v);
@@ -2651,19 +2817,19 @@ function scPanel(host,pid){
    if(pending.some(x=>x.args.p_device===d.id&&['add','correct'].includes(x.args.p_op))){
     make(line,'small',t('Review sync queue','راجع قائمة المزامنة'));return
    }
-   if(!d.mac&&allowed11('register','CCTV'))button(t('Add MAC','إضافة MAC'),'add');
+   if(!d.mac&&allowed11('register','CCTV')&&(!d.limited||!local||d.canAdd===true))button(t('Add MAC','إضافة MAC'),'add');
    if(!local&&projectAdmin33())button(t('Correct suffix','تصحيح آخر الرموز'),'correct')
   }
   for(const d of (filter.checked?missing:cams))row(d,false);
   for(const {args:a,error} of pending){
    if(a.p_op!=='skip'||cams.some(d=>d.id===a.p_device))continue;
-   const d=data.devices.find(x=>x.id===a.p_device);
+   const d=data.devices.concat(scopedCam('install')).find(x=>x.id===a.p_device);
    if(d&&!error)row({...d,device_id:a.p_payload.label,expected_mac_suffix:a.p_payload.suffix,sc07_ref:a.p_request,version:Number(a.p_version)+1},true)
   }
  }
  async function refresh(){
   if(active?.id!==pid)return;
-  cams=data.devices.filter(d=>d.category==='CCTV'&&d.install_status==='Installed');
+  cams=data.devices.filter(d=>d.category==='CCTV'&&d.install_status==='Installed').concat(scopedCam('missing'));
   missing=cams.filter(d=>!d.mac);
   summary.textContent=t('Missing MAC','بدون عنوان MAC')+' · '+missing.length;
   pending=(await queue30.list()).filter(x=>x.fn==='titan_sc07');draw()}
@@ -2699,7 +2865,7 @@ function scanLive(panel,pid,valid){
  <details class="manufacturer"><summary>${t('Manufacturer label and OCR text','ملصق الشركة والنص المستخرج')}</summary>
  <label>Model<input class="model"></label><label>Serial<input class="serial"></label><label>MAC<input class="makerMac" dir="ltr"></label><pre style="white-space:pre-wrap;overflow-wrap:anywhere" class="raw"></pre></details>
  <p class="warning" role="status"></p><label class="camOk"><input class="manual" type="checkbox">${t('Choose manually from project inventory','اختيار يدوي من مخزون المشروع')}</label>
- <label>${t('Select device','اختر جهازاً')}<select class="device"></select></label>
+ <label>${t('Select device','اختر جهازاً')}<input type="search" class="camQuery" autocomplete="off" placeholder="${t('Search by serial or model','بحث بالسيريال أو الموديل')}"><select class="device"></select></label>
  <label class="choose07">${t('MAC registration','تسجيل MAC')}<select class="mode07"><option value="now">${t('Enter MAC Address Now','إدخال عنوان MAC الآن')}</option><option value="skip">${t('Skip MAC — Add Later','تخطّي MAC — إضافة لاحقًا')}</option></select></label>
  <label class="camOk absent07"><input type="checkbox">${t('I verified this label has no suffix','تأكدت أن الملصق بدون آخر رموز MAC')}</label>
  <label>${t('Verify full MAC by typing it','أدخل عنوان MAC كاملاً للتحقق')}<input class="fullMac" dir="ltr" autocomplete="off"></label>
@@ -2725,7 +2891,8 @@ function scanLive(panel,pid,valid){
   parts.forEach(k=>{const el=q('.'+k);el.setAttribute('aria-invalid',String(!(k==='suffix'?/^[A-F0-9]{4}$/:/^[A-Z0-9]+$/).test(f[k])));el.classList.toggle('uncertain',r.uncertain&&!accept.checked)});
   const locs=data.locations.filter(l=>f.building&&f.floor&&l.building_code?.trim().toUpperCase()===f.building&&l.floor_code?.trim().toUpperCase()===f.floor);
   const loc=locs.length===1?locs[0]:null;
-  const all=targets30(data,sys.value,s),hits=all.filter(x=>x.match),choices=manual.checked?all:hits;
+  const hidden=cam?scopedCam('install'):[];
+  const all=targets30(data,sys.value,s).concat(hidden.length?targets30({inventory:data.inventory,devices:hidden,scan_excel17:[]},'CCTV',s):[]),hits=all.filter(x=>x.match),choices=(manual.checked?all:hits).filter(x=>[x.i.serial,x.i.model,x.d.device_id,x.d.mac_suffix].some(v=>normInstall(v).includes(normInstall(q('.camQuery').value))));
   if(rebuild){select.replaceChildren(new Option(t('Select…','اختر…'),''),...choices.map(x=>new Option([x.i.model,x.i.serial,x.full||'—',x.d.device_id||''].join(' · '),x.d.id)));mac.value=''}
   const item=choices.find(x=>x.d.id===select.value),d=item?.d,m=scMac(mac.value);
   const occupied=d&&(d.install_status==='Installed'||d.device_id||d.location_id);
@@ -2754,7 +2921,7 @@ function scanLive(panel,pid,valid){
   for(const k of parts)q('.'+k).value=f[k];
   for(const k of ['model','serial','makerMac'])q('.'+k).value=r[k]||'';
   q('.raw').textContent=r.raw||'';q('.manufacturer').open=!!(r.model||r.serial||r.makerMac);
-  accept.checked=manual.checked=absent.checked=false;mode.value='now';
+  q('.camQuery').value='';accept.checked=manual.checked=absent.checked=false;mode.value='now';
   q('.nav').replaceChildren(...batch.map((x,i)=>{const b=document.createElement('button');b.textContent=(i+1)+(x.saved?' ✓':'');b.disabled=busy||i===pos;b.onclick=()=>{pos=i;fill()};return b}));
   for(const el of panel.querySelectorAll('.review input,.review select'))el.disabled=busy||!!r.saved;
   status.textContent=r.note||'';evaluate(true)
@@ -2763,6 +2930,7 @@ function scanLive(panel,pid,valid){
  whole.oninput=()=>{current().label=whole.value;const f=split30(whole.value);for(const k of parts)q('.'+k).value=f[k];accept.checked=false;evaluate(true)};
  for(const k of parts)q('.'+k).oninput=()=>{current().label=whole.value=join30(fields()).replace(/-$/,'');accept.checked=false;evaluate(true)};
  for(const k of ['model','serial','makerMac'])q('.'+k).oninput=()=>{current()[k]=q('.'+k).value;accept.checked=false;evaluate()};
+ q('.camQuery').oninput=()=>{accept.checked=false;evaluate(true)};
  manual.onchange=()=>{accept.checked=false;evaluate(true)};select.onchange=()=>{mac.value='';accept.checked=false;evaluate()};mac.oninput=()=>{accept.checked=false;evaluate()};accept.onchange=()=>evaluate();
  async function read(){
   if(busy||!current())return;
@@ -2794,17 +2962,18 @@ function scanLive(panel,pid,valid){
   if(!valid()||busy||save.disabled)return;
   const {s,label,loc,d,m,summary,occupied,cam,skip,noSuffix,serial}=selection,r=current();
   if(!confirm(t('Confirm target','تأكيد الموقع')+'\n'+summary))return;
+  if(cam&&d?.limited&&!scopedCam('install').includes(d))return;
   if(cam&&occupied&&!confirm(t('Replace existing assignment?','استبدال الربط الحالي؟')))return;
   lock(true);save.disabled=true;
   try{
    const args={p_project:pid,p_label:label,p_location:loc.id,p_suffix:s,p_photo:r.photo};
    if(cam&&!occupied&&!demo30){
-    const payload={confirmed:true,location:loc.id,label,suffix:s||null,reviewed:label+(s?'-'+s.slice(0,2)+'-'+s.slice(2):''),absent:noSuffix,photo:r.photo,mac:skip?null:m};
+    const payload={confirmed:true,...(d.limited?{viaPicker:true}:{}),location:loc.id,label,suffix:s||null,reviewed:label+(s?'-'+s.slice(0,2)+'-'+s.slice(2):''),absent:noSuffix,photo:r.photo,mac:skip?null:m};
     r.note=await queue30.send('titan_sc07',{p_project:pid,p_device:d.id,p_version:d.version,p_serial:serial,p_op:skip?'skip':'now',p_request:crypto.randomUUID(),p_payload:payload},label);
     r.saved=true;
     if(navigator.onLine&&valid())try{
      const fresh=await rows('titan_devices','&project_id=eq.'+pid);
-     if(valid()){data.devices=fresh;panel.querySelector(".sc07")?.remove();scPanel(panel,pid)}
+     if(valid()){data.devices=fresh;await loadCamChoices(tab);if(!valid())return;panel.querySelector(".sc07")?.remove();scPanel(panel,pid)}
     }catch{r.note=t("Saved. Refresh device list.","تم الحفظ، حدّث قائمة الأجهزة.")}
    }else if(cam)r.note=await queue30.send('titan_camera30',{...args,p_device:d.id,p_version:d.version,p_mac:m,p_confirm:true,p_replace:!!occupied},label);
    else{await rpc('titan_scan_save17',{...args,p_category:sys.value});r.note=t('Evidence saved','تم حفظ الصورة')}
