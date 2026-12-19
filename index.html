@@ -790,6 +790,42 @@ button.danger36:disabled{opacity:.5}
  #main .bulk45 .count45{padding:6px 0}
  #main .bulk45 .filters46:has([data-filter=mixed]:not([hidden])) button{flex-basis:20%;font-size:12px;overflow-wrap:anywhere}
 }
+</style><style>.mat48{display:grid;gap:14px;min-width:0;overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr);padding-bottom:24px}
+.mat48 .panel,.mat48 fieldset{min-width:0;margin:0;padding:16px;border-radius:16px;border:1px solid #8094aa42}
+.mat48 fieldset{margin:10px 0}
+.mat48 summary{cursor:pointer;font-weight:700;padding:6px 0}
+.mat48 .fields48,.mat48 .totals48{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:12px;margin-block:12px}
+.mat48 label{display:grid;gap:6px;min-width:0;font-size:14px;font-weight:600}
+.mat48 :is(input,select,button){min-height:44px;max-width:100%;min-width:0;margin:0}
+.mat48 :is(input,select){width:100%;box-sizing:border-box}
+.mat48 button{width:auto;white-space:normal;padding:10px 16px;border-radius:12px;border:0;background:#00685e;color:white;font-size:14px;cursor:pointer}
+.mat48 button.alt48{color:inherit;border:1px solid #8397aa66;background:transparent}
+.mat48 .totals48{grid-template-columns:repeat(auto-fit,minmax(min(100%,116px),1fr));gap:8px}
+.mat48 .totals48>div{border-radius:12px;background:#179c9016;padding:12px}
+.mat48 strong,.mat48 small{display:block;line-height:1.6}
+.mat48 strong{font-size:18px;font-variant-numeric:tabular-nums}
+.mat48 small{font-size:13px;opacity:.87}
+.mat48 .bar48{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.mat48 .item48{padding:16px 0;border-block-start:1px solid #8f9ead55;margin-top:12px}
+.mat48 .state48{color:inherit;font-size:13px;font-weight:600;border-radius:20px;padding:5px 12px;background:#14b89129}
+.mat48 .state48.pending{background:#ffb42038}
+.mat48 .state48.rejected{background:#ec51442b}
+.mat48 .note48{padding:12px;background:#e8ac281b;border-inline-start:3px solid #dc9c26;border-radius:8px}
+.mat48 .note48:empty{display:none}
+.mat48 .history48{display:grid;gap:10px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.mat48 .history48 .panel{border-inline-start:4px solid #419a91}
+.mat48 form{margin-top:12px}
+.mat48 h3{margin:0 0 8px}
+.mat48 .edit48{border-radius:12px;padding:12px;background:#7a8ca714;margin-block:12px}
+@media print{.mat48 button,.mat48 form,.mat48 .bar48>button{display:none}.mat48 .panel{break-inside:avoid}}
+
+.ops30 .mat48 form:not(.filters48){display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:12px}
+.ops30 .mat48 .edit48{margin-top:12px;scroll-margin-top:86px}
+.ops30 .mat48 .edit48 .fields48{margin:0}
+.ops30 .mat48 .edit48 .bar48{scroll-margin-bottom:110px}
+.ops30 .mat48 button{margin:0;scroll-margin-block:90px 112px}
+.ops30 .mat48 .fields48:empty{display:none}
+@media(max-width:680px){.ops30 .body30.mat48{padding-bottom:112px}.mat48 .edit48 .fields48{grid-template-columns:repeat(2,minmax(0,1fr))}.mat48 .edit48 .dest48{grid-template-columns:minmax(0,1fr)}}
 </style></head><body><div class="layout"><aside class="sidebar"><div class="brand"><small>AUDIO TECHNOLOGY · ENGINEERING</small><select id="project" onchange="switchProject(this.value)"></select></div><nav id="nav"></nav><button onclick="backup()">Export backup</button><button onclick="document.getElementById('restore').click()">Import backup</button><input type="file" hidden id="restore" accept=".json" onchange="restore(this)"><div style="margin-top:20px;padding:12px 0;text-align:center;font-size:12px;opacity:.8">TITAN · 1.0.1 · Step 18</div></aside><main class="main" id="main"></main></div><style>#cloudlogin{max-width:440px;margin:10vh auto;padding:25px;background:white;border-radius:16px}#cloudlogin input{display:block;width:100%;margin:8px 0 16px}#cloudstatus{white-space:pre-wrap;color:var(--muted);padding:10px}.cloudtable{overflow:auto}.cloudtable table{width:100%}.cloudtable td,.cloudtable th{padding:9px;text-align:left;border-bottom:1px solid #dce4ed}</style><section id="cloudlogin"><h1>TITAN</h1><p>Cloud workspace · Step 18 · Internet required</p><form id="login"><label>Username, email or mobile<input id="email" type="text" required></label><label>Password<input id="password" type="password" required></label><button type="submit">Sign in</button></form><p id="loginstatus" role="status"></p></section><script>
 const $=id=>document.getElementById(id), E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const url='https://eqdhvvqlbtonzbisqrwj.supabase.co', key='sb_publishable_Q5bm_WNLCkQt9zpzR-aQfA_9_zkcZJn';let token='',profile=null,projects=[],active=null,tab='Overall',data={},seq=0;const tabs=['Overall','Projects','Buildings','Master Inventory','Model Assignment','Access Control','CCTV','Supply','Installation','Registration','Camera Explorer','Servers','Network','Accessories','Other','Spare Parts','Maintenance','Export'];
@@ -2050,7 +2086,7 @@ function modelQuantities44(main,pid,cats,opts){
 const render12D=render;
 render=function(){render12D();if(!active)return;const pid=active.id,main=$('main'),cats=(data.categories||[]).filter(c=>c.active);const opts=(a)=>a.map(x=>`<option value="${E(x.category_key)}">${E(x.display_name)}</option>`).join('');
 if(tab==='Model Assignment'&&(data.inventory||[]).length)modelQuantities44(main,pid,cats,opts);
-if(tab==='Non-Serialized Items'){main.innerHTML='<h3>Non-Serialized Items</h3><p>Installation quantities by system — separate from serialized progress.</p><input id="searchD" placeholder="Search model"><div id="nsD">Loading…</div>';const target=$('nsD'),search=$('searchD');Promise.all([rows('titan_non_serialized','&project_id=eq.'+pid),rows('titan_non_serial_allocations','&project_id=eq.'+pid)]).then(([a,b])=>{if(!target.isConnected||active?.id!==pid)return;const sums=new Map();for(const x of a)sums.set(x.model,(sums.get(x.model)||0)+x.quantity);const restricted=profile.role!=='super_admin'&&myPerm11()?.category_restricted;const show=()=>{target.replaceChildren();for(const [model,total] of [...sums].sort()){if(!model.toLowerCase().includes(search.value.toLowerCase()))continue;const alloc=b.filter(x=>x.model===model),used=alloc.reduce((n,x)=>n+x.installed,0);const f=document.createElement('form');f.className='editform';f.innerHTML=`<b>${E(model)}</b><span>Total: ${total} | Installed${restricted?' (visible)':''}: ${used}${restricted?'':` | Remaining: ${total-used}`}</span><p>${alloc.map(x=>E(categoryName(x.category))+': '+x.installed).join(' · ')}</p><label>System <select name="cat" required><option value="">Select…</option>${opts(cats.filter(x=>allowed11('install',x.category_key)))}</select></label><label>Installed quantity in selected system <input name="qty" type="number" min="0" max="${total}" step="1" required></label><button>Save</button><p role="status"></p>`;target.append(f);f.elements.cat.onchange=()=>f.elements.qty.value=alloc.find(x=>x.category===f.elements.cat.value)?.installed||0;f.onsubmit=async e=>{e.preventDefault();if(busy||active?.id!==pid)return;busy=true;try{await rpc('titan_save_non_serial_install',{p_project:pid,p_model:model,p_category:f.elements.cat.value,p_installed:Number(f.elements.qty.value)});render()}catch(e){f.querySelector('[role=status]').textContent=e.message}finally{busy=false}}} };search.oninput=show;show();if(exportAllowed12()){const btn=document.createElement('button');btn.textContent='Export non-serialized (.xlsx)';btn.onclick=()=>download12({'Non-Serialized Items':[['Model','Total','System','Installed'],...[...sums].flatMap(([m,q])=>{const l=b.filter(x=>x.model===m);return l.length?l.map(x=>[m,q,x.category,x.installed]):[[m,q,'',0]]})]},'TITAN-Non-Serialized');main.append(btn)}}).catch(e=>target.textContent=e.message)}
+if(tab==='Non-Serialized Items'){main.innerHTML='<h3>Non-Serialized Items</h3><p>'+L('For items linked to Services, use Services to record installations.','البنود المربوطة بالخدمات يتم تسجيل تركيبها من صفحة الخدمات.')+'</p><p>Installation quantities by system — separate from serialized progress.</p><input id="searchD" placeholder="Search model"><div id="nsD">Loading…</div>';const target=$('nsD'),search=$('searchD');Promise.all([rows('titan_non_serialized','&project_id=eq.'+pid),rows('titan_non_serial_allocations','&project_id=eq.'+pid)]).then(([a,b])=>{if(!target.isConnected||active?.id!==pid)return;const sums=new Map();for(const x of a)sums.set(x.model,(sums.get(x.model)||0)+x.quantity);const restricted=profile.role!=='super_admin'&&myPerm11()?.category_restricted;const show=()=>{target.replaceChildren();for(const [model,total] of [...sums].sort()){if(!model.toLowerCase().includes(search.value.toLowerCase()))continue;const alloc=b.filter(x=>x.model===model),used=alloc.reduce((n,x)=>n+x.installed,0);const f=document.createElement('form');f.className='editform';f.innerHTML=`<b>${E(model)}</b><span>Total: ${total} | Installed${restricted?' (visible)':''}: ${used}${restricted?'':` | Remaining: ${total-used}`}</span><p>${alloc.map(x=>E(categoryName(x.category))+': '+x.installed).join(' · ')}</p><label>System <select name="cat" required><option value="">Select…</option>${opts(cats.filter(x=>allowed11('install',x.category_key)))}</select></label><label>Installed quantity in selected system <input name="qty" type="number" min="0" max="${total}" step="1" required></label><button>Save</button><p role="status"></p>`;target.append(f);f.elements.cat.onchange=()=>f.elements.qty.value=alloc.find(x=>x.category===f.elements.cat.value)?.installed||0;f.onsubmit=async e=>{e.preventDefault();if(busy||active?.id!==pid)return;busy=true;try{await rpc('titan_save_non_serial_install',{p_project:pid,p_model:model,p_category:f.elements.cat.value,p_installed:Number(f.elements.qty.value)});render()}catch(e){f.querySelector('[role=status]').textContent=e.message}finally{busy=false}}} };search.oninput=show;show();if(exportAllowed12()){const btn=document.createElement('button');btn.textContent='Export non-serialized (.xlsx)';btn.onclick=()=>download12({'Non-Serialized Items':[['Model','Total','System','Installed'],...[...sums].flatMap(([m,q])=>{const l=b.filter(x=>x.model===m);return l.length?l.map(x=>[m,q,x.category,x.installed]):[[m,q,'',0]]})]},'TITAN-Non-Serialized');main.append(btn)}}).catch(e=>target.textContent=e.message)}
 };
 
 
@@ -2754,7 +2790,7 @@ render=function(){
  if(tab==='Overall'&&canDashboard())overview();else refineExecution();paintStats42();
  if(active&&(tab==='Registration'||tab==='Overall'&&canDashboard()))scPanel(main,active.id);
  if(active&&tab==='Registration'){camRegistration(main);manualRegistration(main);mountMac43(main)}
- if(active&&tab==='Overall'&&canDashboard())cameraProgress43(main);
+ if(active&&tab==='Overall'&&canDashboard()){cameraProgress43(main);today48(main)}
  if(active&&['Installation','Registration'].includes(tab)&&camChoices.get(data)?.failed){
   const note=document.createElement('p');note.textContent=L('Device list unavailable. Reopen this tab to retry.','تعذر تحميل الأجهزة. افتح التبويب مرة أخرى.');main.prepend(note)
  }
@@ -2805,12 +2841,241 @@ render=function(){
 const arabic=(()=>{try{return localStorage.getItem('titan.language')==='ar'||(!localStorage.getItem('titan.language')&&navigator.language.startsWith('ar'))}catch{return false}})();
 const L=(en,ar)=>arabic?ar:en;
 const demo30=typeof window.TITAN_DEMO==='boolean'&&window.TITAN_DEMO;
-const pages30={board:['Advanced dashboard','لوحة متابعة المشاريع'],plan:['Project planning','الخطة الزمنية'],issue:['Issues & snags','الملاحظات والمشاكل'],test:['Commissioning','الاختبارات والاعتماد'],sync:['Field work & sync','العمل الميداني والمزامنة'],report:['Reports & handover','التقارير والتسليم'],audit:['Activity log','سجل التعديلات']};
+const cache48=new WeakMap();
+const metric48=(label,value)=>'<div><small>'+E(label)+'</small><strong dir="auto">'+E(value)+'</strong></div>';
+const words48=k=>({receive:L('Received','استلام'),issue:L('Issued','صرف'),return:L('Returned','مرتجع'),install:L('Installed','تركيب'),complete:L('Completed','تنفيذ'),waste:L('Waste','هالك'),reverse:L('Reversal','عكس حركة'),approved:L('Approved','معتمد'),pending:L('Pending','بانتظار الاعتماد'),rejected:L('Rejected','مرفوض'),register:'MAC',mac_only:'MAC',device:L('device','جهاز'),pc:L('pc','قطعة'),m:L('m','متر'),session:L('session','جلسة'),hr:L('h','ساعة'),license:L('license','رخصة'),kg:L('kg','كجم'),l:L('L','لتر'),m2:L('m²','م²'),materials:L('Materials','خامات'),work:L('Work','أعمال'),training:L('Training','تدريب')})[k]||k;
+const qty48=(v,u)=>Number(v.toFixed(4))+' '+words48(u);
+const options48=arr=>arr.map(([v,t])=>'<option value="'+E(v)+'">'+E(t)+'</option>').join('');
+const field48=(key,title,v='',extra='')=>'<label>'+E(title)+'<input name="'+key+'" value="'+E(v)+'" '+extra+'></label>';
+const select48=(key,title,pairs,extra='')=>'<label>'+E(title)+'<select name="'+key+'" '+extra+'>'+options48(pairs)+'</select></label>';
+const button48=(key,t,alt=false)=>'<button type="button" data-do="'+key+'" class="'+(alt?'alt48':'')+'">'+E(t)+'</button>';
+const date48=s=>new Date(s).toLocaleString('en-GB',{timeZone:'Africa/Cairo',dateStyle:'short',timeStyle:'short'});
+function summary48(events){
+ const sums=new Map();
+ let pending=0;
+ for(const x of events){
+  if(x.state==='pending')pending++;
+  if(x.state!=='approved')continue;
+  const op=x.reverses||x.op,k=words48(op)+' · '+words48(x.unit);
+  sums.set(k,(sums.get(k)||0)+x.qty)
+ }
+ return '<div class="totals48">'+[...sums].map(([k,n])=>metric48(k,Number(n.toFixed(4)))).join('')+metric48(L('Pending approvals','حركات بانتظار الاعتماد'),pending)+'</div>'
+}
+async function read48(pid,dates={}){
+ const d=data,user=profile.user_id,rev=rights31.rev,cache=cache48.get(d);
+ if(!navigator.onLine){
+  if(cache?.user===user&&cache.pid===pid&&rev===cache.rev&&!dates.from)return cache.r;
+  throw Error(L('Open Services once online first','افتح الخدمات مرة وأنت متصل أولاً'))
+ }
+ const r=await rpc('titan_material48',{p_project:pid,j:{op:'read',...dates}});
+ if(active?.id!==pid||d!==data||user!==profile?.user_id||rev!==rights31.rev)throw Error('Session changed');
+ if(!dates.from)cache48.set(d,{pid,user,rev,r});
+ return r
+}
+async function today48(host){
+ if(!active||demo30||!canDashboard()||profile.role==='viewer')return;
+ const panel=document.createElement('div'),pid=active.id;
+ panel.className='mat48 board48';host.append(panel);
+ try{
+  const r=await read48(pid);
+  if(!panel.isConnected||active?.id!==pid)return;
+  const allowed=new Set(r.permissions.filter(x=>x.board).map(x=>x.cat)),events=r.events.filter(x=>allowed.has(x.cat));
+  if(!allowed.size)return panel.remove();
+  const byUnit=new Map(),svc=new Set(r.services.filter(x=>allowed.has(x.cat)&&x.kind==='materials').map(x=>x.id));
+  for(const x of r.items.filter(x=>svc.has(x.service))){
+   const z=byUnit.get(x.base)||[0,0];z[0]+=x.warehouse;z[1]+=x.site;byUnit.set(x.base,z)
+  }
+  panel.innerHTML='<article class="panel">'+(!navigator.onLine?'<small>'+L('Last confirmed snapshot','آخر تحديث مؤكد')+'</small>':'')+'<div class="bar48"><h3>'+L('Today · Cairo','اليوم بتوقيت القاهرة')+' · '+E(r.from)+'</h3>'+button48('daily',L('Daily history','السجل اليومي'))+'</div><small>'+L('Net approved activity','صافي الحركات المعتمدة')+' · '+(r.admin?L('Project','المشروع'):L('My activity','نشاطي'))+'</small>'+summary48(events)+(byUnit.size?'<small>'+L('Current balances','الأرصدة الحالية')+'</small><div class="totals48">'+[...byUnit].map(([u,[wh,site]])=>metric48(L('Warehouse','المخزن'),qty48(wh,u))+metric48(r.admin?L('On site','عهد الموقع'):L('My custody','عهدتي'),qty48(site,u))).join('')+'</div>':'')+'</article>';
+  panel.querySelector('button').onclick=()=>open30('daily')
+ }catch{if(panel.isConnected)panel.textContent=L('Activity unavailable','تعذر تحميل ملخص الحركات')}
+}
+document.addEventListener('refresh48',()=>{
+ const msg=document.querySelector('.mat48 .note48');
+ if(msg)msg.textContent=L('Changes synced. Refresh balances.','تمت المزامنة. حدّث الأرصدة.')
+});
+async function materials48(page,box,here,say,pid,note){
+ if(demo30)throw Error('Use isolated staging');
+ const r=await read48(pid,page==='services'&&admin30()?{mode:'setup'}:{}),user=profile.user_id,queue=(await queue30.list()).filter(x=>x.fn==='titan_material48');
+ if(!here())return;
+ const q=s=>box.querySelector(s),btn=k=>q('[data-do="'+k+'"]'),entries=f=>Object.fromEntries(new FormData(f)),inputNum='required type="number" min="0.0001" step="0.0001" inputmode="decimal"';
+ const msg=e=>{if(here()){say(e.message||String(e));box.previousElementSibling?.scrollIntoView({block:'center'})}};
+ const act=(el,fn)=>{el[el.tagName==='FORM'?'onsubmit':'onclick']=async e=>{
+  e.preventDefault();if(!here()||el.dataset.lock)return;
+  el.dataset.lock='1';const b=el.tagName==='FORM'?el.querySelector('[type=submit]'):el;b.disabled=true;
+  try{await fn()}catch(e){msg(e)}finally{delete el.dataset.lock;b.disabled=false}
+ }};
+ const save=async(j,label)=>{
+  if(!here()||profile?.user_id!==user)return;
+  const args={p_project:pid,j:{...j,actor:user,req:crypto.randomUUID()}};
+  let status=L('Saved','تم الحفظ');
+  if(label)status=await queue30.enqueue48(args,label);
+  else{
+   if(!navigator.onLine)throw Error(L('Online only','يتطلب اتصالًا'));
+   await rpc('titan_material48',args)
+  }
+  if(here())await open30(page,status)
+ };
+ box.classList.add('mat48');
+ const daily=page==='daily';
+ say(note||'');
+ box.innerHTML='<div class="bar48">'+button48('other',daily?L('Services','الخدمات'):L('Daily history','السجل اليومي'))+button48('reload',L('Refresh','تحديث'),true)+button48('sync',L('Sync','مزامنة')+' · '+queue.length,true)+'</div><div role="status" class="note48">'+E(queue.some(x=>x.error)?L('Sync needs review','راجع أخطاء المزامنة'):!navigator.onLine||queue.length?L('Last confirmed balances · excludes unsynced movements','آخر أرصدة مؤكدة · لا تشمل الحركات غير المتزامنة'):'')+'</div><div class="mat48 stage48"></div>';
+ btn('other').onclick=()=>open30(daily?'services':'daily');btn('reload').onclick=()=>open30(page);btn('sync').onclick=()=>open30('sync');
+ const stage=q('.stage48');
+ if(!r.permissions.some(x=>daily||x.canread)){stage.textContent=L('No permitted systems','لا توجد أنظمة متاحة لصلاحياتك');return}
+ if(daily){
+  const show=report=>{
+   const filters=[['op',L('Operation','الحركة')],['cat',L('System','النظام')],['service',L('Service','الخدمة')],['location',L('Location','الموقع')],['actor',L('Recorded by','سجلها')],['holder',L('Recipient','صاحب العهدة')],['team',L('Team','الفريق')],['state',L('State','الحالة')]];
+   stage.innerHTML='<article class="panel"><h3>'+L('Activity · Cairo time','الحركات بتوقيت القاهرة')+'</h3><small>'+(r.admin?L('Up to 31 days · approved totals include corrections','حتى ٣١ يومًا · صافي المعتمد بعد التصحيح'):L('Your authorized material history · up to 31 days','حركات الخامات المسموح لك بعرضها · حتى ٣١ يومًا'))+'</small><form class="range48"><div class="fields48">'+field48('from',L('From','من'),report.from,'type="date" required')+field48('to',L('To','إلى'),report.to,'type="date" required')+'</div><button type="submit">'+L('Show period','عرض الفترة')+'</button></form><details><summary>'+L('Filters','تصفية')+'</summary><form class="filters48 fields48">'+filters.map(([key,t])=>select48(key,t,[['',L('All','الكل')],...[...new Set(report.events.map(e=>e[key]).filter(Boolean))].map(v=>[v,['op','state'].includes(key)?words48(v):v])])).join('')+field48('find',L('Item or device','بند أو جهاز'))+'</form></details><div class="sum48"></div></article><div class="history48"></div>';
+   const range=q('.range48'),filtersForm=q('.filters48');
+   act(range,async()=>{const n=await read48(pid,entries(range));if(here())show(n)});
+   const draw=()=>{
+    const f=entries(filtersForm),events=report.events.filter(x=>filters.every(([k])=>!f[k]||x[k]===f[k])&&(x.sku+' '+x.title).toLowerCase().includes(f.find.trim().toLowerCase()));
+    q('.sum48').innerHTML=summary48(events)+'<small>'+events.length+' '+L('records','حركة')+'</small>';
+    const dest=q('.history48');dest.replaceChildren();
+    let n=0;
+    const more=()=>{
+     dest.querySelector('.more48')?.remove();
+     for(const x of events.slice(n,n+50)){
+      const row=document.createElement('article');row.className='panel';
+      const action=r.admin&&x.id&&x.op!=='reverse'&&!x.reversed?(x.state==='pending'?button48('approve',L('Approve','اعتماد'))+button48('reject',L('Reject','رفض'),true):x.state==='approved'?button48('reverse',L('Reverse','عكس الحركة'),true):''):'';
+      row.innerHTML='<div class="bar48"><small dir="ltr">'+E(date48(x.at))+'</small><span class="state48 '+E(x.state)+'">'+E(words48(x.state))+'</span></div><strong>'+E(words48(x.op)+(x.reverses?' · '+words48(x.reverses):'')+' · '+qty48(x.qty,x.unit))+'</strong><bdi>'+E(x.sku+' · '+x.title)+'</bdi><small>'+E([x.cat,x.service,x.location].filter(Boolean).join(' / '))+'</small><small>'+E([x.actor,x.holder&&x.holder!==x.actor?'→ '+x.holder:'',x.team].filter(Boolean).join(' · '))+'</small>'+(x.entered_unit&&x.entered_unit!==x.unit?'<small>'+E(x.entered+' '+x.entered_unit+' × '+x.factor)+'</small>':'')+'<small>'+E([x.reason,x.review,x.reviewer,x.reviewed&&date48(x.reviewed),x.reversed?L('Reversed','تم عكسها'):''].filter(Boolean).join(' · '))+'</small>'+(x.posted?'<small>'+L('Server receipt','وصلت للخادم')+' '+E(date48(x.posted))+'</small>':'')+'<div class="bar48">'+action+'</div>';
+      for(const b of row.querySelectorAll('button'))act(b,async()=>{
+       const reason=prompt(L('Reason (3+ characters)','السبب (٣ أحرف على الأقل)'));
+       if(reason)await save({op:b.dataset.do==='reverse'?'reverse':'review',original:x.id,approve:b.dataset.do==='approve',reason})
+      });
+      dest.append(row)
+     }
+     n+=50;if(n<events.length){const b=document.createElement('button');b.className='more48';b.textContent=L('More','المزيد');b.onclick=more;dest.append(b)}
+    };more()
+   };
+   filtersForm.oninput=draw;filtersForm.onsubmit=e=>e.preventDefault();draw()
+  };show(r);return
+ }
+
+ const kinds=['materials','work','training','license'].map(k=>[k,words48(k)]),units=['m','pc','kg','l','m2','hr','session','license'].map(k=>[k,words48(k)]);
+ const cats=r.permissions.filter(x=>x.canread).map(x=>[x.cat,x.cat]);
+ stage.innerHTML=(r.admin?'<details class="panel setup48"><summary>'+L('New service or add items','خدمة جديدة أو إضافة بنود')+'</summary><form class="create48">'+select48('service',L('Service','الخدمة'),[['',L('+ New','+ جديدة')],...r.services.map(s=>[s.id,s.code+' · '+s.title])])+'<div class="fields48 head48">'+field48('code',L('Code','الكود'),'','required')+field48('title',L('Service name','اسم الخدمة'),'','required')+select48('cat',L('System','النظام'),cats)+select48('kind',L('Type','النوع'),kinds)+field48('planned',L('Contract quantity','كمية التعاقد'),1,inputNum)+'</div><small>'+L('Use the existing model name to link inventory. Enter planned quantities in base units. Stock requires a confirmed receipt.','اختر اسم الموديل الموجود لربطه بالمخزون. الكمية المخططة بالوحدة الأساسية. الاستلام حركة منفصلة.')+'</small><label>'+L('Preview SalesOrders','معاينة SalesOrders')+'<input type="file" accept=".xlsx"></label><div class="preview48"></div><div class="lines48"></div><div class="bar48">'+button48('line',L('+ Item','+ بند'),true)+'<button type="submit">'+L('Save items','حفظ البنود')+'</button></div></form></details>':'')+
+ '<article class="panel">'+field48('search',L('Find a service, item or barcode','بحث بالخدمة أو البند أو الباركود'),'','type="search"')+'<div class="fields48">'+select48('filter',L('System','النظام'),[['',L('All','الكل')],...cats])+select48('servicefilter',L('Service','الخدمة'),[['',L('All','الكل')],...r.services.map(x=>[x.id,x.title])])+'</div><small>'+E(r.admin?L('Project balances','أرصدة المشروع'):L('Warehouse and my own activity','رصيد المخزن وحركات عهدتي فقط'))+'</small></article><div class="mat48 rows48"></div>';
+ if(r.admin){
+  const f=q('.create48'),lines=q('.lines48'),head=q('.head48'),file=f.querySelector('[type=file]');
+  const norm50=v=>String(v||'').replace(/[\s._/−–—-]+/gu,'').toUpperCase();
+  const lookup=document.createElement('datalist');lookup.id='existing50';
+  lookup.innerHTML=r.legacy.filter(z=>!z.linked).map(z=>'<option value="'+E(z.model)+'"></option>').join('');
+  lines.before(lookup);
+  const line=(x={})=>{
+   const el=document.createElement('fieldset');
+   el.innerHTML='<legend>'+E(x.sku||L('New item','بند جديد'))+'</legend><div class="fields48">'+field48('sku',L('Item code','كود البند'),x.sku,'required')+field48('title',L('Model','الموديل'),x.title,'required list="existing50"')+field48('barcode',L('Barcode','باركود'),x.barcode)+field48('description',L('Description','الوصف'),x.description)+field48('planned',L('Planned · base units','المخطط بالوحدة الأساسية'),x.planned,inputNum)+select48('base',L('Base unit','الوحدة الأساسية'),[['',L('Select unit','حدد الوحدة')],...units],'required')+field48('pack',L('Pack name (optional)','اسم العبوة (اختياري)'))+field48('factor',L('Base units per pack','وحدات لكل عبوة'),1,inputNum)+'</div>'+button48('remove',L('Remove row','إزالة الصف'),true);
+   el.querySelector('button').onclick=()=>el.remove();lines.append(el)
+  };
+  const switchHead=()=>{const add=!!f.elements.service.value;head.style.display=add?'none':'';for(const x of head.querySelectorAll('input,select'))x.disabled=add};
+  f.elements.service.onchange=switchHead;btn('line').onclick=()=>line();line();
+  file.onchange=async()=>{
+   const upload=file.files[0];if(!upload)return;
+   const submit=f.querySelector('[type=submit]');submit.disabled=true;
+   try{
+    if(upload.size>5242880)throw Error('5 MB maximum');
+    const X=await excel12(),w=X.read(await upload.arrayBuffer(),{type:'array',cellFormula:false,cellHTML:false,sheetRows:502});
+    const sheet=w.Sheets.SalesOrders||w.Sheets[w.SheetNames[0]];
+    if(sheet['!fullref']&&X.utils.decode_range(sheet['!fullref']).e.r>500)throw Error('500 rows maximum');
+    const rows=X.utils.sheet_to_json(sheet,{defval:'',raw:true,blankrows:false});
+    if(!rows.length||rows.length>500||rows.some(x=>!x['Item Code']||!x['Model Name']||!Number.isFinite(+x.Quantity)||+x.Quantity<=0))throw Error('Check Item Code, Model Name, Quantity · 1–500 rows');
+    if(!here()||!confirm(L('Replace draft rows with preview?','استبدال مسودة البنود بالمعاينة؟')))return;
+    const systems=[...new Set(rows.map(x=>String(x['System Name']).trim()))];
+    if(systems.length!==1||!cats.some(([c])=>c===systems[0]))throw Error(L('Import one permitted system at a time','استورد نظامًا واحدًا مسموحًا في كل مرة'));
+    lines.replaceChildren();f.elements.cat.value=systems[0];lines.dataset.cat=systems[0];
+    q('.preview48').textContent=rows.length+' · '+systems[0]+' · '+L('Confirm quantity and units','راجع الكميات وحدد الوحدات');
+    for(const x of rows)line({sku:x['Item Code'],title:x['Model Name'],barcode:x.BarCode,description:x.FullDescription,planned:x.Quantity})
+   }catch(e){msg(e)}finally{file.value='';submit.disabled=false}
+  };
+  act(f,async()=>{
+   const details=Object.fromEntries([...head.querySelectorAll('[name]')].map(x=>[x.name,x.value])),service=f.elements.service.value;
+   if(lines.dataset.cat&&lines.dataset.cat!==(service?r.services.find(s=>s.id===service).cat:details.cat))throw Error('Check system');
+   const items=[...lines.children].map(el=>{
+    const row=Object.fromEntries([...el.querySelectorAll('[name]')].map(x=>[x.name,x.value.trim()]));
+    row.pack=row.pack||row.base;
+    if((service?r.services.find(s=>s.id===service).kind:details.kind)==='materials'){
+     const keys=[row.sku,row.title,row.barcode].map(norm50).filter(Boolean);
+     const match=r.legacy.filter(z=>keys.includes(norm50(z.model)));
+     if(match.length>1)throw Error(L('Ambiguous match. Check inventory','يوجد أكثر من بند مطابق. راجع المخزون')+' · '+row.title);
+     if(match.length){
+      if(match[0].linked)throw Error(L('Already linked','مربوط بالفعل')+' · '+row.title);
+      row.legacy=match[0].id
+     }
+    }
+    return row
+   });
+   const links=items.filter(x=>x.legacy);
+   if(links.length&&!confirm(L('Link existing inventory? Stock starts at zero. Enter verified receipts separately. Record future installations here.','تأكيد ربط بنود المخزون؟ يبدأ الرصيد من صفر. سجّل الاستلام الفعلي بشكل منفصل والتركيبات الجديدة من الخدمات.')+' ('+links.length+')\n'+links.map(x=>r.legacy.find(z=>z.id===x.legacy).model+' → '+x.sku).join('\n')))return;
+   await save({...(service?{op:'add',service}:{op:'create',...details}),lines:items})
+  })
+ }
+ const draw=()=>{
+  const dest=q('.rows48'),term=q('[name=search]').value.trim().toLowerCase(),cat=q('[name=filter]').value,svc=q('[name=servicefilter]').value;
+  dest.replaceChildren();
+  for(const s of r.services){
+   if((cat&&s.cat!==cat)||(svc&&s.id!==svc))continue;
+   const perm=r.permissions.find(x=>x.cat===s.cat),stock=s.kind==='materials',items=r.items.filter(i=>i.service===s.id&&[s.code,s.title,i.sku,i.title,i.barcode,i.description].join(' ').toLowerCase().includes(term));
+   if(!items.length)continue;
+   const el=document.createElement('article');el.className='panel';
+   el.innerHTML='<h3>'+E(s.code+' · '+s.title)+'</h3><small>'+E([s.cat,words48(s.kind),L('Contract','التعاقد')+' × '+s.planned].join(' / '))+'</small>';
+   dest.append(el);
+   for(const i of items){
+    const row=document.createElement('div');el.append(row);row.className='item48';row.dataset.sku=i.sku;
+    const ops=stock?[...(r.admin?['receive']:[]),...(perm.issue?['issue','return','waste']:[]),...(perm.install?['install']:[])]:perm.install?['complete']:[];
+    const measures=[[L('Planned','المخطط'),i.planned],...(stock?[[L('Warehouse','المخزن'),i.warehouse],[L('On site','العهدة'),i.site],[L('Waste','الهالك'),i.waste]]:[]),[words48(stock?'install':'complete'),i.installed],[L('Reserved','محجوز'),i.reserved]];
+    row.innerHTML='<strong dir="auto">'+E(i.sku+' · '+i.title)+'</strong><small>'+E([i.barcode,i.description].filter(Boolean).join(' · '))+'</small>'+(i.legacy?'<small>'+L('Linked to existing inventory','مرتبط بالمخزون الموجود')+'</small>':'')+(i.pack!==i.base?'<small dir="auto">'+E('1 '+i.pack+' = '+qty48(i.factor,i.base))+'</small>':'')+'<div class="totals48">'+measures.map(([k,v])=>metric48(k,qty48(v,i.base))).join('')+'</div>'+(ops.length?button48('move',L('Record movement','تسجيل حركة')):'')+
+     (stock&&r.admin?' '+button48('factor',L('Change factor','تعديل المعامل'),true):'')+'<div class="editor48"></div>';
+    const editor=row.querySelector('.editor48');
+    function edit(factor){
+     const form=document.createElement('form');form.className='edit48';editor.replaceChildren(form);
+     form.innerHTML=(factor?field48('pack',L('Pack name','اسم العبوة'),i.pack===i.base?'':i.pack,'required maxlength=32')+field48('factor',L('Units per pack','الوحدات لكل عبوة')+' · '+words48(i.base),i.factor,inputNum)+'<small>'+L('Previous movements retain their factor','الحركات السابقة تحتفظ بمعاملها')+'</small>':
+      select48('op',L('Movement','الحركة'),ops.map(k=>[k,words48(k)]))+'<div class="fields48">'+field48('qty',L('Quantity','الكمية'),'',inputNum)+select48('unit',L('Unit','الوحدة'),[])+'</div><div class="dest48 fields48">'+select48('holder',L('Recipient','صاحب العهدة'),r.people.map(x=>[x.id,x.name]),'required')+select48('location',L('Location','الموقع'),[['',L('Choose','اختر')],...r.locations.map(x=>[x.id,x.name])],'required')+'</div><strong class="estimate48"></strong>')+
+      field48('reason',L('Note · required for waste or a factor change','ملاحظة · مطلوبة للهالك وتعديل المعامل'))+'<div class="bar48"><button type="submit">'+L('Confirm','تأكيد')+'</button>'+button48('cancel',L('Cancel','إلغاء'),true)+'</div>';
+     form.querySelector('[data-do=cancel]').onclick=()=>editor.replaceChildren();
+     const e=form.elements;
+     if(!factor){
+      if(!r.locations.length)form.querySelector('.dest48').insertAdjacentHTML('beforeend','<small>'+L('Add a project location before issue or installation','أضف موقعًا للمشروع قبل الصرف أو التركيب')+'</small>');
+      e.holder.value=user;
+      const estimate=()=>{
+       const n=+e.qty.value*(e.unit.value===i.base?1:i.factor),bal=r.custody.find(z=>z.item===i.id&&z.holder===e.holder.value&&z.loc===e.location.value)?.balance||0;
+       form.querySelector('.estimate48').textContent=qty48(n,i.base)+(e.op.value!=='receive'&&stock?' · '+L('Custody','العهدة')+' '+qty48(bal,i.base):'')
+      };
+      const change=()=>{
+       const receive=e.op.value==='receive';
+       form.querySelector('.dest48').style.display=receive?'none':'';
+       e.holder.disabled=e.location.disabled=receive;
+       e.unit.innerHTML=options48([...(receive&&i.pack!==i.base?[[i.pack,i.pack]]:[]),[i.base,words48(i.base)]]);
+       e.reason.required=e.op.value==='waste';estimate()
+      };
+      e.op.onchange=change;form.oninput=estimate;change()
+     }else e.reason.required=true;
+     act(form,async()=>{
+      const j={item:i.id,revision:i.revision,...entries(form)};
+      if(factor){
+       if(!j.pack.trim()||j.pack.trim().toLowerCase()===i.base||j.reason.trim().length<3)throw Error(L('Check pack name and reason','راجع اسم العبوة والسبب'));
+       return save({...j,op:'factor'})
+      }
+      if((j.op==='waste'&&j.reason.trim().length<3)||(+j.qty%1!==0&&(j.unit!==i.base||['pc','session','license'].includes(i.base))))throw Error(L('Check quantity and note','راجع الكمية والملاحظة'));
+      await save({...j,occurred:new Date().toISOString()},words48(j.op)+' · '+i.sku+' · '+j.qty+' '+j.unit)
+     });
+     form.scrollIntoView({block:'start'})
+    }
+    const move=row.querySelector('[data-do=move]'),factor=row.querySelector('[data-do=factor]');
+    if(move)move.onclick=()=>edit(false);if(factor)factor.onclick=()=>edit(true)
+   }
+  }
+  if(!dest.childElementCount)dest.textContent=L('No matching items','لا توجد بنود مطابقة')
+ };
+ for(const el of stage.querySelectorAll('[name=search],[name=filter],[name=servicefilter]'))el.oninput=draw;
+ draw()
+}
+
+const pages30={services:['Services','الخدمات'],daily:['Daily history','السجل اليومي'],board:['Advanced dashboard','لوحة متابعة المشاريع'],plan:['Project planning','الخطة الزمنية'],issue:['Issues & snags','الملاحظات والمشاكل'],test:['Commissioning','الاختبارات والاعتماد'],sync:['Field work & sync','العمل الميداني والمزامنة'],report:['Reports & handover','التقارير والتسليم'],audit:['Activity log','سجل التعديلات']};
 const title30=k=>L(...pages30[k]);
 const admin30=()=>profile?.role==='super_admin';
 const peopleAdmin33=()=>admin30()||!!(profile?.is_active&&profile.role==='engineer'&&rights31?.departmentAdmin);
 const projectAdmin33=()=>admin30()||!!(peopleAdmin33()&&active?.id&&rights31.projects?.[active.id]?.includes('view'));
-const allowed30=k=>active&&profile?.is_active&&({board:canDashboard(),audit:projectAdmin33(),report:rights31.managed?may31('reports',active.id):exportAllowed12(),sync:profile.role!=='viewer'}[k]??true);
+const allowed30=k=>active&&profile?.is_active&&({services:profile.role!=='viewer',daily:profile.role!=='viewer',board:canDashboard(),audit:projectAdmin33(),report:rights31.managed?may31('reports',active.id):exportAllowed12(),sync:profile.role!=='viewer'}[k]??true);
 function nav30(){
  if(!active)return;
  const group=document.createElement('div');group.className='navgroup17c';
@@ -2855,10 +3120,12 @@ const queue30=(()=>{
    for(const x of await list()){
     if(owner!==scope()||x.error)continue;
     try{
-     if(!['titan_work30_save','titan_camera30','titan_update_stage','titan_sc07','titan_mac43'].includes(x.fn)||
+     if(!['titan_work30_save','titan_camera30','titan_update_stage','titan_sc07','titan_mac43','titan_material48'].includes(x.fn)||
        (x.fn==='titan_update_stage'?!data.devices.some(d=>d.id===x.args.p_device):x.args.p_project!==active.id))throw Error('Invalid queued operation');
+     if(x.fn==='titan_material48'&&(await list()).some(y=>y.fn===x.fn&&y.time<x.time))continue;
      if(x.after&&(await list()).some(y=>y.id===x.after))continue;
      await camSend(x.fn,x.args);await remove(x.id);
+     if(x.fn==='titan_material48'&&owner===scope())document.dispatchEvent(new Event('refresh48'));
      if(['titan_sc07','titan_update_stage','titan_mac43'].includes(x.fn)&&owner===scope())try{
       const fresh=await rows('titan_devices','&project_id=eq.'+active.id);
       if(owner===scope()){data.devices=fresh;await updateStats42();if(owner===scope()&&['Installation','Registration'].includes(tab))await loadCamChoices(tab);if(owner===scope()&&tab==='Overall'&&$('main').querySelector(':scope>.banner')&&!$('main').querySelector('form :focus'))render()}if(owner===scope())document.getElementById('mac43')?.dispatchEvent(new Event('macrefresh'));if(owner===scope())document.querySelectorAll(".sc07").forEach(el=>el.dispatchEvent(new Event("sc07sync")))
@@ -2875,7 +3142,7 @@ const queue30=(()=>{
   }
   if(navigator.onLine)try{await camSend(fn,args);return L('Saved to server','تم الحفظ على الخادم')}
   catch(e){if(fn!=='titan_mac43'||owner!==scope()||navigator.onLine&&!/network|connection|timed out|failed to fetch/i.test(e.message))throw e}
-  const existing=(await list()).filter(x=>x.owner===owner&&(x.args.p_device||x.args.p_id)===(args.p_device||args.p_id));
+  const existing=(await list()).filter(x=>x.fn!=='titan_material48'&&x.owner===owner&&(x.args.p_device||x.args.p_id)===(args.p_device||args.p_id));
   const parent=existing.length===1&&fn==='titan_sc07'&&args.p_op==='add'&&existing[0].fn==='titan_sc07'&&existing[0].args.p_op==='skip'&&existing[0].args.p_request===args.p_payload.ref&&!existing[0].error?existing[0]:null;
   if(existing.length&&!parent)throw Error(L('Already pending. Review the sync queue.','في انتظار المزامنة بالفعل. راجع قائمة المزامنة.'));
   if(owner!==scope())throw Error('Project changed');
@@ -2883,17 +3150,27 @@ const queue30=(()=>{
   if(navigator.onLine)flush().catch(()=>{});
   return L('Saved on this device. Waiting for sync.','محفوظ على هذا الجهاز في انتظار المزامنة.');
  }
- async function forgetProject(pid){const owner=[url,profile.user_id,pid].join('|');for(const x of await dbop('readonly','getAll',[]))if(x.owner===owner)await remove(x.id)}
+ async function forgetProject(pid){const owner=[url,profile.user_id,pid].join('|');for(const x of await dbop('readonly','getAll',[]))if(x.owner===owner&&x.fn!=='titan_material48')await remove(x.id)}
  async function prune31(uid,denyAll=false){
   if(demo30||!window.indexedDB)return;
   const prefix=url+'|'+uid+'|';
   for(const x of await dbop('readonly','getAll')){
-   if(!x.owner?.startsWith(prefix))continue;
+   if(!x.owner?.startsWith(prefix)||x.fn==='titan_material48')continue;
    const a=x.args||{},pid=x.owner.slice(prefix.length);
    if(denyAll||await rpc('titan_org31',{j:{op:'outbox',pid,fn:x.fn==='titan_mac43'?'titan_update_stage':x.fn==='titan_sc07'?(a.p_op==='add'?'titan_update_stage':'titan_camera30'):x.fn,device:a.p_device,stage:['titan_sc07','titan_mac43'].includes(x.fn)?'register':a.p_stage,kind:a.p_kind,cat:a.p_data?.category}})===false)await remove(x.id)
   }
  }
- return {prune31,list,send,flush,remove,put,forgetProject}
+ async function enqueue48(args,name){
+  const owner=scope(),prev=(await list()).filter(x=>x.fn==='titan_material48');
+  if(owner!==scope()||args.p_project!==active?.id||args.j.actor!==profile?.user_id)throw Error('Project changed');
+  if(prev.some(x=>x.error))throw Error(L('Resolve previous changes in Sync','راجع المزامنة أولاً'));
+  await put({owner,id:args.j.req,name,time:Math.max(Date.now(),(prev.at(-1)?.time||0)+1),fn:'titan_material48',args});
+  if(navigator.onLine)await flush().catch(()=>{});
+  if(owner!==scope())return '';
+  const x=(await list()).find(z=>z.id===args.j.req);
+  return x?.error?L('Not applied. Review Sync · ','لم يُنفّذ. راجع المزامنة · ')+x.error:x?L('On this device · awaiting sync','على الجهاز في انتظار المزامنة'):L('Recorded · check Daily history for approval','تم التسجيل · راجع حالة الاعتماد في السجل اليومي');
+ }
+ return {prune31,list,send,flush,remove,put,forgetProject,enqueue48}
 })();
 window.addEventListener('online',async()=>{if(!active)return;const pid=active.id;await queue30.flush().catch(()=>{});if(active?.id===pid&&document.querySelector('.ops30[data-page=sync]'))open30('sync',L('Review pending changes below. Refresh the project to see new data.','راجع حالة المزامنة ثم حدّث المشروع لعرض البيانات الجديدة.'))});
 const work30=pid=>rows('titan_work30','&project_id=eq.'+encodeURIComponent(pid));
@@ -2931,6 +3208,7 @@ async function open30(page,note=''){
  }
  say(note||L('Loading…','جارٍ التحميل…'));
  try{
+ if(page==='services'||page==='daily'){await materials48(page,box,here,say,pid,note);return}
  if(page==='sync'){
   const list=await queue30.list();if(!here())return;
   say(note||L('Pending changes are stored on this device for this user and project. Keep this session open until sync finishes.','التغييرات المعلقة محفوظة على الجهاز للمستخدم والمشروع الحاليين. اترك الجلسة مفتوحة حتى تكتمل المزامنة.'));
@@ -2962,7 +3240,7 @@ async function open30(page,note=''){
  }
  if(page==='board'){
   box.innerHTML='<div class="banner hero30"><small>'+L('PROJECT PROGRESS','تقدم أعمال المشروع')+'</small><h1 dir="auto">'+E(project.project_name)+'</h1><div>'+L('Overall progress','الإنجاز الكلي')+' · '+summary.value+'%</div></div>'+cards+wrap(L('Progress by system','إنجاز الأنظمة'),grid(heads,systems)+'<p>'+def+'</p>')+'<div class="portfolio30"></div>';
-  cameraProgress43(box);
+  cameraProgress43(box);today48(box);
   const portfolio=[];
   for(const pr of (projectAdmin33()?projects:[project])){
    if(!here())return;
