@@ -826,7 +826,7 @@ button.danger36:disabled{opacity:.5}
 .ops30 .mat48 button{margin:0;scroll-margin-block:90px 112px}
 .ops30 .mat48 .fields48:empty{display:none}
 @media(max-width:680px){.ops30 .body30.mat48{padding-bottom:112px}.mat48 .edit48 .fields48{grid-template-columns:repeat(2,minmax(0,1fr))}.mat48 .edit48 .dest48{grid-template-columns:minmax(0,1fr)}}
-</style></head><body><div class="layout"><aside class="sidebar"><div class="brand"><small>AUDIO TECHNOLOGY · ENGINEERING</small><select id="project" onchange="switchProject(this.value)"></select></div><nav id="nav"></nav><button onclick="backup()">Export backup</button><button onclick="document.getElementById('restore').click()">Import backup</button><input type="file" hidden id="restore" accept=".json" onchange="restore(this)"><div style="margin-top:20px;padding:12px 0;text-align:center;font-size:12px;opacity:.8">TITAN · 1.0.1 · Step 18</div></aside><main class="main" id="main"></main></div><style>#cloudlogin{max-width:440px;margin:10vh auto;padding:25px;background:white;border-radius:16px}#cloudlogin input{display:block;width:100%;margin:8px 0 16px}#cloudstatus{white-space:pre-wrap;color:var(--muted);padding:10px}.cloudtable{overflow:auto}.cloudtable table{width:100%}.cloudtable td,.cloudtable th{padding:9px;text-align:left;border-bottom:1px solid #dce4ed}</style><section id="cloudlogin"><h1>TITAN</h1><p>Cloud workspace · Step 18 · Internet required</p><form id="login"><label>Username, email or mobile<input id="email" type="text" required></label><label>Password<input id="password" type="password" required></label><button type="submit">Sign in</button></form><p id="loginstatus" role="status"></p></section><script>
+</style><style>.mat48 .state48.approved{display:none}.mat48 .fields48 input,.mat48 .fields48 select{min-width:0}.mat48 .draft51,.mat48 .prep51{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.preview51{max-height:13rem;overflow:auto;font-size:14px}.mat48 .draft51 .new51 label{margin-block:8px}.mat48 .edit48{display:grid;gap:10px}.mat48 .new51[hidden]{display:none}.mat48 .locEditor button.alt48,.mat48 [data-do=remove51]{color:#b84533}.mat48 .calc51:not(:empty){display:block;border-radius:12px;background:#d9f8ef;color:#075b50;padding:12px;font-weight:700;text-align:center;font-size:1.08rem;overflow-wrap:anywhere}.mat48 .first51{display:grid;gap:10px}</style></head><body><div class="layout"><aside class="sidebar"><div class="brand"><small>AUDIO TECHNOLOGY · ENGINEERING</small><select id="project" onchange="switchProject(this.value)"></select></div><nav id="nav"></nav><button onclick="backup()">Export backup</button><button onclick="document.getElementById('restore').click()">Import backup</button><input type="file" hidden id="restore" accept=".json" onchange="restore(this)"><div style="margin-top:20px;padding:12px 0;text-align:center;font-size:12px;opacity:.8">TITAN · 1.0.1 · Step 18</div></aside><main class="main" id="main"></main></div><style>#cloudlogin{max-width:440px;margin:10vh auto;padding:25px;background:white;border-radius:16px}#cloudlogin input{display:block;width:100%;margin:8px 0 16px}#cloudstatus{white-space:pre-wrap;color:var(--muted);padding:10px}.cloudtable{overflow:auto}.cloudtable table{width:100%}.cloudtable td,.cloudtable th{padding:9px;text-align:left;border-bottom:1px solid #dce4ed}</style><section id="cloudlogin"><h1>TITAN</h1><p>Cloud workspace · Step 18 · Internet required</p><form id="login"><label>Username, email or mobile<input id="email" type="text" required></label><label>Password<input id="password" type="password" required></label><button type="submit">Sign in</button></form><p id="loginstatus" role="status"></p></section><script>
 const $=id=>document.getElementById(id), E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const url='https://eqdhvvqlbtonzbisqrwj.supabase.co', key='sb_publishable_Q5bm_WNLCkQt9zpzR-aQfA_9_zkcZJn';let token='',profile=null,projects=[],active=null,tab='Overall',data={},seq=0;const tabs=['Overall','Projects','Buildings','Master Inventory','Model Assignment','Access Control','CCTV','Supply','Installation','Registration','Camera Explorer','Servers','Network','Accessories','Other','Spare Parts','Maintenance','Export'];
 const layout=document.querySelector('.layout');layout.hidden=true;layout.style.display='none';document.querySelectorAll('.sidebar > button,.sidebar > input').forEach(x=>x.remove());const signout=document.createElement('button');signout.textContent='Sign out';signout.onclick=()=>location.reload();document.querySelector('.sidebar').append(signout);
@@ -2086,7 +2086,14 @@ function modelQuantities44(main,pid,cats,opts){
 const render12D=render;
 render=function(){render12D();if(!active)return;const pid=active.id,main=$('main'),cats=(data.categories||[]).filter(c=>c.active);const opts=(a)=>a.map(x=>`<option value="${E(x.category_key)}">${E(x.display_name)}</option>`).join('');
 if(tab==='Model Assignment'&&(data.inventory||[]).length)modelQuantities44(main,pid,cats,opts);
-if(tab==='Non-Serialized Items'){main.innerHTML='<h3>Non-Serialized Items</h3><p>'+L('For items linked to Services, use Services to record installations.','البنود المربوطة بالخدمات يتم تسجيل تركيبها من صفحة الخدمات.')+'</p><p>Installation quantities by system — separate from serialized progress.</p><input id="searchD" placeholder="Search model"><div id="nsD">Loading…</div>';const target=$('nsD'),search=$('searchD');Promise.all([rows('titan_non_serialized','&project_id=eq.'+pid),rows('titan_non_serial_allocations','&project_id=eq.'+pid)]).then(([a,b])=>{if(!target.isConnected||active?.id!==pid)return;const sums=new Map();for(const x of a)sums.set(x.model,(sums.get(x.model)||0)+x.quantity);const restricted=profile.role!=='super_admin'&&myPerm11()?.category_restricted;const show=()=>{target.replaceChildren();for(const [model,total] of [...sums].sort()){if(!model.toLowerCase().includes(search.value.toLowerCase()))continue;const alloc=b.filter(x=>x.model===model),used=alloc.reduce((n,x)=>n+x.installed,0);const f=document.createElement('form');f.className='editform';f.innerHTML=`<b>${E(model)}</b><span>Total: ${total} | Installed${restricted?' (visible)':''}: ${used}${restricted?'':` | Remaining: ${total-used}`}</span><p>${alloc.map(x=>E(categoryName(x.category))+': '+x.installed).join(' · ')}</p><label>System <select name="cat" required><option value="">Select…</option>${opts(cats.filter(x=>allowed11('install',x.category_key)))}</select></label><label>Installed quantity in selected system <input name="qty" type="number" min="0" max="${total}" step="1" required></label><button>Save</button><p role="status"></p>`;target.append(f);f.elements.cat.onchange=()=>f.elements.qty.value=alloc.find(x=>x.category===f.elements.cat.value)?.installed||0;f.onsubmit=async e=>{e.preventDefault();if(busy||active?.id!==pid)return;busy=true;try{await rpc('titan_save_non_serial_install',{p_project:pid,p_model:model,p_category:f.elements.cat.value,p_installed:Number(f.elements.qty.value)});render()}catch(e){f.querySelector('[role=status]').textContent=e.message}finally{busy=false}}} };search.oninput=show;show();if(exportAllowed12()){const btn=document.createElement('button');btn.textContent='Export non-serialized (.xlsx)';btn.onclick=()=>download12({'Non-Serialized Items':[['Model','Total','System','Installed'],...[...sums].flatMap(([m,q])=>{const l=b.filter(x=>x.model===m);return l.length?l.map(x=>[m,q,x.category,x.installed]):[[m,q,'',0]]})]},'TITAN-Non-Serialized');main.append(btn)}}).catch(e=>target.textContent=e.message)}
+if(tab==='Non-Serialized Items'){main.innerHTML='<h3>Non-Serialized Items</h3><p>'+L('For items linked to Services, use Services to record installations.','البنود المربوطة بالخدمات يتم تسجيل تركيبها من صفحة الخدمات.')+'</p><p>Installation quantities by system — separate from serialized progress.</p><input id="searchD" placeholder="Search model"><div id="nsD">Loading…</div>';const target=$('nsD'),search=$('searchD');if(admin30()){const assign=document.createElement('button');assign.id='assignNon51';assign.textContent=L('Assignment & supply','التخصيص والتوريد');assign.onclick=()=>open30('ns51');main.prepend(assign)}Promise.all([rows('titan_non_serialized','&project_id=eq.'+pid),rows('titan_non_serial_allocations','&project_id=eq.'+pid),read48(pid,admin30()?{mode:'setup'}:{}).catch(()=>null)]).then(([a,b,r51])=>{if(!target.isConnected||active?.id!==pid)return;const sums=new Map();for(const x of a)sums.set(x.model,(sums.get(x.model)||0)+x.quantity);const restricted=profile.role!=='super_admin'&&myPerm11()?.category_restricted;const show=()=>{target.replaceChildren();for(const [model,total] of [...sums].sort()){if(!model.toLowerCase().includes(search.value.toLowerCase()))continue;const stockId=a.find(x=>x.model===model)?.id,tracked=r51?.items.find(x=>x.legacy===stockId),draft=r51?.intake.find(x=>x.stock===stockId);
+if(tracked||draft){
+ const card=document.createElement('article');card.className='panel tracked51';
+ const status=tracked?(tracked.removed?L('Removed from Services','تمت الإزالة من الخدمات'):L('Warehouse','المخزن')+' · '+qty48(tracked.warehouse,tracked.base)+' / '+L('Installed','المركّب')+' · '+qty48(tracked.installed,tracked.base)):draft.supplied?L('Supplied','تم التوريد'):draft.cat?L('Assigned','تم التخصيص'):L('Awaiting assignment','بانتظار التخصيص');
+ card.innerHTML='<bdi>'+E(model)+'</bdi><p>'+E([draft?.cat,status].filter(Boolean).join(' · '))+'</p><button type="button">'+(tracked?L('Services','الخدمات'):L('Assignment & supply','التخصيص والتوريد'))+'</button>';
+ card.querySelector('button').onclick=()=>open30(tracked&&!tracked.unreceived?'services':'ns51');target.append(card);continue
+}
+const alloc=b.filter(x=>x.model===model),used=alloc.reduce((n,x)=>n+x.installed,0);const f=document.createElement('form');f.className='editform';f.innerHTML=`<b>${E(model)}</b><span>Total: ${total} | Installed${restricted?' (visible)':''}: ${used}${restricted?'':` | Remaining: ${total-used}`}</span><p>${alloc.map(x=>E(categoryName(x.category))+': '+x.installed).join(' · ')}</p><label>System <select name="cat" required><option value="">Select…</option>${opts(cats.filter(x=>allowed11('install',x.category_key)))}</select></label><label>Installed quantity in selected system <input name="qty" type="number" min="0" max="${total}" step="1" required></label><button>Save</button><p role="status"></p>`;target.append(f);f.elements.cat.onchange=()=>f.elements.qty.value=alloc.find(x=>x.category===f.elements.cat.value)?.installed||0;f.onsubmit=async e=>{e.preventDefault();if(busy||active?.id!==pid)return;busy=true;try{await rpc('titan_save_non_serial_install',{p_project:pid,p_model:model,p_category:f.elements.cat.value,p_installed:Number(f.elements.qty.value)});render()}catch(e){f.querySelector('[role=status]').textContent=e.message}finally{busy=false}}} };search.oninput=show;show();if(exportAllowed12()){const btn=document.createElement('button');btn.textContent='Export non-serialized (.xlsx)';btn.onclick=()=>download12({'Non-Serialized Items':[['Model','Total','System','Installed'],...[...sums].flatMap(([m,q])=>{const l=b.filter(x=>x.model===m);return l.length?l.map(x=>[m,q,x.category,x.installed]):[[m,q,'',0]]})]},'TITAN-Non-Serialized');main.append(btn)}}).catch(e=>target.textContent=e.message)}
 };
 
 
@@ -2476,7 +2483,7 @@ function eraseDialog36(project,row,manifest,floor,valid,refresh){
   if(valid())await refresh(done);
  };
 }
-const render16=render;render=function(){render16();if(!active||tab!=='Buildings')return;const actor35=profile.user_id,pid=active.id,main=$('main'),locations=data.locations||[],devices=data.devices||[],drawing=drawingRights31(pid);const p=document.createElement('section');p.className='panel';p.innerHTML=`<h3>Buildings, floors & drawings</h3><label>Building / floor<select class="location"></select></label><div class="progress16"></div><div class="devices16"></div><div class="edit16"></div><section class="revisions16"><h3>Drawing revisions</h3><div class="grant36"></div><label><input type="checkbox" class="arch16"> Show archived drawings</label><p class="uploadhint16">Select a specific building / floor to add a drawing.</p><div class="upload16"></div></section><p class="status16" role="status"></p><div class="drawings16"></div>`;main.insertBefore(p,main.querySelector('.cloudtable')||null);const q=s=>p.querySelector(s),sel=q('.location'),status=q('.status16');const filterLabel=systemPicker37(true),filter37=filterLabel.querySelector('select');q('.uploadhint16').before(filterLabel);
+const render16=render;render=function(){render16();if(!active||tab!=='Buildings')return;const actor35=profile.user_id,pid=active.id,main=$('main'),locations=data.locations||[],devices=data.devices||[],drawing=drawingRights31(pid);const p=document.createElement('section');p.className='panel';p.innerHTML=`<h3>Buildings, floors & drawings</h3><label>Building / floor<select class="location"></select></label><div class="progress16"></div><div class="devices16"></div><div class="edit16"></div><section class="revisions16"><h3>Drawing revisions</h3><div class="grant36"></div><label><input type="checkbox" class="arch16"> Show archived drawings</label><p class="uploadhint16">Select a specific building / floor to add a drawing.</p><div class="upload16"></div></section><p class="status16" role="status"></p><div class="drawings16"></div>`;main.insertBefore(p,main.querySelector('.cloudtable')||null);if(allowed30('locations51')){const b=document.createElement('button');b.textContent=L('Edit or delete buildings & floors','تعديل أو حذف المباني والأدوار');b.onclick=()=>open30('locations51');main.prepend(b)}const q=s=>p.querySelector(s),sel=q('.location'),status=q('.status16');const filterLabel=systemPicker37(true),filter37=filterLabel.querySelector('select');q('.uploadhint16').before(filterLabel);
 q('.revisions16').hidden=q('.drawings16').hidden=!drawing.view;sel.append(new Option('All locations',''),...locations.map(l=>new Option(l.building+' / '+l.floor,l.id)));const valid=()=>p.isConnected&&active?.id===pid&&profile?.user_id===actor35;let generation=0,previous=null;async function draw(){let g=++generation,l=locations.find(x=>x.id===sel.value),ds=devices.filter(d=>l?d.location_id===l.id:!!d.location_id);q('.progress16').innerHTML='<div class="cards">'+metric('Assigned',ds.length)+metric('Supplied',ds.filter(d=>d.supply_status==='Supplied').length)+metric('Installed',ds.filter(d=>d.install_status==='Installed').length)+metric('Registered',ds.filter(d=>d.registered&&d.install_status==='Installed').length)+'</div>'+table(['System','Assigned','Installed','Registered'],[...new Set(ds.map(d=>d.category))].map(c=>{let a=ds.filter(d=>d.category===c);return [categoryName(c),a.length,a.filter(d=>d.install_status==='Installed').length,a.filter(d=>d.registered&&d.install_status==='Installed').length]}));q('.devices16').innerHTML='<details><summary>View location devices</summary>'+table(['Device ID','Model','System','Installation','Registered'],ds.map(d=>[d.device_id,d.model,categoryName(d.category),d.install_status,d.registered?'Yes':'No']))+'</details>';q('.edit16').replaceChildren();q('.upload16').replaceChildren();q('.uploadhint16').textContent=!drawing.upload?L('Drawing upload permission required.','يلزم إذن رفع الرسومات.'):l?'Add a new drawing or revision below. Archived drawings remain in history.':'Select a specific building / floor to add a drawing.';if(may31('locations',pid)&&l){let f=document.createElement('form');f.innerHTML='<h4>Edit location</h4><p>Building name and code apply to all its floors.</p>'+[['building','Building',l.building],['floor','Floor',l.floor],['bc','Building code',l.building_code],['fc','Floor code',l.floor_code]].map(([n,t,v])=>`<label>${t}<input name="${n}" value="${E(v||'')}" ${n==='building'||n==='floor'?'required':''}></label>`).join('')+'<button>Save location</button>';q('.edit16').append(f);f.onsubmit=async e=>{e.preventDefault();if(busy||!valid())return;let v=Object.fromEntries(new FormData(f));busy=true;try{await rpc('titan_location_edit16',{p_project:pid,p_location:l.id,p_building:v.building,p_floor:v.floor,p_bc:v.bc,p_fc:v.fc});if(valid()){if(!await reloadCurrent(pid))return;go('Buildings')}}catch(e){status.textContent=e.message}finally{busy=false}};}const permitted=()=>valid()&&g===generation&&drawingRights31(pid).view;
 const uploader=drawing.upload&&l?pairForm35(q('.upload16'),{pid,floor:l.id,preferred:filter37.value,previous:()=>previous,allowed:()=>permitted()&&drawingRights31(pid).upload,status,refresh:()=>{filter37.value='';return draw()},reset:()=>{previous=null}}):null;
 q('.grant36').replaceChildren();if(!drawing.view)return;q('.drawings16').textContent='Loading drawings…';try{let list=[],manifests={},limit=0;
@@ -2882,7 +2889,7 @@ async function today48(host){
   const allowed=new Set(r.permissions.filter(x=>x.board).map(x=>x.cat)),events=r.events.filter(x=>allowed.has(x.cat));
   if(!allowed.size)return panel.remove();
   const byUnit=new Map(),svc=new Set(r.services.filter(x=>allowed.has(x.cat)&&x.kind==='materials').map(x=>x.id));
-  for(const x of r.items.filter(x=>svc.has(x.service))){
+  for(const x of r.items.filter(x=>!x.removed&&svc.has(x.service))){
    const z=byUnit.get(x.base)||[0,0];z[0]+=x.warehouse;z[1]+=x.site;byUnit.set(x.base,z)
   }
   panel.innerHTML='<article class="panel">'+(!navigator.onLine?'<small>'+L('Last confirmed snapshot','آخر تحديث مؤكد')+'</small>':'')+'<div class="bar48"><h3>'+L('Today · Cairo','اليوم بتوقيت القاهرة')+' · '+E(r.from)+'</h3>'+button48('daily',L('Daily history','السجل اليومي'))+'</div><small>'+L('Net approved activity','صافي الحركات المعتمدة')+' · '+(r.admin?L('Project','المشروع'):L('My activity','نشاطي'))+'</small>'+summary48(events)+(byUnit.size?'<small>'+L('Current balances','الأرصدة الحالية')+'</small><div class="totals48">'+[...byUnit].map(([u,[wh,site]])=>metric48(L('Warehouse','المخزن'),qty48(wh,u))+metric48(r.admin?L('On site','عهد الموقع'):L('My custody','عهدتي'),qty48(site,u))).join('')+'</div>':'')+'</article>';
@@ -2895,7 +2902,7 @@ document.addEventListener('refresh48',()=>{
 });
 async function materials48(page,box,here,say,pid,note){
  if(demo30)throw Error('Use isolated staging');
- const r=await read48(pid,page==='services'&&admin30()?{mode:'setup'}:{}),user=profile.user_id,queue=(await queue30.list()).filter(x=>x.fn==='titan_material48');
+ const r=await read48(pid,['services','ns51','locations51'].includes(page)&&admin30()?{mode:'setup'}:{}),user=profile.user_id,queue=(await queue30.list()).filter(x=>x.fn==='titan_material48');
  if(!here())return;
  const q=s=>box.querySelector(s),btn=k=>q('[data-do="'+k+'"]'),entries=f=>Object.fromEntries(new FormData(f)),inputNum='required type="number" min="0.0001" step="0.0001" inputmode="decimal"';
  const msg=e=>{if(here()){say(e.message||String(e));box.previousElementSibling?.scrollIntoView({block:'center'})}};
@@ -2913,7 +2920,7 @@ async function materials48(page,box,here,say,pid,note){
    if(!navigator.onLine)throw Error(L('Online only','يتطلب اتصالًا'));
    await rpc('titan_material48',args)
   }
-  if(here())await open30(page,status)
+  if(page==='locations51'&&here())data.locations=await rows('titan_locations','&project_id=eq.'+pid);if(here())await open30(page==='ns51'&&j.op==='convert51'?'services':page,status)
  };
  box.classList.add('mat48');
  const daily=page==='daily';
@@ -2921,7 +2928,7 @@ async function materials48(page,box,here,say,pid,note){
  box.innerHTML='<div class="bar48">'+button48('other',daily?L('Services','الخدمات'):L('Daily history','السجل اليومي'))+button48('reload',L('Refresh','تحديث'),true)+button48('sync',L('Sync','مزامنة')+' · '+queue.length,true)+'</div><div role="status" class="note48">'+E(queue.some(x=>x.error)?L('Sync needs review','راجع أخطاء المزامنة'):!navigator.onLine||queue.length?L('Last confirmed balances · excludes unsynced movements','آخر أرصدة مؤكدة · لا تشمل الحركات غير المتزامنة'):'')+'</div><div class="mat48 stage48"></div>';
  btn('other').onclick=()=>open30(daily?'services':'daily');btn('reload').onclick=()=>open30(page);btn('sync').onclick=()=>open30('sync');
  const stage=q('.stage48');
- if(!r.permissions.some(x=>daily||x.canread)){stage.textContent=L('No permitted systems','لا توجد أنظمة متاحة لصلاحياتك');return}
+ if(page!=='locations51'&&!r.permissions.some(x=>daily||x.canread)){stage.textContent=L('No permitted systems','لا توجد أنظمة متاحة لصلاحياتك');return}
  if(daily){
   const show=report=>{
    const filters=[['op',L('Operation','الحركة')],['cat',L('System','النظام')],['service',L('Service','الخدمة')],['location',L('Location','الموقع')],['actor',L('Recorded by','سجلها')],['holder',L('Recipient','صاحب العهدة')],['team',L('Team','الفريق')],['state',L('State','الحالة')]];
@@ -2952,116 +2959,177 @@ async function materials48(page,box,here,say,pid,note){
   };show(r);return
  }
 
- const kinds=['materials','work','training','license'].map(k=>[k,words48(k)]),units=['m','pc','kg','l','m2','hr','session','license'].map(k=>[k,words48(k)]);
+
+ const num51=v=>String(v).trim().replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632)).replace(/[۰-۹]/g,d=>String(d.charCodeAt(0)-1776)).replace('٫','.');
+ const factor51=()=>field48('factor',L('Units per pack · 1 for no conversion','عدد الأمتار أو القطع في العبوة الواحدة · ١ بدون تحويل'),1,'required maxlength="15" inputmode="decimal" autocomplete="off"')+'<output class="calc51" dir="ltr" aria-live="polite"></output>';
+ const calc51=(f,n,u)=>{
+  const input=f.elements.factor,raw=num51(input.value),k=Number(raw),v=Number(n)*k;
+  const valid=/^[0-9]{1,10}([.][0-9]{1,4})?$/.test(raw)&&k>0&&k<=1000000&&(u!=='pc'||Number.isInteger(k))&&(k===1||Number.isInteger(+n))&&(u!=='pc'||Number.isInteger(+n))&&Number.isSafeInteger(Math.round(v*10000))&&Math.abs(Math.round(v*10000)-v*10000)<0.00001;
+  input.setCustomValidity(valid?'':L('Check conversion factor','راجع معامل التحويل'));
+  f.querySelector('.calc51').textContent=valid&&u&&+n>0?Number(n)+' × '+k+' = '+Number(v.toFixed(4)).toLocaleString('en-US',{maximumFractionDigits:4})+' '+words48(u):'';
+  return valid
+ };
  const cats=r.permissions.filter(x=>x.canread).map(x=>[x.cat,x.cat]);
- stage.innerHTML=(r.admin?'<details class="panel setup48"><summary>'+L('New service or add items','خدمة جديدة أو إضافة بنود')+'</summary><form class="create48">'+select48('service',L('Service','الخدمة'),[['',L('+ New','+ جديدة')],...r.services.map(s=>[s.id,s.code+' · '+s.title])])+'<div class="fields48 head48">'+field48('code',L('Code','الكود'),'','required')+field48('title',L('Service name','اسم الخدمة'),'','required')+select48('cat',L('System','النظام'),cats)+select48('kind',L('Type','النوع'),kinds)+field48('planned',L('Contract quantity','كمية التعاقد'),1,inputNum)+'</div><small>'+L('Use the existing model name to link inventory. Enter planned quantities in base units. Stock requires a confirmed receipt.','اختر اسم الموديل الموجود لربطه بالمخزون. الكمية المخططة بالوحدة الأساسية. الاستلام حركة منفصلة.')+'</small><label>'+L('Preview SalesOrders','معاينة SalesOrders')+'<input type="file" accept=".xlsx"></label><div class="preview48"></div><div class="lines48"></div><div class="bar48">'+button48('line',L('+ Item','+ بند'),true)+'<button type="submit">'+L('Save items','حفظ البنود')+'</button></div></form></details>':'')+
- '<article class="panel">'+field48('search',L('Find a service, item or barcode','بحث بالخدمة أو البند أو الباركود'),'','type="search"')+'<div class="fields48">'+select48('filter',L('System','النظام'),[['',L('All','الكل')],...cats])+select48('servicefilter',L('Service','الخدمة'),[['',L('All','الكل')],...r.services.map(x=>[x.id,x.title])])+'</div><small>'+E(r.admin?L('Project balances','أرصدة المشروع'):L('Warehouse and my own activity','رصيد المخزن وحركات عهدتي فقط'))+'</small></article><div class="mat48 rows48"></div>';
- if(r.admin){
-  const f=q('.create48'),lines=q('.lines48'),head=q('.head48'),file=f.querySelector('[type=file]');
-  const norm50=v=>String(v||'').replace(/[\s._/−–—-]+/gu,'').toUpperCase();
-  const lookup=document.createElement('datalist');lookup.id='existing50';
-  lookup.innerHTML=r.legacy.filter(z=>!z.linked).map(z=>'<option value="'+E(z.model)+'"></option>').join('');
-  lines.before(lookup);
-  const line=(x={})=>{
-   const el=document.createElement('fieldset');
-   el.innerHTML='<legend>'+E(x.sku||L('New item','بند جديد'))+'</legend><div class="fields48">'+field48('sku',L('Item code','كود البند'),x.sku,'required')+field48('title',L('Model','الموديل'),x.title,'required list="existing50"')+field48('barcode',L('Barcode','باركود'),x.barcode)+field48('description',L('Description','الوصف'),x.description)+field48('planned',L('Planned · base units','المخطط بالوحدة الأساسية'),x.planned,inputNum)+select48('base',L('Base unit','الوحدة الأساسية'),[['',L('Select unit','حدد الوحدة')],...units],'required')+field48('pack',L('Pack name (optional)','اسم العبوة (اختياري)'))+field48('factor',L('Base units per pack','وحدات لكل عبوة'),1,inputNum)+'</div>'+button48('remove',L('Remove row','إزالة الصف'),true);
-   el.querySelector('button').onclick=()=>el.remove();lines.append(el)
-  };
-  const switchHead=()=>{const add=!!f.elements.service.value;head.style.display=add?'none':'';for(const x of head.querySelectorAll('input,select'))x.disabled=add};
-  f.elements.service.onchange=switchHead;btn('line').onclick=()=>line();line();
-  file.onchange=async()=>{
-   const upload=file.files[0];if(!upload)return;
-   const submit=f.querySelector('[type=submit]');submit.disabled=true;
-   try{
-    if(upload.size>5242880)throw Error('5 MB maximum');
-    const X=await excel12(),w=X.read(await upload.arrayBuffer(),{type:'array',cellFormula:false,cellHTML:false,sheetRows:502});
-    const sheet=w.Sheets.SalesOrders||w.Sheets[w.SheetNames[0]];
-    if(sheet['!fullref']&&X.utils.decode_range(sheet['!fullref']).e.r>500)throw Error('500 rows maximum');
-    const rows=X.utils.sheet_to_json(sheet,{defval:'',raw:true,blankrows:false});
-    if(!rows.length||rows.length>500||rows.some(x=>!x['Item Code']||!x['Model Name']||!Number.isFinite(+x.Quantity)||+x.Quantity<=0))throw Error('Check Item Code, Model Name, Quantity · 1–500 rows');
-    if(!here()||!confirm(L('Replace draft rows with preview?','استبدال مسودة البنود بالمعاينة؟')))return;
-    const systems=[...new Set(rows.map(x=>String(x['System Name']).trim()))];
-    if(systems.length!==1||!cats.some(([c])=>c===systems[0]))throw Error(L('Import one permitted system at a time','استورد نظامًا واحدًا مسموحًا في كل مرة'));
-    lines.replaceChildren();f.elements.cat.value=systems[0];lines.dataset.cat=systems[0];
-    q('.preview48').textContent=rows.length+' · '+systems[0]+' · '+L('Confirm quantity and units','راجع الكميات وحدد الوحدات');
-    for(const x of rows)line({sku:x['Item Code'],title:x['Model Name'],barcode:x.BarCode,description:x.FullDescription,planned:x.Quantity})
-   }catch(e){msg(e)}finally{file.value='';submit.disabled=false}
-  };
-  act(f,async()=>{
-   const details=Object.fromEntries([...head.querySelectorAll('[name]')].map(x=>[x.name,x.value])),service=f.elements.service.value;
-   if(lines.dataset.cat&&lines.dataset.cat!==(service?r.services.find(s=>s.id===service).cat:details.cat))throw Error('Check system');
-   const items=[...lines.children].map(el=>{
-    const row=Object.fromEntries([...el.querySelectorAll('[name]')].map(x=>[x.name,x.value.trim()]));
-    row.pack=row.pack||row.base;
-    if((service?r.services.find(s=>s.id===service).kind:details.kind)==='materials'){
-     const keys=[row.sku,row.title,row.barcode].map(norm50).filter(Boolean);
-     const match=r.legacy.filter(z=>keys.includes(norm50(z.model)));
-     if(match.length>1)throw Error(L('Ambiguous match. Check inventory','يوجد أكثر من بند مطابق. راجع المخزون')+' · '+row.title);
-     if(match.length){
-      if(match[0].linked)throw Error(L('Already linked','مربوط بالفعل')+' · '+row.title);
-      row.legacy=match[0].id
-     }
-    }
-    return row
-   });
-   const links=items.filter(x=>x.legacy);
-   if(links.length&&!confirm(L('Link existing inventory? Stock starts at zero. Enter verified receipts separately. Record future installations here.','تأكيد ربط بنود المخزون؟ يبدأ الرصيد من صفر. سجّل الاستلام الفعلي بشكل منفصل والتركيبات الجديدة من الخدمات.')+' ('+links.length+')\n'+links.map(x=>r.legacy.find(z=>z.id===x.legacy).model+' → '+x.sku).join('\n')))return;
-   await save({...(service?{op:'add',service}:{op:'create',...details}),lines:items})
-  })
+ const choice=(pairs)=>[['',L('Select…','اختر…')],...pairs],sys=()=>select48('cat',L('Assignment · system','التخصيص · النظام'),choice(cats),'required');
+ const submit51=t=>'<button type="submit">'+E(t)+'</button>';
+ if(page==='locations51'){
+  stage.innerHTML='<div class="panel"><h3>'+L('Manage buildings and floors','إدارة المباني والأدوار')+'</h3>'+select48('loc51',L('Location','الموقع'),choice(r.locations.map(x=>[x.id,x.name])))+'<div class="locEditor"></div></div>';
+  const sel=q('[name=loc51]'),out=q('.locEditor');
+  sel.onchange=()=>{
+   const l=r.locations.find(x=>x.id===sel.value);out.replaceChildren();if(!l)return;
+   const group=r.locations.filter(x=>x.building.trim().toLowerCase()===l.building.trim().toLowerCase());
+   out.innerHTML='<form class="fields48">'+field48('building',L('Building','المبنى'),l.building,'required')+field48('bc',L('Building code','كود المبنى'),l.bc||'')+field48('floor',L('Floor','الدور'),l.floor,'required')+field48('fc',L('Floor code','كود الدور'),l.fc||'')+submit51(L('Save location','حفظ الموقع'))+'</form><small>'+L('Building changes apply to all its floors.','تغيير اسم المبنى وكوده يسري على كل أدواره.')+'</small><div class="bar48">'+button48('dropFloor51',L('Delete floor','حذف الدور'),true)+button48('dropBuilding51',L('Delete building','حذف المبنى')+' ('+group.length+')',true)+'</div>';
+   const f=out.querySelector('form'),common={location:l.id,before:l.before};
+   act(f,()=>save({op:'editLocation51',...common,...entries(f)}));
+   for(const b of out.querySelectorAll('[data-do]'))act(b,async()=>{
+    const all=b.dataset.do==='dropBuilding51',name=all?l.building:l.floor,targets=all?group:[l];
+    const typed=prompt(targets.map(x=>x.name).join('\n')+'\n'+L('To delete, type ','للحذف اكتب ')+name);
+    if(typed===name)await save({op:b.dataset.do,...common,confirm:typed,ids:targets.map(x=>x.id)})
+   })
+  };return
  }
+ const intake=r.intake||[],pending=intake.filter(x=>!x.item);
+ if(r.admin){
+  const panel=document.createElement('article');panel.className='panel prep51';stage.append(panel);
+  if(page==='ns51'){
+   const choices=r.legacy.filter(x=>!x.linked&&!intake.some(t=>t.stock===x.id));
+   panel.innerHTML='<h3>'+L('Non-serialized items','بنود بدون سيريال')+'</h3><form class="legacy51 fields48">'+field48('find',L('Find a model','ابحث عن موديل'),'','type="search"')+select48('stock',L('Existing model','موديل من المخزن'),choice(choices.map(x=>[x.id,x.model])),'required')+sys()+submit51(L('Assign','تخصيص'))+'</form>';
+   const f=panel.querySelector('form');
+   f.elements.find.oninput=()=>f.elements.stock.innerHTML=options48(choice(choices.filter(x=>x.model.toLowerCase().includes(f.elements.find.value.trim().toLowerCase())).map(x=>[x.id,x.model])));
+   act(f,()=>save({op:'assign51',rev:1,stock:f.elements.stock.value,cat:f.elements.cat.value}))
+  }else{
+   panel.innerHTML='<details class="sheet51"><summary>'+L('Import service sheet','استيراد شيت خدمة')+'</summary><form><label>SalesOrders · XLSX<input type="file" accept=".xlsx" required></label><div class="preview51"></div>'+submit51(L('Add to assignment','إضافة للتخصيص'))+'</form></details><details class="serial51"><summary>'+L('Assigned & supplied serials','سيريالات مخصّصة ومورّدة')+'</summary><form class="fields48">'+select48('stock',L('Supplied stock','المخزون المورّد'),choice(r.serialized.map(x=>[x.id,x.name])),'required')+submit51(L('Prepare conversion','تجهيز التحويل'))+'</form></details>'+button48('ns51',L('Non-serialized items','بنود بدون سيريال'),true);
+   btn('ns51').onclick=()=>open30('ns51');
+   const f=panel.querySelector('.sheet51 form'),file=f.querySelector('input'),preview=f.querySelector('.preview51'),sf=q('.serial51 form');
+   act(sf,()=>save({op:'serial51',stock:sf.elements.stock.value}));
+   let lines=[],reading=0;
+   file.onchange=async()=>{
+    const g=++reading,upload=file.files[0];lines=[];preview.textContent='';if(!upload)return;
+    try{
+     if(upload.size>5242880)throw Error('5 MB maximum');
+     const X=await excel12(),w=X.read(await upload.arrayBuffer(),{type:'array',cellFormula:false,cellHTML:false,sheetRows:502}),sheet=w.Sheets.SalesOrders||w.Sheets[w.SheetNames[0]];
+     if(g!==reading||!here())return;
+     if(sheet['!fullref']&&X.utils.decode_range(sheet['!fullref']).e.r>500)throw Error('500 rows maximum');
+     const rows=X.utils.sheet_to_json(sheet,{defval:'',raw:true,blankrows:false});
+     if(!rows.length||rows.length>500||rows.some(x=>!x['Item Code']||!x['Model Name']||!Number.isFinite(+x.Quantity)||+x.Quantity<=0))throw Error('Check Item Code, Model Name, Quantity · 1–500 rows');
+     lines=rows.map(x=>({sku:String(x['Item Code']),title:String(x['Model Name']),barcode:String(x.BarCode||''),description:String(x.FullDescription||''),planned:Number(x.Quantity),hint:String(x['System Name']||'')}));
+     preview.innerHTML='<small>'+L('Planned only · verify matches before linking','كميات مخططة فقط · راجع المطابقات قبل الربط')+'</small>'+lines.map(x=>'<div dir="auto">'+E([x.sku,x.title,x.hint,x.planned].join(' · '))+'</div>').join('')
+    }catch(e){msg(e)}
+   };
+   act(f,()=>{
+    if(!lines.length)throw Error(L('Review the file','راجع الملف'));
+    const key=s=>String(s||'').replace(/[\s._/−–—-]+/gu,'').toUpperCase(),links=[];
+    const prepared=lines.map(x=>{
+     const matches=r.legacy.filter(t=>[x.sku,x.title,x.barcode].map(key).includes(key(t.model)));
+     if(matches.length>1||matches.some(t=>t.linked))throw Error(L('Review duplicate','راجع البند المتكرر')+' · '+x.title);
+     if(matches.length){links.push(matches[0].model);return {...x,legacy:matches[0].id}}
+     return x
+    });
+    if(links.length&&!confirm(L('Reuse these inventory models?','ربط البنود الموجودة بدل تكرارها؟')+'\n'+links.join('\n')))return;
+    return save({op:'sheet51',lines:prepared})
+   })
+  }
+  const waiting=page==='ns51'?pending.filter(x=>x.origin==='legacy'):pending;
+  if(waiting.length){
+   const heading=document.createElement('h3');heading.textContent=L('Assignment & supply','التخصيص والتوريد')+' · '+waiting.length;stage.append(heading)
+  }
+  for(const x of waiting){
+   const row=document.createElement('article');row.className='panel draft51';row.dataset.sku=x.sku;
+   const op=!x.cat?'assign51':!x.supplied?'supply51':'convert51';
+   let fields;
+   if(!x.cat)fields=sys()+submit51(L('Assign','تخصيص'));
+   else if(!x.supplied)fields=field48('qty',L('Actually supplied','الكمية المورّدة فعليًا'),'',inputNum)+submit51(L('Mark supplied','تأكيد التوريد'));
+   else fields=select48('service',L('Service','الخدمة'),[['',L('New service','خدمة جديدة')],...r.services.filter(s=>s.cat===x.cat&&s.kind==='materials').map(s=>[s.id,s.code+' · '+s.title])])+'<div class="new51">'+field48('code',L('Code','كود الخدمة'),'','required')+field48('title',L('Name','اسم الخدمة'),'','required')+'</div>'+select48('base',L('Installation unit','وحدة التركيب'),choice(['m','pc'].map(k=>[k,words48(k)])),'required')+factor51()+submit51(L('Move to Services','تحويل للخدمات'));
+   row.innerHTML='<strong dir="auto">'+E(x.sku+' · '+x.model)+'</strong><small>'+E([x.cat||x.hint,L('Source','المصدر')+' '+x.planned,x.supplied&&L('Supplied','تم التوريد')+' '+x.supplied].filter(Boolean).join(' · '))+'</small><form class="fields48">'+fields+'</form>'+button48('discard51',L('Cancel preparation','إلغاء التجهيز'),true);
+   stage.append(row);
+   const f=row.querySelector('form'),common={id:x.id,rev:x.rev};
+   if(op==='assign51'&&cats.some(([k])=>k===x.hint))f.elements.cat.value=x.hint;
+   if(op==='convert51'){
+    f.oninput=()=>{
+     const old=!!f.elements.service.value,group=f.querySelector('.new51');group.hidden=old;group.querySelectorAll('input').forEach(el=>el.disabled=old);
+     calc51(f,x.supplied,f.elements.base.value)
+    };f.elements.factor.onfocus=()=>f.elements.factor.select();f.oninput()
+   }
+   act(f,()=>{
+    const v=entries(f),existing=r.services.find(t=>t.id===v.service);
+    if(existing){v.code=existing.code;v.title=existing.title}
+    if(op==='supply51'&&!confirm(L('Confirm actual supply','تأكيد التوريد الفعلي')+' · '+v.qty))return;
+    if(op==='convert51'){
+     if(!calc51(f,x.supplied,v.base)||!confirm(x.sku+' · '+f.querySelector('.calc51').textContent))return;
+     v.factor=num51(v.factor)
+    }
+    return save({op,...common,...v})
+   });
+   act(row.querySelector('[data-do=discard51]'),()=>{if(prompt(L('Cancel · type ','للإلغاء اكتب ')+x.sku)===x.sku)return save({op:'discard51',...common,confirm:x.sku})})
+  }
+  if(page==='ns51'){
+   for(const i of r.items.filter(x=>!x.removed&&x.unreceived)){
+    const s=r.services.find(t=>t.id===i.service),card=document.createElement('article');card.className='panel first51';
+    card.innerHTML='<strong>'+E(i.sku+' · '+i.title)+'</strong><p>'+E([s.cat,s.title,L('Planned','المخطط')+' '+qty48(i.planned,i.base)].join(' · '))+'</p><form class="fields48">'+field48('qty',L('Actually supplied','الكمية المورّدة فعليًا'),'',inputNum)+factor51()+submit51(L('Confirm first supply','تأكيد أول توريد'))+'</form>';
+    stage.append(card);const f=card.querySelector('form');
+    f.oninput=()=>calc51(f,f.elements.qty.value,i.base);f.elements.factor.onfocus=()=>f.elements.factor.select();
+    act(f,()=>{const v=entries(f);if(calc51(f,v.qty,i.base)&&confirm(i.sku+' · '+f.querySelector('.calc51').textContent))return save({op:'first51',item:i.id,revision:i.revision,base:i.base,qty:v.qty,factor:num51(v.factor),confirm:i.sku})})
+   }
+   return
+  }
+  for(const i of r.items.filter(x=>x.removed)){
+   const restore=document.createElement('button');restore.className='alt48';restore.textContent=L('Restore','استرجاع')+' · '+i.sku;stage.append(restore);
+   act(restore,()=>{if(confirm(restore.textContent))return save({op:'restore51',item:i.id,confirm:i.sku,revision:i.revision})})
+  }
+ }
+ const listBox=document.createElement('div');listBox.className='mat48';
+ listBox.innerHTML='<article class="panel">'+field48('search',L('Find material','بحث بالكود أو الموديل'),'','type="search"')+'<div class="fields48">'+select48('filter',L('System','النظام'),[['',L('All','الكل')],...cats])+select48('servicefilter',L('Service','الخدمة'),[['',L('All','الكل')],...r.services.map(x=>[x.id,x.title])])+'</div></article><div class="mat48 rows48"></div>';stage.append(listBox);
  const draw=()=>{
   const dest=q('.rows48'),term=q('[name=search]').value.trim().toLowerCase(),cat=q('[name=filter]').value,svc=q('[name=servicefilter]').value;
   dest.replaceChildren();
   for(const s of r.services){
    if((cat&&s.cat!==cat)||(svc&&s.id!==svc))continue;
-   const perm=r.permissions.find(x=>x.cat===s.cat),stock=s.kind==='materials',items=r.items.filter(i=>i.service===s.id&&[s.code,s.title,i.sku,i.title,i.barcode,i.description].join(' ').toLowerCase().includes(term));
+   const perm=r.permissions.find(x=>x.cat===s.cat),stock=s.kind==='materials',items=r.items.filter(i=>!i.removed&&i.service===s.id&&[s.code,s.title,i.sku,i.title,i.barcode,i.description].join(' ').toLowerCase().includes(term));
    if(!items.length)continue;
    const el=document.createElement('article');el.className='panel';
    el.innerHTML='<h3>'+E(s.code+' · '+s.title)+'</h3><small>'+E([s.cat,words48(s.kind),L('Contract','التعاقد')+' × '+s.planned].join(' / '))+'</small>';
    dest.append(el);
    for(const i of items){
     const row=document.createElement('div');el.append(row);row.className='item48';row.dataset.sku=i.sku;
-    const ops=stock?[...(r.admin?['receive']:[]),...(perm.issue?['issue','return','waste']:[]),...(perm.install?['install']:[])]:perm.install?['complete']:[];
-    const measures=[[L('Planned','المخطط'),i.planned],...(stock?[[L('Warehouse','المخزن'),i.warehouse],[L('On site','العهدة'),i.site],[L('Waste','الهالك'),i.waste]]:[]),[words48(stock?'install':'complete'),i.installed],[L('Reserved','محجوز'),i.reserved]];
-    row.innerHTML='<strong dir="auto">'+E(i.sku+' · '+i.title)+'</strong><small>'+E([i.barcode,i.description].filter(Boolean).join(' · '))+'</small>'+(i.legacy?'<small>'+L('Linked to existing inventory','مرتبط بالمخزون الموجود')+'</small>':'')+(i.pack!==i.base?'<small dir="auto">'+E('1 '+i.pack+' = '+qty48(i.factor,i.base))+'</small>':'')+'<div class="totals48">'+measures.map(([k,v])=>metric48(k,qty48(v,i.base))).join('')+'</div>'+(ops.length?button48('move',L('Record movement','تسجيل حركة')):'')+
-     (stock&&r.admin?' '+button48('factor',L('Change factor','تعديل المعامل'),true):'')+'<div class="editor48"></div>';
-    const editor=row.querySelector('.editor48');
-    function edit(factor){
-     const form=document.createElement('form');form.className='edit48';editor.replaceChildren(form);
-     form.innerHTML=(factor?field48('pack',L('Pack name','اسم العبوة'),i.pack===i.base?'':i.pack,'required maxlength=32')+field48('factor',L('Units per pack','الوحدات لكل عبوة')+' · '+words48(i.base),i.factor,inputNum)+'<small>'+L('Previous movements retain their factor','الحركات السابقة تحتفظ بمعاملها')+'</small>':
-      select48('op',L('Movement','الحركة'),ops.map(k=>[k,words48(k)]))+'<div class="fields48">'+field48('qty',L('Quantity','الكمية'),'',inputNum)+select48('unit',L('Unit','الوحدة'),[])+'</div><div class="dest48 fields48">'+select48('holder',L('Recipient','صاحب العهدة'),r.people.map(x=>[x.id,x.name]),'required')+select48('location',L('Location','الموقع'),[['',L('Choose','اختر')],...r.locations.map(x=>[x.id,x.name])],'required')+'</div><strong class="estimate48"></strong>')+
-      field48('reason',L('Note · required for waste or a factor change','ملاحظة · مطلوبة للهالك وتعديل المعامل'))+'<div class="bar48"><button type="submit">'+L('Confirm','تأكيد')+'</button>'+button48('cancel',L('Cancel','إلغاء'),true)+'</div>';
-     form.querySelector('[data-do=cancel]').onclick=()=>editor.replaceChildren();
-     const e=form.elements;
-     if(!factor){
-      if(!r.locations.length)form.querySelector('.dest48').insertAdjacentHTML('beforeend','<small>'+L('Add a project location before issue or installation','أضف موقعًا للمشروع قبل الصرف أو التركيب')+'</small>');
-      e.holder.value=user;
-      const estimate=()=>{
-       const n=+e.qty.value*(e.unit.value===i.base?1:i.factor),bal=r.custody.find(z=>z.item===i.id&&z.holder===e.holder.value&&z.loc===e.location.value)?.balance||0;
-       form.querySelector('.estimate48').textContent=qty48(n,i.base)+(e.op.value!=='receive'&&stock?' · '+L('Custody','العهدة')+' '+qty48(bal,i.base):'')
-      };
-      const change=()=>{
-       const receive=e.op.value==='receive';
-       form.querySelector('.dest48').style.display=receive?'none':'';
-       e.holder.disabled=e.location.disabled=receive;
-       e.unit.innerHTML=options48([...(receive&&i.pack!==i.base?[[i.pack,i.pack]]:[]),[i.base,words48(i.base)]]);
-       e.reason.required=e.op.value==='waste';estimate()
-      };
-      e.op.onchange=change;form.oninput=estimate;change()
-     }else e.reason.required=true;
-     act(form,async()=>{
-      const j={item:i.id,revision:i.revision,...entries(form)};
-      if(factor){
-       if(!j.pack.trim()||j.pack.trim().toLowerCase()===i.base||j.reason.trim().length<3)throw Error(L('Check pack name and reason','راجع اسم العبوة والسبب'));
-       return save({...j,op:'factor'})
-      }
-      if((j.op==='waste'&&j.reason.trim().length<3)||(+j.qty%1!==0&&(j.unit!==i.base||['pc','session','license'].includes(i.base))))throw Error(L('Check quantity and note','راجع الكمية والملاحظة'));
-      await save({...j,occurred:new Date().toISOString()},words48(j.op)+' · '+i.sku+' · '+j.qty+' '+j.unit)
-     });
-     form.scrollIntoView({block:'start'})
+
+    row.innerHTML='<strong dir="auto">'+E(i.sku+' · '+i.title)+'</strong><small>'+E(i.factor!==1?'1 × '+qty48(i.factor,i.base):words48(i.base))+'</small><div class="totals48">'+metric48(L('Warehouse','المخزن'),qty48(i.warehouse,i.base))+metric48(L('Installed','المركّب'),qty48(i.installed,i.base))+'</div><div class="bar48">'+(perm.install&&stock?button48('install51',L('Install','تركيب')):'')+(r.admin?button48('remove51',L('Remove from Services','إزالة من الخدمات'),true):'')+'</div><div class="editor48"></div>';
+    const bar=row.querySelector('.bar48');
+    if(i.unreceived&&r.admin){
+     bar.insertAdjacentHTML('afterbegin',button48('supplyFirst',L('Confirm supply','تأكيد التوريد')));
+     bar.querySelector('[data-do=supplyFirst]').onclick=()=>open30('ns51')
     }
-    const move=row.querySelector('[data-do=move]'),factor=row.querySelector('[data-do=factor]');
-    if(move)move.onclick=()=>edit(false);if(factor)factor.onclick=()=>edit(true)
+    if(i.site>0){
+     const held=r.custody.filter(t=>t.item===i.id&&t.balance>0&&r.people.some(z=>z.id===t.holder)&&r.locations.some(z=>z.id===t.loc));
+     bar.insertAdjacentHTML('beforebegin',metric48(L('Existing custody','العهدة الحالية'),qty48(i.site,i.base)));
+     if(perm.install&&held.length){
+      bar.insertAdjacentHTML('afterbegin',button48('held51',L('Install from custody','تركيب من العهدة')));
+      bar.querySelector('[data-do=held51]').onclick=()=>{
+       const d=row.querySelector('.editor48');
+       d.innerHTML='<form class="edit48">'+select48('held',L('Custody and location','العهدة والموقع'),choice(held.map((t,n)=>[n,[r.people.find(z=>z.id===t.holder).name,r.locations.find(z=>z.id===t.loc).name,qty48(t.balance,i.base)].join(' · ')])),'required')+field48('qty',words48(i.base),'',i.base==='pc'?'required type="number" min="1" step="1"':inputNum)+submit51(L('Confirm installation','تأكيد التركيب'))+button48('close51',L('Cancel','إلغاء'),true)+'</form>';
+       const f=d.querySelector('form');f.querySelector('[data-do=close51]').onclick=()=>d.replaceChildren();
+       act(f,()=>{const v=entries(f),t=held[v.held];if(!t||+v.qty>t.balance)throw Error(L('Check custody','راجع العهدة'));return save({op:'install',item:i.id,revision:i.revision,qty:v.qty,unit:i.base,holder:t.holder,location:t.loc,occurred:new Date().toISOString()},L('Installation','تركيب')+' · '+i.sku)})
+      }
+     }
+    }
+    if(i.warehouse<=0)bar.querySelector('[data-do=install51]')?.remove();
+    const remove=row.querySelector('[data-do=remove51]'),install=row.querySelector('[data-do=install51]');
+    if(remove)act(remove,async()=>{
+     if((await queue30.list()).some(x=>x.args?.j?.item===i.id))throw Error(L('Sync pending work first','زامن الحركات المعلقة أولاً'));
+     if(prompt(L('Keep stock and history. To remove from Services type ','هيفضل المخزون والسجل محفوظين. للإزالة من الخدمات اكتب ')+i.sku)===i.sku)await save({op:'remove51',item:i.id,revision:i.revision,confirm:i.sku})
+    });
+    if(install)install.onclick=()=>{
+     const d=row.querySelector('.editor48');if(!r.locations.length){d.textContent=L('Add a location first','أضف مبنى أولًا');return}
+     const names=[...new Set(r.locations.map(l=>l.building))];
+     d.innerHTML='<form class="edit48">'+field48('qty',L('Install','تركيب')+' · '+words48(i.base),'',i.base==='pc'?'required type="number" min="1" step="1" inputmode="numeric"':inputNum)+select48('building',L('Building','المبنى'),choice(names.map(k=>[k,k])),'required')+select48('location',L('Floor (optional)','الدور (اختياري)'),[])+'<div class="bar48">'+submit51(L('Confirm installation','تأكيد التركيب'))+button48('cancel',L('Cancel','إلغاء'),true)+'</div></form>';
+     const f=d.querySelector('form');f.elements.building.onchange=()=>{f.elements.location.innerHTML=options48([['',L('Building only','المبنى فقط')],...r.locations.filter(x=>x.building===f.elements.building.value).map(x=>[x.id,x.floor])])};
+     f.querySelector('[data-do=cancel]').onclick=()=>d.replaceChildren();
+     act(f,async()=>{
+      const v=entries(f),l=r.locations.find(t=>t.building===v.building&&(!v.location||v.location===t.id));
+      if(!l||+v.qty>i.warehouse)throw Error(L('Check location and available quantity','راجع الموقع والرصيد المتاح'));
+      const j={op:'install51',item:i.id,revision:i.revision,qty:v.qty,unit:i.base,building:l.building,location:l.id,buildingOnly:!v.location,floor:v.location?l.floor:null,occurred:new Date().toISOString()};
+      await save(j,L('Installation','تركيب')+' · '+i.sku+' · '+qty48(+v.qty,i.base))
+     });f.scrollIntoView({block:'nearest'})
+    }
    }
   }
   if(!dest.childElementCount)dest.textContent=L('No matching items','لا توجد بنود مطابقة')
@@ -3070,12 +3138,12 @@ async function materials48(page,box,here,say,pid,note){
  draw()
 }
 
-const pages30={services:['Services','الخدمات'],daily:['Daily history','السجل اليومي'],board:['Advanced dashboard','لوحة متابعة المشاريع'],plan:['Project planning','الخطة الزمنية'],issue:['Issues & snags','الملاحظات والمشاكل'],test:['Commissioning','الاختبارات والاعتماد'],sync:['Field work & sync','العمل الميداني والمزامنة'],report:['Reports & handover','التقارير والتسليم'],audit:['Activity log','سجل التعديلات']};
+const pages30={ns51:['Non-serialized assignment','تخصيص بدون سيريال'],locations51:['Edit locations','تعديل المواقع'],services:['Services','الخدمات'],daily:['Daily history','السجل اليومي'],board:['Advanced dashboard','لوحة متابعة المشاريع'],plan:['Project planning','الخطة الزمنية'],issue:['Issues & snags','الملاحظات والمشاكل'],test:['Commissioning','الاختبارات والاعتماد'],sync:['Field work & sync','العمل الميداني والمزامنة'],report:['Reports & handover','التقارير والتسليم'],audit:['Activity log','سجل التعديلات']};
 const title30=k=>L(...pages30[k]);
 const admin30=()=>profile?.role==='super_admin';
 const peopleAdmin33=()=>admin30()||!!(profile?.is_active&&profile.role==='engineer'&&rights31?.departmentAdmin);
 const projectAdmin33=()=>admin30()||!!(peopleAdmin33()&&active?.id&&rights31.projects?.[active.id]?.includes('view'));
-const allowed30=k=>active&&profile?.is_active&&({services:profile.role!=='viewer',daily:profile.role!=='viewer',board:canDashboard(),audit:projectAdmin33(),report:rights31.managed?may31('reports',active.id):exportAllowed12(),sync:profile.role!=='viewer'}[k]??true);
+const allowed30=k=>active&&profile?.is_active&&({ns51:admin30(),locations51:admin30()||may31('locations',active.id),services:profile.role!=='viewer',daily:profile.role!=='viewer',board:canDashboard(),audit:projectAdmin33(),report:rights31.managed?may31('reports',active.id):exportAllowed12(),sync:profile.role!=='viewer'}[k]??true);
 function nav30(){
  if(!active)return;
  const group=document.createElement('div');group.className='navgroup17c';
@@ -3150,6 +3218,10 @@ const queue30=(()=>{
   if(navigator.onLine)flush().catch(()=>{});
   return L('Saved on this device. Waiting for sync.','محفوظ على هذا الجهاز في انتظار المزامنة.');
  }
+ async function hasPending51(pid){
+ const owner=[url,profile.user_id,pid].join('|');
+ return (await dbop('readonly','getAll')).some(x=>x.owner===owner)
+}
  async function forgetProject(pid){const owner=[url,profile.user_id,pid].join('|');for(const x of await dbop('readonly','getAll',[]))if(x.owner===owner&&x.fn!=='titan_material48')await remove(x.id)}
  async function prune31(uid,denyAll=false){
   if(demo30||!window.indexedDB)return;
@@ -3170,7 +3242,7 @@ const queue30=(()=>{
   const x=(await list()).find(z=>z.id===args.j.req);
   return x?.error?L('Not applied. Review Sync · ','لم يُنفّذ. راجع المزامنة · ')+x.error:x?L('On this device · awaiting sync','على الجهاز في انتظار المزامنة'):L('Recorded · check Daily history for approval','تم التسجيل · راجع حالة الاعتماد في السجل اليومي');
  }
- return {prune31,list,send,flush,remove,put,forgetProject,enqueue48}
+ return {prune31,list,send,flush,remove,put,forgetProject,enqueue48,hasPending51}
 })();
 window.addEventListener('online',async()=>{if(!active)return;const pid=active.id;await queue30.flush().catch(()=>{});if(active?.id===pid&&document.querySelector('.ops30[data-page=sync]'))open30('sync',L('Review pending changes below. Refresh the project to see new data.','راجع حالة المزامنة ثم حدّث المشروع لعرض البيانات الجديدة.'))});
 const work30=pid=>rows('titan_work30','&project_id=eq.'+encodeURIComponent(pid));
@@ -3208,7 +3280,7 @@ async function open30(page,note=''){
  }
  say(note||L('Loading…','جارٍ التحميل…'));
  try{
- if(page==='services'||page==='daily'){await materials48(page,box,here,say,pid,note);return}
+ if(['services','daily','ns51','locations51'].includes(page)){await materials48(page,box,here,say,pid,note);return}
  if(page==='sync'){
   const list=await queue30.list();if(!here())return;
   say(note||L('Pending changes are stored on this device for this user and project. Keep this session open until sync finishes.','التغييرات المعلقة محفوظة على الجهاز للمستخدم والمشروع الحاليين. اترك الجلسة مفتوحة حتى تكتمل المزامنة.'));
@@ -3998,6 +4070,7 @@ function liveProjects(){
      const confirmBtn=document.createElement('button');confirmBtn.textContent=label;confirmBtn.className=b.className;box.append(confirmBtn);
      confirmBtn.onclick=async()=>{
       for(const f of box.querySelectorAll('input'))payload[f.name]=f.value;
+      if(op==='delete'&&await queue30.hasPending51(p.id)){status.textContent=L('Review pending sync before deleting','راجع المزامنة قبل حذف المشروع');return}
       if(op==='delete'&&payload.confirmation!==p.project_name){status.textContent=L('Name must match exactly','الاسم غير مطابق');return}
       if(!confirm(label+' · '+p.project_name+'?'))return;
       confirmBtn.disabled=true;
