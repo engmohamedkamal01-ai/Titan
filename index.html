@@ -767,6 +767,29 @@ button.danger36:disabled{opacity:.5}
  #main .filters46 button,#main .bulk45 .filters46 button{flex-direction:column;gap:2px;padding:5px 1px;font-size:13px}
  #main .filters46:has([data-filter=mixed]:not([hidden])) button{flex-basis:40%}
 }
+</style><style>
+#main .scope47{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;max-width:580px;margin:0 0 12px}
+#main .scope47[hidden]{display:none!important}
+#main .scope47 label{display:grid;gap:5px;min-width:0;color:var(--muted);font-weight:700;font-size:13px;line-height:1.3}
+#main .scope47 select{display:block;width:100%;min-width:0;max-width:100%;padding:8px;font-size:16px;min-height:45px;text-overflow:ellipsis;border-radius:10px;background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+#main .scope47 .matches47{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px;color:var(--ink)}
+#main .scope47 button{background:transparent;color:var(--teal);border:0;min-height:42px;padding:0 3px;cursor:pointer;font-weight:700;font-size:13px}
+#main .scope47 button:disabled{visibility:hidden}
+#main .bulk45 .scope47{margin:0 0 8px;gap:2px 8px}
+#main .bulk45 .scope47 .matches47{display:none}
+#main .bulk45 .scope47 select{font-size:16px;padding:6px}
+#main .bulk45 .fields45{border-top:1px solid var(--line);padding-top:8px}
+#main .bulk45 .list45{max-height:clamp(106px,19dvh,226px)}
+@media(max-width:600px){
+ #main .bulk45 .fields45{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #main .bulk45 .fields45 label{font-size:13px;line-height:1.3;align-content:end}
+ #main .bulk45 .fields45 select{padding:6px;text-overflow:ellipsis}
+ #main .scope47 label{align-content:end}
+ #main .bulk45 .head45{min-height:48px}
+ #main .bulk45 .hint45{margin:9px 0}
+ #main .bulk45 .count45{padding:6px 0}
+ #main .bulk45 .filters46:has([data-filter=mixed]:not([hidden])) button{flex-basis:20%;font-size:12px;overflow-wrap:anywhere}
+}
 </style></head><body><div class="layout"><aside class="sidebar"><div class="brand"><small>AUDIO TECHNOLOGY · ENGINEERING</small><select id="project" onchange="switchProject(this.value)"></select></div><nav id="nav"></nav><button onclick="backup()">Export backup</button><button onclick="document.getElementById('restore').click()">Import backup</button><input type="file" hidden id="restore" accept=".json" onchange="restore(this)"><div style="margin-top:20px;padding:12px 0;text-align:center;font-size:12px;opacity:.8">TITAN · 1.0.1 · Step 18</div></aside><main class="main" id="main"></main></div><style>#cloudlogin{max-width:440px;margin:10vh auto;padding:25px;background:white;border-radius:16px}#cloudlogin input{display:block;width:100%;margin:8px 0 16px}#cloudstatus{white-space:pre-wrap;color:var(--muted);padding:10px}.cloudtable{overflow:auto}.cloudtable table{width:100%}.cloudtable td,.cloudtable th{padding:9px;text-align:left;border-bottom:1px solid #dce4ed}</style><section id="cloudlogin"><h1>TITAN</h1><p>Cloud workspace · Step 18 · Internet required</p><form id="login"><label>Username, email or mobile<input id="email" type="text" required></label><label>Password<input id="password" type="password" required></label><button type="submit">Sign in</button></form><p id="loginstatus" role="status"></p></section><script>
 const $=id=>document.getElementById(id), E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const url='https://eqdhvvqlbtonzbisqrwj.supabase.co', key='sb_publishable_Q5bm_WNLCkQt9zpzR-aQfA_9_zkcZJn';let token='',profile=null,projects=[],active=null,tab='Overall',data={},seq=0;const tabs=['Overall','Projects','Buildings','Master Inventory','Model Assignment','Access Control','CCTV','Supply','Installation','Registration','Camera Explorer','Servers','Network','Accessories','Other','Spare Parts','Maintenance','Export'];
@@ -1636,12 +1659,123 @@ async function refresh(){try{let a=await req('/rest/v1/titan_site_mac?select=*&p
 tabs.push('Non-Serialized Items');
 const render12C=render;
 render=function(){render12C();if(!active)return;let pid=active.id,main=$('main');if(!(data.inventory||[]).length&&(profile.role==='super_admin'||!myPerm11()?.category_restricted)&&!['Overall','Projects','Buildings','Master Inventory','Non-Serialized Items','Export'].includes(tab)){main.innerHTML='<h2>Initial Inventory Required</h2><p>Import ModelName and Serial before starting execution.</p><button onclick="go(\'Master Inventory\')">Open Master Inventory</button>';return}if(tab==='Non-Serialized Items'){main.innerHTML='<h2>Non-Serialized Items</h2><p>Read only — excluded from execution and progress.</p><input id="nsSearch" placeholder="Search model"><div id="nsRows">Loading…</div>';let search=$('nsSearch'),target=$('nsRows');rows('titan_non_serialized','&project_id=eq.'+pid).then(a=>{if(!target.isConnected||active?.id!==pid)return;let m=new Map();for(let x of a)m.set(x.model,(m.get(x.model)||0)+x.quantity);let list=[...m].sort((a,b)=>a[0].localeCompare(b[0]));let show=()=>target.innerHTML=table(['Model','Quantity'],list.filter(x=>x[0].includes(search.value.toLowerCase())));search.oninput=show;show();if(exportAllowed12()){let b=document.createElement('button');b.textContent='Export non-serialized (.xlsx)';b.onclick=async()=>{try{if(active?.id!==pid)return;let fresh=await rows('titan_non_serialized','&project_id=eq.'+pid);let perms=await rows('titan_project_permissions','&project_id=eq.'+pid);if(active?.id!==pid||!(profile.role==='super_admin'||perms.some(x=>x.user_id===profile.user_id&&x.can_export)))return;let sums=new Map();for(let x of fresh)sums.set(x.model,(sums.get(x.model)||0)+x.quantity);await download12({'Non-Serialized Items':[['Model','Quantity'],...sums]},'TITAN-Non-Serialized')}catch(e){alert(e.message)}};main.append(b)}}).catch(e=>target.textContent=e.message)}};
+// Use the actual inventory keys, even when the current editor omits retired options.
+function modelKeys47(list,row){
+ function uniform(values){
+  const keys=new Set(values);
+  return keys.size===1?keys.values().next().value:null;
+ }
+ const normalizeType=value=>String(value??'').trim();
+ let system=uniform(list.map(i=>systemCode46(i.category)));
+ let type=uniform(list.map(i=>normalizeType(i.type_key)));
+ // A model-wide edit must not silently copy the first serial's assignment.
+ if(system===null){
+  row.cat.options[0].textContent=L('Mixed systems','أنظمة مختلفة');
+  row.cat.selectedIndex=0;
+  row.fill(null);
+ }
+ let placeholder=null;
+ if(type===null||(type&&row.type.value!==type)){
+  placeholder=new Option(type===null?L('Mixed types','أنواع مختلفة'):type+L(' (inactive)',' (غير نشط)'),'');
+  placeholder.disabled=true;
+  row.type.prepend(placeholder);row.type.selectedIndex=0;
+ }
+ row.initial=row.read();
+ row.resolved47=()=>!!placeholder&&row.type.selectedOptions[0]!==placeholder;
+ row.check47=()=>row.type.setCustomValidity(placeholder&&!row.resolved47()
+  ?L('Choose a type or explicitly clear it before saving.','اختر نوع الجهاز أو أزل النوع صراحةً قبل الحفظ.'):'');
+ row.pair47=()=>!row.resolved47()&&row.cat.value===row.initial.p_category&&row.type.value===(row.initial.p_type||'')
+  ?[system,type]:[systemCode46(row.cat.value),row.type.value];
+ row.status46=()=>{
+  const s=row.pair47()[0];
+  return s===null?'mixed':s?'assigned':'unassigned';
+ };
+ row.commit46=args=>{
+  placeholder?.remove();placeholder=null;
+  system=systemCode46(args.p_category);type=args.p_type||'';row.initial=args;
+ };
+}
+function systemFilters47(rows,start,change){
+ const root=document.createElement('div');root.className='scope47';
+ root.innerHTML=`<label>${L('Filter by system','فلترة حسب النظام')}<select class="system47"></select></label>
+ <label>${L('Filter by device type','فلترة حسب نوع الجهاز')}<select class="device47"></select></label>
+ <div class="matches47"><span role="status"></span><button type="button">${L('Clear filters','مسح الفلاتر')}</button></div>`;
+ const [system,type]=root.querySelectorAll('select'),clear=root.querySelector('button'),count=root.querySelector('span');
+ const systems=new Map(),types=new Map(),names=new Map(),titles=new Map();
+ const code=systemCode46;
+ const pair=(s,t)=>JSON.stringify([s,t]);
+ for(const c of data.categories||[])names.set(code(c.category_key),c.display_name||c.category_key);
+ for(const t of data.device_types||[])titles.set(pair(code(t.base_category),t.type_key),t.display_name||t.type_key);
+ function add(s,t){
+  if(!s)return;
+  systems.set(s,names.get(s)||s);
+  if(t)types.set(pair(s,t),{s,title:titles.get(pair(s,t))||t});
+ }
+ for(const r of rows)add(...r.pair47());
+ for(const t of data.device_types||[])if(t.active&&names.has(code(t.base_category)))add(code(t.base_category),t.type_key);
+ for(const c of data.categories||[])if(c.active)add(code(c.category_key),'');
+ const sorted=(a,b)=>a[1].localeCompare(b[1],arabic?'ar':'en',{numeric:true});
+ function option(title,value){
+  const o=new Option(title,value);o.dataset.raw='';return o;
+ }
+ system.add(option(L('All systems','كل الأنظمة'),''));
+ for(const [k,title] of [...systems].sort(sorted))system.add(option(title,k));
+ function rebuild(key){
+  const s=system.value;
+  const options=[...types].filter(([,t])=>!s||s===t.s).map(([k,t])=>[k,s?t.title:t.title+' · '+systems.get(t.s)]).sort(sorted);
+  type.replaceChildren(option(L('All types','كل الأنواع'),''),option(L('No device type','بدون نوع جهاز'),'none'));
+  if(rows.some(r=>r.pair47()[1]===null)||key==='mixed')type.add(option(L('Mixed types','أنواع مختلفة'),'mixed'));
+  for(const [k,title] of options)type.add(option(title,k));
+  type.value=key||'';
+  if(type.selectedIndex<0)type.selectedIndex=0;
+ }
+ function restore(state){
+  if(state?.system&&!systems.has(state.system)){
+   systems.set(state.system,state.system);system.add(option(state.system,state.system));
+  }
+  if(state?.type?.startsWith('[')&&!types.has(state.type)){
+   const [s,t]=JSON.parse(state.type);add(s,t);
+  }
+  system.value=state?.system||'';
+  if(system.selectedIndex<0)system.selectedIndex=0;
+  rebuild(state?.type);
+ }
+ function reset(){restore(null)}
+ function accept(r){
+  const [s,t]=r.pair47(),k=type.value;
+  if(system.value&&s!==system.value)return false;
+  if(!k)return true;
+  if(s===null)return false;
+  if(k==='none')return t==='';
+  if(k==='mixed')return t===null;
+  return !!t&&pair(s,t)===k;
+ }
+ function state(){return {system:system.value,type:type.value}}
+ function active(){return !!(system.value||type.value)}
+ function paint(n,key){
+  root.hidden=key==='unassigned'||key==='mixed';
+  count.textContent=L('Matching models: ','الموديلات المطابقة: ')+n;
+  clear.disabled=!active()&&key==='all';
+ }
+ system.onchange=()=>{rebuild('');change(false)};
+ type.onchange=()=>change(false);
+ clear.onclick=()=>{reset();change(true)};
+ restore(start);
+ const target=()=>system.value||types.get(type.value)?.s||'';
+ return {root,accept,paint,active,state,restore,reset,target};
+}
+
 function assignmentFilters46(rows,start,change){
  const root=document.createElement('div');
  root.className='filters46';root.setAttribute('role','group');root.setAttribute('aria-label',L('System assignment','حالة تحديد النظام'));
  const labels={all:L('All','الكل'),unassigned:L('Unassigned','بدون نظام'),assigned:L('Assigned','تم التحديد'),mixed:L('Mixed','مختلط')};
  const controls=new Map();
- let key=start;
+ let key=start?.status||'all';
+ const scope=systemFilters47(rows,start,reset=>{if(reset)key='all';paint();change()});
+ const accept=r=>(key==='all'||r.status46()===key)&&scope.accept(r);
+ function restore(state){
+  key=state?.status||'all';scope.restore(state);paint();change();
+ }
  for(const [name,title] of Object.entries(labels)){
   const b=document.createElement('button'),n=document.createElement('strong');
   b.type='button';b.dataset.filter=name;b.dataset.raw='';b.append(title,n);
@@ -1650,12 +1784,14 @@ function assignmentFilters46(rows,start,change){
  }
  function choose(name){
   if(key===name)return;
+  if(name==='mixed'||name==='unassigned')scope.reset();
   key=name;paint();change();
  }
  function paint(){
   const counts={all:rows.length,unassigned:0,assigned:0,mixed:0};
   for(const r of rows)counts[r.status46()]++;
   if(!counts[key]&&key==='mixed')key='all';
+  scope.paint(rows.reduce((n,r)=>n+Number(accept(r)),0),key);
   for(const [k,{b,n}] of controls){
    b.hidden=k==='mixed'&&!counts.mixed;
    b.setAttribute('aria-pressed',String(key===k));
@@ -1663,7 +1799,7 @@ function assignmentFilters46(rows,start,change){
   }
  }
  paint();
- return {root,paint,choose,current:()=>key,accept:r=>key==='all'||r.status46()===key};
+ return {root,paint,choose,current:()=>key,accept,scope,restore,state:()=>({status:key,...scope.state()})};
 }
 function systemCode46(v){
  const code=String(v??'').trim().toLowerCase();
@@ -1675,7 +1811,7 @@ function modelView46(form,rows){
  const info=document.createElement('span'),review=document.createElement('button');
  info.setAttribute('role','status');review.type='button';review.textContent=L('Review changes','مراجعة التعديلات');
  notice.append(info,review);
- form.before(filters.root,notice);
+ form.before(filters.root,filters.scope.root,notice);
  function draw(){
   filters.paint();
   let shown=0,hiddenEdits=0;
@@ -1690,15 +1826,15 @@ function modelView46(form,rows){
   info.textContent=notes.join(' ');review.hidden=!hiddenEdits;notice.hidden=!notes.length;
  }
  function reveal(r){
-  if(r.box.hidden)filters.choose('all');
+  if(r.box.hidden)filters.restore(null);
  }
  review.onclick=()=>{
   const r=rows.find(x=>x.changed&&x.box.hidden);
   if(r){reveal(r);r.box.scrollIntoView({block:'center'});r.cat.focus({preventScroll:true})}
  };
- form.restoreFilter46=filters.choose;
+ form.restoreFilter46=filters.restore;
  draw();
- return {draw,reveal,current:filters.current};
+ return {draw,reveal,current:filters.state};
 }
 
 function bulkModels45(form,rows,cats,types,valid,update,view){
@@ -1715,8 +1851,8 @@ function bulkModels45(form,rows,cats,types,valid,update,view){
   <div class="tools45"><label><input type="checkbox" class="all45"><span></span></label><button type="button" class="clear45">${L('Clear selection','إلغاء التحديد')}</button></div>
   <div class="list45" role="group" aria-label="${L('Models','الموديلات')}"><p hidden>${L('No matching models','لا توجد موديلات مطابقة')}</p></div>
   <div class="count45" role="status"></div>
-  <div class="fields45"><label>${L('System','النظام')}<select class="cat45"><option value="">${L('Choose system','اختر النظام')}</option></select></label>
-  <label>${L('Device type','نوع الجهاز')}<select class="type45" disabled></select></label></div>
+  <div class="fields45"><label>${L('Set system','تعيين النظام')}<select class="cat45"><option value="">${L('Choose system','اختر النظام')}</option></select></label>
+  <label>${L('Set device type','تعيين نوع الجهاز')}<select class="type45" disabled></select></label></div>
   <p class="hint45"></p>
   <button type="button" class="apply45" disabled></button>`;
   form.before(dlg);
@@ -1726,15 +1862,19 @@ function bulkModels45(form,rows,cats,types,valid,update,view){
   let visible=[],compatible=[];
   const filters=assignmentFilters46(rows,view.current(),()=>{
    for(const a of items)if(!filters.accept(a.r))set(a,false);
+   targetFromFilters();
    filter();
   });
-  search.before(filters.root);
+  search.before(filters.root,filters.scope.root);
   function refresh(){
    const n=selected.size,k=visible.reduce((s,a)=>s+Number(selected.has(a.r)),0);
    all.disabled=!visible.length;all.checked=k>0&&k===visible.length;all.indeterminate=k>0&&!all.checked;
    clear.disabled=!n;
    q('.count45').textContent=L('Selected ','المحدّد ')+n+L(' of ',' من ')+items.filter(a=>filters.accept(a.r)).length+(n>k?L(' · Outside search: ',' · خارج البحث ')+(n-k):'');
-   const incompatible=cat.value&&type.selectedIndex===0&&[...selected].some(r=>r.type.value&&!compatible.some(x=>x.type_key===r.type.value));
+   const incompatible=cat.value&&type.selectedIndex===0&&[...selected].some(r=>{
+    const [s,t]=r.pair47();
+    return t===null||!!t&&(systemCode46(cat.value)!==s||!compatible.some(x=>x.type_key===t))
+   });
    hint.textContent=incompatible?L('Choose a compatible type or explicitly clear the existing types.','في أنواع غير متوافقة مع النظام. اختر نوعًا مناسبًا أو اختر إزالة النوع.'):
     L('Spare quantities stay unchanged. Review your edits before saving.','الكميات الاحتياطية هتفضل زي ما هي. راجع التعديلات قبل الحفظ.');
    hint.classList.toggle('warning45',!!incompatible);
@@ -1745,7 +1885,7 @@ function bulkModels45(form,rows,cats,types,valid,update,view){
    const key=normInstall(search.value);
    visible=items.filter(a=>{a.label.hidden=!filters.accept(a.r)||!a.name.includes(key);return !a.label.hidden});
    q('.list45 p').hidden=!!visible.length;
-   q('.tools45 span').textContent=(key||filters.current()!=='all'?L('Select matches','تحديد النتائج'):L('Select all','تحديد الكل'))+' ('+visible.length+')';
+   q('.tools45 span').textContent=(key||filters.scope.active()||filters.current()!=='all'?L('Select matches','تحديد النتائج'):L('Select all','تحديد الكل'))+' ('+visible.length+')';
    list.scrollTop=0;refresh();
   }
   function set(a,on){
@@ -1761,7 +1901,10 @@ function bulkModels45(form,rows,cats,types,valid,update,view){
    input.onchange=()=>{set(a,input.checked);refresh()};
   }
   search.oninput=filter;
-  all.onchange=()=>{for(const a of visible)set(a,all.checked);refresh()};
+  all.onchange=()=>{
+   if(all.checked&&filters.scope.active())for(const a of items)if(a.label.hidden)set(a,false);
+   for(const a of visible)set(a,all.checked);refresh()
+  };
   clear.onclick=()=>{for(const a of items)set(a,false);refresh()};
   for(const c of cats)if(c.category_key)cat.add(new Option(c.display_name,c.category_key));
   function choices(){
@@ -1783,7 +1926,12 @@ function bulkModels45(form,rows,cats,types,valid,update,view){
   };
   q('.close45').onclick=()=>dlg.close();
   dlg.onclose=()=>dlg.remove();
-  filter();choices();dlg.showModal();
+  function targetFromFilters(){
+   const currentSystem=filters.scope.target();
+   cat.value=currentSystem?cats.find(c=>systemCode46(c.category_key)===currentSystem)?.category_key||'':'';
+   choices()
+  }
+  filter();targetFromFilters();dlg.showModal();
  };
  return launch;
 }
@@ -1836,18 +1984,16 @@ function modelQuantities44(main,pid,cats,opts){
   function edit(redraw=true){
    const v=read();
    out.textContent=spare.validity.valid?total-v.p_spare_qty:'—';
-   r.changed=!spare.validity.valid||v.p_spare_qty!==r.initial.p_spare_qty||v.p_category!==r.initial.p_category||v.p_type!==r.initial.p_type;
+   r.check47();
+   r.changed=r.resolved47()||!spare.validity.valid||v.p_spare_qty!==r.initial.p_spare_qty||v.p_category!==r.initial.p_category||v.p_type!==r.initial.p_type;
    box.classList.toggle('changed44',r.changed);
    result.textContent='';message.textContent='';if(redraw)update();
   }
   cat.onchange=()=>{fill(cat.value===r.initial.p_category?r.initial.p_type:null);edit()};
   type.onchange=spare.oninput=spare.onchange=edit;
   if(!editable)for(const control of r.controls)control.disabled=true;
-  const systems=new Set(list.map(x=>systemCode46(x.category)));
-  let source=systems.size>1?'mixed':systems.has('')?'unassigned':'assigned';
-  r.status46=()=>cat.value===r.initial.p_category?source:systemCode46(cat.value)?'assigned':'unassigned';
-  r.commit46=args=>{source=systemCode46(args.p_category)?'assigned':'unassigned';r.initial=args};
-  r.fill=fill;r.edit=edit;rows.push(r);form.append(box);
+  r.fill=fill;modelKeys47(list,r);
+  r.edit=edit;rows.push(r);form.append(box);
  }
  form.onsubmit=async event=>{
   event.preventDefault();
