@@ -723,6 +723,35 @@ button.danger36:disabled{opacity:.5}
  #assignD .save44 button{width:100%}
  #assignD :is(input,select){scroll-margin-block:95px 180px}
 }
+</style><style>
+#main .bulkLaunch45,#main .bulk45 button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;font-size:15px;font-weight:700;cursor:pointer;border-radius:11px;border:0;line-height:1.3}
+#main .bulkLaunch45{background:var(--soft);color:var(--teal);padding:10px 16px;border:1px solid var(--teal);margin-bottom:14px}
+#main .bulk45{width:min(540px,calc(100vw - 20px));box-sizing:border-box;max-height:94vh;max-height:94dvh;overflow:auto;overscroll-behavior:contain;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:19px;padding:0 18px 16px;box-shadow:0 18px 64px #09142338;margin:auto}
+.bulk45::backdrop{background:#07152a80}
+.bulk45 :is(.head45,.tools45,.tools45 label,.list45 label){display:flex;align-items:center;gap:10px;justify-content:space-between;min-height:46px}
+.bulk45 .head45{min-height:58px}
+.bulk45 .head45 h3{margin:0;font-size:18px;outline:0}
+#main .bulk45 :is(.close45,.clear45){background:transparent;color:var(--teal);padding:0 2px}
+#main .bulk45 .clear45{font-size:13px}
+#main .bulk45 .close45{font-size:27px;width:44px;color:var(--ink)}
+#main .bulk45 button:disabled{opacity:.52;cursor:default}
+#main .bulk45 :is(input[type=search],select){width:100%;min-width:0;font-size:16px;min-height:45px;border-radius:10px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);padding:9px}
+.bulk45 .tools45 label,.bulk45 .list45 label{justify-content:flex-start;margin:0;font-size:14px;font-weight:600;cursor:pointer}
+#main .bulk45 input[type=checkbox]{appearance:auto;accent-color:var(--primary);width:20px;height:20px;min-height:0;flex:none;margin:0;padding:0}
+.bulk45 .list45{max-height:clamp(126px,28dvh,260px);overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:11px}
+.bulk45 .list45 label{padding:6px 11px;min-height:49px}
+.bulk45 .list45 label+label{border-top:1px solid var(--line)}
+.bulk45 .list45 label:has(:checked){background:var(--soft)}
+.bulk45 .list45 small{margin-inline-start:auto;white-space:nowrap;color:var(--muted);font-size:12px}
+.bulk45 .list45 [hidden]{display:none}
+.bulk45 .list45 p{text-align:center}
+.bulk45 .count45{font-size:14px;color:var(--teal);font-weight:700;padding:9px 0 12px}
+.bulk45 .fields45{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bulk45 .fields45 label{min-width:0;display:grid;gap:5px;font-size:14px;font-weight:700}
+#main .bulk45 .hint45{font-size:13px;margin:12px 0;line-height:1.45;color:var(--muted)}
+#main .bulk45 .warning45{color:var(--red)}
+#main .bulk45 .apply45{width:100%;min-height:47px;background:var(--primary);color:white}
+@media(max-width:540px){#main .bulkLaunch45{width:100%}#main .bulk45{padding:0 13px 13px}.bulk45 .fields45{grid-template-columns:1fr}.bulk45 .tools45 label{font-size:13px;gap:7px}}
 </style></head><body><div class="layout"><aside class="sidebar"><div class="brand"><small>AUDIO TECHNOLOGY · ENGINEERING</small><select id="project" onchange="switchProject(this.value)"></select></div><nav id="nav"></nav><button onclick="backup()">Export backup</button><button onclick="document.getElementById('restore').click()">Import backup</button><input type="file" hidden id="restore" accept=".json" onchange="restore(this)"><div style="margin-top:20px;padding:12px 0;text-align:center;font-size:12px;opacity:.8">TITAN · 1.0.1 · Step 18</div></aside><main class="main" id="main"></main></div><style>#cloudlogin{max-width:440px;margin:10vh auto;padding:25px;background:white;border-radius:16px}#cloudlogin input{display:block;width:100%;margin:8px 0 16px}#cloudstatus{white-space:pre-wrap;color:var(--muted);padding:10px}.cloudtable{overflow:auto}.cloudtable table{width:100%}.cloudtable td,.cloudtable th{padding:9px;text-align:left;border-bottom:1px solid #dce4ed}</style><section id="cloudlogin"><h1>TITAN</h1><p>Cloud workspace · Step 18 · Internet required</p><form id="login"><label>Username, email or mobile<input id="email" type="text" required></label><label>Password<input id="password" type="password" required></label><button type="submit">Sign in</button></form><p id="loginstatus" role="status"></p></section><script>
 const $=id=>document.getElementById(id), E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const url='https://eqdhvvqlbtonzbisqrwj.supabase.co', key='sb_publishable_Q5bm_WNLCkQt9zpzR-aQfA_9_zkcZJn';let token='',profile=null,projects=[],active=null,tab='Overall',data={},seq=0;const tabs=['Overall','Projects','Buildings','Master Inventory','Model Assignment','Access Control','CCTV','Supply','Installation','Registration','Camera Explorer','Servers','Network','Accessories','Other','Spare Parts','Maintenance','Export'];
@@ -1592,6 +1621,86 @@ async function refresh(){try{let a=await req('/rest/v1/titan_site_mac?select=*&p
 tabs.push('Non-Serialized Items');
 const render12C=render;
 render=function(){render12C();if(!active)return;let pid=active.id,main=$('main');if(!(data.inventory||[]).length&&(profile.role==='super_admin'||!myPerm11()?.category_restricted)&&!['Overall','Projects','Buildings','Master Inventory','Non-Serialized Items','Export'].includes(tab)){main.innerHTML='<h2>Initial Inventory Required</h2><p>Import ModelName and Serial before starting execution.</p><button onclick="go(\'Master Inventory\')">Open Master Inventory</button>';return}if(tab==='Non-Serialized Items'){main.innerHTML='<h2>Non-Serialized Items</h2><p>Read only — excluded from execution and progress.</p><input id="nsSearch" placeholder="Search model"><div id="nsRows">Loading…</div>';let search=$('nsSearch'),target=$('nsRows');rows('titan_non_serialized','&project_id=eq.'+pid).then(a=>{if(!target.isConnected||active?.id!==pid)return;let m=new Map();for(let x of a)m.set(x.model,(m.get(x.model)||0)+x.quantity);let list=[...m].sort((a,b)=>a[0].localeCompare(b[0]));let show=()=>target.innerHTML=table(['Model','Quantity'],list.filter(x=>x[0].includes(search.value.toLowerCase())));search.oninput=show;show();if(exportAllowed12()){let b=document.createElement('button');b.textContent='Export non-serialized (.xlsx)';b.onclick=async()=>{try{if(active?.id!==pid)return;let fresh=await rows('titan_non_serialized','&project_id=eq.'+pid);let perms=await rows('titan_project_permissions','&project_id=eq.'+pid);if(active?.id!==pid||!(profile.role==='super_admin'||perms.some(x=>x.user_id===profile.user_id&&x.can_export)))return;let sums=new Map();for(let x of fresh)sums.set(x.model,(sums.get(x.model)||0)+x.quantity);await download12({'Non-Serialized Items':[['Model','Quantity'],...sums]},'TITAN-Non-Serialized')}catch(e){alert(e.message)}};main.append(b)}}).catch(e=>target.textContent=e.message)}};
+function bulkModels45(form,rows,cats,types,valid,update){
+ const launch=document.createElement('button');
+ launch.type='button';launch.className='bulkLaunch45';launch.setAttribute('aria-haspopup','dialog');
+ launch.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m6 8 2 2 3-4m2 2h5M6 15l2 2 3-4m2 2h5"/></svg>'+L('Edit multiple models','تعديل عدة موديلات');
+ form.before(launch);
+ launch.onclick=()=>{
+  if(!valid()||busy||launch.disabled)return;
+  const dlg=document.createElement('dialog');
+  dlg.className='bulk45';dlg.setAttribute('aria-labelledby','title45');
+  dlg.innerHTML=`<div class="head45"><h3 id="title45" tabindex="-1" autofocus>${L('Edit multiple models','تعديل عدة موديلات')}</h3><button class="close45" type="button" aria-label="${L('Cancel','إلغاء')}">×</button></div>
+  <input type="search" dir="auto" placeholder="${L('Search model names','ابحث باسم الموديل')}" aria-label="${L('Search model names','ابحث باسم الموديل')}" autocomplete="off">
+  <div class="tools45"><label><input type="checkbox" class="all45"><span></span></label><button type="button" class="clear45">${L('Clear selection','إلغاء التحديد')}</button></div>
+  <div class="list45" role="group" aria-label="${L('Models','الموديلات')}"><p hidden>${L('No matching models','لا توجد موديلات مطابقة')}</p></div>
+  <div class="count45" role="status"></div>
+  <div class="fields45"><label>${L('System','النظام')}<select class="cat45"><option value="">${L('Choose system','اختر النظام')}</option></select></label>
+  <label>${L('Device type','نوع الجهاز')}<select class="type45" disabled></select></label></div>
+  <p class="hint45"></p>
+  <button type="button" class="apply45" disabled></button>`;
+  form.before(dlg);
+  const q=s=>dlg.querySelector(s),search=q('[type=search]'),list=q('.list45'),all=q('.all45'),clear=q('.clear45');
+  const cat=q('.cat45'),type=q('.type45'),apply=q('.apply45'),hint=q('.hint45');
+  const selected=new Set(),items=[];
+  let visible=[],compatible=[];
+  function refresh(){
+   const n=selected.size,k=visible.reduce((s,a)=>s+Number(selected.has(a.r)),0);
+   all.disabled=!visible.length;all.checked=k>0&&k===visible.length;all.indeterminate=k>0&&!all.checked;
+   clear.disabled=!n;
+   q('.count45').textContent=L('Selected ','المحدّد ')+n+L(' of ',' من ')+rows.length+(n>k?L(' · Outside search: ',' · خارج البحث ')+(n-k):'');
+   const incompatible=cat.value&&type.selectedIndex===0&&[...selected].some(r=>r.type.value&&!compatible.some(x=>x.type_key===r.type.value));
+   hint.textContent=incompatible?L('Choose a compatible type or explicitly clear the existing types.','في أنواع غير متوافقة مع النظام. اختر نوعًا مناسبًا أو اختر إزالة النوع.'):
+    L('Spare quantities stay unchanged. Review your edits before saving.','الكميات الاحتياطية هتفضل زي ما هي. راجع التعديلات قبل الحفظ.');
+   hint.classList.toggle('warning45',!!incompatible);
+   apply.disabled=!n||!cat.value||!!incompatible;
+   apply.textContent=L('Apply to selection','تطبيق على المحدّد')+(n?' ('+n+')':'');
+  }
+  function filter(){
+   const key=normInstall(search.value);
+   visible=items.filter(a=>{a.label.hidden=!a.name.includes(key);return !a.label.hidden});
+   q('.list45 p').hidden=!!visible.length;
+   q('.tools45 span').textContent=(key?L('Select matches','تحديد النتائج'):L('Select all','تحديد الكل'))+' ('+visible.length+')';
+   list.scrollTop=0;refresh();
+  }
+  function set(a,on){
+   a.input.checked=on;
+   if(on)selected.add(a.r);else selected.delete(a.r);
+  }
+  for(const r of rows){
+   const label=document.createElement('label'),input=document.createElement('input'),text=document.createElement('bdi'),total=document.createElement('small');
+   input.type='checkbox';text.dataset.raw='';text.textContent=r.initial.p_model;
+   total.textContent=L('Total ','الإجمالي ')+r.spare.max;
+   label.append(input,text,total);list.append(label);
+   const a={r,label,input,name:normInstall(text.textContent)};items.push(a);
+   input.onchange=()=>{set(a,input.checked);refresh()};
+  }
+  search.oninput=filter;
+  all.onchange=()=>{for(const a of visible)set(a,all.checked);refresh()};
+  clear.onclick=()=>{for(const a of items)set(a,false);refresh()};
+  for(const c of cats)if(c.category_key)cat.add(new Option(c.display_name,c.category_key));
+  function choices(){
+   compatible=types.filter(x=>x.active&&x.base_category===cat.value);
+   type.replaceChildren(new Option(L('Keep current type','الإبقاء على النوع الحالي'),''),
+    new Option(L('Not assigned · clear type','غير محدد · إزالة النوع'),''),
+    ...compatible.map(x=>new Option(x.display_name,x.type_key)));
+   type.disabled=!cat.value;refresh();
+  }
+  cat.onchange=choices;type.onchange=refresh;
+  apply.onclick=()=>{
+   refresh();if(apply.disabled||busy||!valid())return;
+   for(const r of selected){
+    const key=type.selectedIndex===0?r.type.value:type.value;
+    r.cat.value=cat.value;r.fill(key);r.edit(false);
+   }
+   update();dlg.close();
+  };
+  q('.close45').onclick=()=>dlg.close();
+  dlg.onclose=()=>dlg.remove();
+  filter();choices();dlg.showModal();
+ };
+ return launch;
+}
 function modelQuantities44(main,pid,cats,opts){
  const snapshot=data,actor=profile?.user_id,session=token,rev=rights31.rev,editable=projectAdmin33();
  const groups=new Map(),rows=[],types=snapshot.device_types||[];
@@ -1607,10 +1716,11 @@ function modelQuantities44(main,pid,cats,opts){
  bar.className='save44';
  bar.innerHTML='<span role="status" aria-live="polite"></span><button type="submit" disabled></button>';
  const message=bar.firstElementChild,button=bar.lastElementChild;
- let saving=false;
+ let saving=false,bulk;
  const pending=()=>rows.filter(r=>r.changed);
  function update(){
   const n=pending().length;
+  if(bulk)bulk.disabled=saving;
   button.disabled=saving||!n;
   button.textContent=saving?L('Saving…','جارٍ الحفظ…'):L('Save changes','حفظ التعديلات')+(n?' ('+n+')':'');
  }
@@ -1632,17 +1742,17 @@ function modelQuantities44(main,pid,cats,opts){
   fill(i.type_key);
   const read=()=>({p_project:pid,p_model:i.model,p_category:cat.value,p_type:type.value||null,p_spare_qty:spare.valueAsNumber});
   const r={box,cat,type,spare,result,read,initial:read(),changed:false,controls:[cat,type,spare]};
-  function edit(){
+  function edit(redraw=true){
    const v=read();
    out.textContent=spare.validity.valid?total-v.p_spare_qty:'—';
    r.changed=!spare.validity.valid||v.p_spare_qty!==r.initial.p_spare_qty||v.p_category!==r.initial.p_category||v.p_type!==r.initial.p_type;
    box.classList.toggle('changed44',r.changed);
-   result.textContent='';message.textContent='';update();
+   result.textContent='';message.textContent='';if(redraw)update();
   }
   cat.onchange=()=>{fill(cat.value===r.initial.p_category?r.initial.p_type:null);edit()};
   type.onchange=spare.oninput=spare.onchange=edit;
   if(!editable)for(const control of r.controls)control.disabled=true;
-  rows.push(r);form.append(box);
+  r.fill=fill;r.edit=edit;rows.push(r);form.append(box);
  }
  form.onsubmit=async event=>{
   event.preventDefault();
@@ -1690,7 +1800,7 @@ function modelQuantities44(main,pid,cats,opts){
    if(valid()){for(const r of rows)for(const el of r.controls)el.disabled=false;update()}
   }
  };
- if(editable){form.append(bar);update()}
+ if(editable){bulk=bulkModels45(form,rows,cats,types,()=>!saving&&valid(),update);form.append(bar);update()}
 }
 
 const render12D=render;
