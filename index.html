@@ -826,7 +826,27 @@ button.danger36:disabled{opacity:.5}
 .ops30 .mat48 button{margin:0;scroll-margin-block:90px 112px}
 .ops30 .mat48 .fields48:empty{display:none}
 @media(max-width:680px){.ops30 .body30.mat48{padding-bottom:112px}.mat48 .edit48 .fields48{grid-template-columns:repeat(2,minmax(0,1fr))}.mat48 .edit48 .dest48{grid-template-columns:minmax(0,1fr)}}
-</style><style>.mat48 .state48.approved{display:none}.mat48 .fields48 input,.mat48 .fields48 select{min-width:0}.mat48 .draft51,.mat48 .prep51{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.preview51{max-height:13rem;overflow:auto;font-size:14px}.mat48 .draft51 .new51 label{margin-block:8px}.mat48 .edit48{display:grid;gap:10px}.mat48 .new51[hidden]{display:none}.mat48 .locEditor button.alt48,.mat48 [data-do=remove51]{color:#b84533}.mat48 .calc51:not(:empty){display:block;border-radius:12px;background:#d9f8ef;color:#075b50;padding:12px;font-weight:700;text-align:center;font-size:1.08rem;overflow-wrap:anywhere}.mat48 .first51{display:grid;gap:10px}</style></head><body><div class="layout"><aside class="sidebar"><div class="brand"><small>AUDIO TECHNOLOGY · ENGINEERING</small><select id="project" onchange="switchProject(this.value)"></select></div><nav id="nav"></nav><button onclick="backup()">Export backup</button><button onclick="document.getElementById('restore').click()">Import backup</button><input type="file" hidden id="restore" accept=".json" onchange="restore(this)"><div style="margin-top:20px;padding:12px 0;text-align:center;font-size:12px;opacity:.8">TITAN · 1.0.1 · Step 18</div></aside><main class="main" id="main"></main></div><style>#cloudlogin{max-width:440px;margin:10vh auto;padding:25px;background:white;border-radius:16px}#cloudlogin input{display:block;width:100%;margin:8px 0 16px}#cloudstatus{white-space:pre-wrap;color:var(--muted);padding:10px}.cloudtable{overflow:auto}.cloudtable table{width:100%}.cloudtable td,.cloudtable th{padding:9px;text-align:left;border-bottom:1px solid #dce4ed}</style><section id="cloudlogin"><h1>TITAN</h1><p>Cloud workspace · Step 18 · Internet required</p><form id="login"><label>Username, email or mobile<input id="email" type="text" required></label><label>Password<input id="password" type="password" required></label><button type="submit">Sign in</button></form><p id="loginstatus" role="status"></p></section><script>
+</style><style>.mat48 .state48.approved{display:none}.mat48 .fields48 input,.mat48 .fields48 select{min-width:0}.mat48 .draft51,.mat48 .prep51{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.preview51{max-height:13rem;overflow:auto;font-size:14px}.mat48 .draft51 .new51 label{margin-block:8px}.mat48 .edit48{display:grid;gap:10px}.mat48 .new51[hidden]{display:none}.mat48 .locEditor button.alt48,.mat48 [data-do=remove51]{color:#b84533}.mat48 .calc51:not(:empty){display:block;border-radius:12px;background:#d9f8ef;color:#075b50;padding:12px;font-weight:700;text-align:center;font-size:1.08rem;overflow-wrap:anywhere}.mat48 .first51{display:grid;gap:10px}</style><style>.mat48 .batch52{background:#11857708;border-color:#11857770;min-width:0}
+.batch52>summary{color:#078778;font-size:1.02rem}
+.batch52 p,.batch52 small{font-size:.85rem;line-height:1.55}
+.batch52 .tools52,.batch52 .head52,.batch52 .pair52{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-block:10px}
+.batch52 .tools52 button,.batch52 .head52 button{padding:6px;font-size:.84rem}
+.batch52 .head52{grid-template-columns:minmax(0,1fr) auto;align-items:center;margin:0}
+.batch52 .list52{overflow:auto;max-height:15rem;overscroll-behavior:contain}
+.batch52 label.pick52{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid #8492a535;cursor:pointer;padding:6px}
+.batch52 .pick52:has(:checked){background:#0e97841a}
+.batch52 .pick52 input{flex:0 0 21px;width:21px;height:21px;min-height:21px;accent-color:#007568}
+.batch52 .pick52 small{display:block;font-weight:400}
+.batch52 [hidden]{display:none!important}
+.batch52 .count52,.batch52 .total52{font-weight:700;margin-top:14px;font-size:.92rem}
+.batch52 .save52,.batch52 .lines52,.batch52 .new52,.batch52 .destination52,.batch52 .batchRow52{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
+.batch52 .batchRow52{padding:12px;border-radius:14px;border:1px solid #8899a94d;background:#ffffff09}
+.batch52 .pair52{margin:0}
+.batch52 .error52,.mat48 .batch52 .bad52:not(:empty){color:#a9371a;background:#ffe8df;border-radius:10px;padding:10px}
+.batch52 .error52:empty,.batch52 .total52:empty,.batch52 output:empty{display:none}
+.batch52 button:disabled{opacity:.54;cursor:default}
+@media(min-width:750px){.batch52 .lines52{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body><div class="layout"><aside class="sidebar"><div class="brand"><small>AUDIO TECHNOLOGY · ENGINEERING</small><select id="project" onchange="switchProject(this.value)"></select></div><nav id="nav"></nav><button onclick="backup()">Export backup</button><button onclick="document.getElementById('restore').click()">Import backup</button><input type="file" hidden id="restore" accept=".json" onchange="restore(this)"><div style="margin-top:20px;padding:12px 0;text-align:center;font-size:12px;opacity:.8">TITAN · 1.0.1 · Step 18</div></aside><main class="main" id="main"></main></div><style>#cloudlogin{max-width:440px;margin:10vh auto;padding:25px;background:white;border-radius:16px}#cloudlogin input{display:block;width:100%;margin:8px 0 16px}#cloudstatus{white-space:pre-wrap;color:var(--muted);padding:10px}.cloudtable{overflow:auto}.cloudtable table{width:100%}.cloudtable td,.cloudtable th{padding:9px;text-align:left;border-bottom:1px solid #dce4ed}</style><section id="cloudlogin"><h1>TITAN</h1><p>Cloud workspace · Step 18 · Internet required</p><form id="login"><label>Username, email or mobile<input id="email" type="text" required></label><label>Password<input id="password" type="password" required></label><button type="submit">Sign in</button></form><p id="loginstatus" role="status"></p></section><script>
 const $=id=>document.getElementById(id), E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const url='https://eqdhvvqlbtonzbisqrwj.supabase.co', key='sb_publishable_Q5bm_WNLCkQt9zpzR-aQfA_9_zkcZJn';let token='',profile=null,projects=[],active=null,tab='Overall',data={},seq=0;const tabs=['Overall','Projects','Buildings','Master Inventory','Model Assignment','Access Control','CCTV','Supply','Installation','Registration','Camera Explorer','Servers','Network','Accessories','Other','Spare Parts','Maintenance','Export'];
 const layout=document.querySelector('.layout');layout.hidden=true;layout.style.display='none';document.querySelectorAll('.sidebar > button,.sidebar > input').forEach(x=>x.remove());const signout=document.createElement('button');signout.textContent='Sign out';signout.onclick=()=>location.reload();document.querySelector('.sidebar').append(signout);
@@ -2902,7 +2922,7 @@ document.addEventListener('refresh48',()=>{
 });
 async function materials48(page,box,here,say,pid,note){
  if(demo30)throw Error('Use isolated staging');
- const r=await read48(pid,['services','ns51','locations51'].includes(page)&&admin30()?{mode:'setup'}:{}),user=profile.user_id,queue=(await queue30.list()).filter(x=>x.fn==='titan_material48');
+ const r=await read48(pid,['services','ns51','locations51'].includes(page)&&admin30()?{mode:'setup',bulk52:page==='ns51'}:{}),user=profile.user_id,queue=(await queue30.list()).filter(x=>x.fn==='titan_material48');
  if(!here())return;
  const q=s=>box.querySelector(s),btn=k=>q('[data-do="'+k+'"]'),entries=f=>Object.fromEntries(new FormData(f)),inputNum='required type="number" min="0.0001" step="0.0001" inputmode="decimal"';
  const msg=e=>{if(here()){say(e.message||String(e));box.previousElementSibling?.scrollIntoView({block:'center'})}};
@@ -2992,6 +3012,137 @@ async function materials48(page,box,here,say,pid,note){
  if(r.admin){
   const panel=document.createElement('article');panel.className='panel prep51';stage.append(panel);
   if(page==='ns51'){
+   {
+    const used=new Set(intake.map(t=>t.stock)),byStock=new Map(r.items.filter(i=>i.legacy).map(i=>[i.legacy,i]));
+    const key=v=>String(v||'').replace(/[\s._/−–—-]+/gu,'').toUpperCase();
+    const counts=new Map();
+    for(const t of r.legacy)counts.set(key(t.model),(counts.get(key(t.model))||0)+1);
+    const options=[],blocked=[],reasons52={ambiguous:L('Ambiguous model','تشابه أسماء الموديلات'),serialized:L('Also in serialized stock','موجود بمخزون السيريالات'),installed:L('Installation already recorded','له تركيب سابق'),tracked:L('Existing stock link','مرتبط بالمخزون بالفعل')};
+    for(const t of r.legacy){
+     const i=byStock.get(t.id),s=i&&r.services.find(z=>z.id===i.service);
+     if(!i&&!t.linked&&!used.has(t.id)){
+      const why=r.blocked52?.[t.id]||(counts.get(key(t.model))>1?'ambiguous':'');
+      if(why)blocked.push('<li><bdi>'+E(t.model)+'</bdi> · '+E(reasons52[why]||why)+'</li>');else options.push({t})
+     }
+     if(i?.unreceived&&!i.removed&&s?.kind==='materials'&&['m','pc'].includes(i.base))options.push({t,i,s})
+    }
+    const bulk=document.createElement('details');bulk.className='panel batch52';
+    bulk.innerHTML='<summary>'+L('Select multiple items','اختيار أكتر من بند')+' · '+options.length+'</summary>'+
+     '<p>'+L('Online only. Previously supplied items are excluded. Existing links keep their service and unit.','يتطلب اتصالًا. البنود المورّدة مستبعدة، والبنود المرتبطة بتحتفظ بالخدمة والوحدة.')+'</p>'+
+     (blocked.length?'<details class="excluded52"><summary>'+L('Excluded for review','مستبعدة للمراجعة')+' · '+blocked.length+'</summary><ul>'+blocked.join('')+'</ul></details>':'')+
+     field48('search52',L('Search by model or code','ابحث بالموديل أو الكود'),'','type="search"')+
+     '<div class="tools52">'+button48('all52',L('Select results','تحديد النتائج'),true)+button48('none52',L('Clear selection','إلغاء التحديد'),true)+'</div><div class="list52"></div>'+
+     '<div class="count52" role="status"></div><form class="save52"><fieldset class="destination52">'+
+     '<legend>'+L('For new items','للبنود الجديدة')+'</legend>'+sys()+select48('service',L('Service','الخدمة'),[],'required')+
+     '<div class="new52">'+field48('code',L('New service code','كود الخدمة الجديدة'),'','maxlength="60" required')+field48('title',L('Service name','اسم الخدمة'),'','maxlength="160" required')+'</div></fieldset>'+
+     '<div class="lines52"></div><div class="total52" aria-live="polite"></div><div class="error52" role="alert"></div>'+
+     submit51(L('Save all to Services','حفظ الكل في الخدمات'))+'</form>';
+    stage.insertBefore(bulk,panel);
+    const bq=k=>bulk.querySelector(k),pick=bq('.list52'),form=bq('form'),dest=bq('fieldset'),category=dest.querySelector('[name=cat]'),svc=dest.querySelector('[name=service]'),saveBtn=bq('[type=submit]'),error=bq('.error52');
+    const selected=new Map(),drafts=new Map(),rows=bq('.lines52');
+    let visible=[],lastBody='',requestId='',busy=false;
+    const choiceName=x=>x.i?x.t.model+' · '+x.i.sku:x.t.model;
+    const serviceChange=()=>{
+     const wrap=bq('.new52');wrap.hidden=svc.value!=='new';
+     for(const e of wrap.querySelectorAll('input'))e.disabled=wrap.hidden
+    };
+    category.onchange=()=>{
+     const matches=r.services.filter(s=>s.cat===category.value&&s.kind==='materials');
+     svc.innerHTML=options48(choice([...matches.map(s=>[s.id,s.code+' · '+s.title]),['new',L('New service','خدمة جديدة')]]));
+     svc.disabled=!category.value;serviceChange()
+    };
+    svc.onchange=serviceChange;category.onchange();
+    const units=v=>v.toLocaleString('en-US',{maximumFractionDigits:4});
+    const sum=()=>{
+     const totals={m:0,pc:0};let good=0;
+     for(const row of selected.values())if(row.total){totals[row.base.value]+=row.total;good++}
+     bq('.total52').textContent=Object.entries(totals).filter(([,n])=>n).map(([u,n])=>units(n/10000)+' '+words48(u)).join('  ·  ');
+     saveBtn.disabled=busy||good!==selected.size||!good
+    };
+    const paint=()=>{
+     const term=key(bq('[name=search52]').value);
+     visible=options.filter(x=>key(choiceName(x)).includes(term));
+     pick.replaceChildren();
+     for(const x of visible){
+      const l=document.createElement('label');l.className='pick52';
+      l.innerHTML='<input type="checkbox"><span><bdi>'+E(choiceName(x))+'</bdi>'+(x.i?'<small>'+E([L('First supply','أول توريد'),x.s.cat,x.s.code].join(' · '))+'</small>':'')+'</span>';
+      const c=l.querySelector('input');c.checked=selected.has(x.t.id);c.disabled=busy;
+      c.onchange=()=>{toggle(x,c.checked);sync()};pick.append(l)
+     }
+     if(!visible.length)pick.textContent=L('No matching items','لا توجد بنود مطابقة');
+     bq('[data-do=all52]').disabled=busy||!visible.length
+    };
+    function sync(){
+     const fresh=[...selected.values()].filter(y=>!y.x.i).length;
+     dest.disabled=dest.hidden=!fresh;
+     form.hidden=selected.size===0;
+     bq('.count52').textContent=L('Selected','المحدد')+' '+selected.size+' · '+L('New','جديد')+' '+fresh+' · '+L('First supply','أول توريد')+' '+(selected.size-fresh);
+     bq('[data-do=none52]').disabled=!selected.size||busy;error.textContent='';sum()
+    }
+    function make(x){
+     const el=document.createElement('article');el.className='batchRow52';
+     el.innerHTML='<div class="head52"><strong dir="auto">'+E(choiceName(x))+'</strong>'+button48('drop52',L('Remove','إلغاء'),true)+'</div>'+
+      (x.s?'<small>'+E([x.s.cat,x.s.code,x.s.title].join(' · '))+'</small>':'')+
+      '<div class="pair52">'+field48('n',L('Supplied qty','الكمية المورّدة'),'','required inputmode="decimal" maxlength="15"')+
+      select48('u',L('Install unit','وحدة التركيب'),choice(['m','pc'].map(u=>[u,words48(u)])),'required')+'</div>'+
+      field48('k',L('Factor per unit · 1 if unchanged','معامل التحويل · ١ لو نفس الوحدة'),1,'required inputmode="decimal" maxlength="15"')+'<output class="calc51" dir="ltr"></output>';
+     const qty=el.querySelector('[name=n]'),base=el.querySelector('[name=u]'),factor=el.querySelector('[name=k]'),out=el.querySelector('output');
+     if(x.i){base.value=x.i.base;base.disabled=true}
+     const row={x,el,qty,base,factor,total:0};
+     factor.onfocus=()=>factor.select();
+     el.querySelector('button').onclick=()=>{toggle(x,false);paint();sync()};
+     row.recalc=()=>{
+      const q=num51(qty.value),k=num51(factor.value),u=base.value;
+      const fixed=v=>/^[0-9]{1,10}([.][0-9]{1,4})?$/.test(v)?BigInt(v.split('.')[0]+(v.split('.')[1]||'').padEnd(4,'0')):0n;
+      const a=fixed(q),b=fixed(k),p=a*b;
+      const valid=a>0n&&b>0n&&b<=10000000000n&&p%10000n===0n&&p/10000n<=BigInt(Number.MAX_SAFE_INTEGER)&&(u!=='pc'||b%10000n===0n)&&(b===10000n&&u!=='pc'||a%10000n===0n);
+      row.total=valid&&u?Number(p/10000n):0;
+      out.textContent=row.total?units(+q)+' × '+units(+k)+' = '+units(row.total/10000)+' '+words48(u):q&&u?L('Check quantity and factor','راجع الكمية والمعامل'):'';
+      out.classList.toggle('bad52',!valid);sum()
+     };
+     el.oninput=row.recalc;el.onchange=row.recalc;
+     return row
+    }
+    function toggle(x,on){
+     const id=x.t.id;
+     if(on===selected.has(id)||busy)return;
+     if(!on){selected.get(id).el.remove();selected.delete(id);return}
+     const row=drafts.get(id)||make(x);drafts.set(id,row);selected.set(id,row);rows.append(row.el)
+    }
+    bq('[name=search52]').oninput=paint;
+    bq('[data-do=all52]').onclick=()=>{visible.forEach(x=>toggle(x,true));paint();sync()};
+    bq('[data-do=none52]').onclick=()=>{for(const {x} of selected.values())toggle(x,false);paint();sync()};
+    form.onsubmit=async e=>{
+     e.preventDefault();if(busy||!here()||profile?.user_id!==user||!selected.size)return;
+     error.textContent='';
+     if(!navigator.onLine){error.textContent=L('Connect before saving','اتصل بالإنترنت قبل الحفظ');return}
+     const lines=[];
+     for(const y of selected.values()){
+      const {x,base,qty,factor}=y;
+      if(!y.total)return;
+      lines.push({stock:x.t.id,model:x.t.model,qty:num51(qty.value),factor:num51(factor.value),base:base.value,...(x.i?{mode:'first',item:x.i.id,service:x.i.service,revision:x.i.revision,sku:x.i.sku}:{mode:'new'})})
+     }
+     const j={op:'batch52',actor:user,lines};
+     if(!dest.disabled){
+      j.cat=category.value;
+      if(svc.value==='new'){j.code=form.elements.code.value.trim();j.title=form.elements.title.value.trim()}else j.service=svc.value
+     }
+     const body=JSON.stringify(j);
+     if(body!==lastBody){requestId=crypto.randomUUID();lastBody=body}
+     if(!confirm([L('Confirm supply and conversion','تأكيد التوريد والتحويل'),bq('.count52').textContent,j.cat&&[j.cat,j.code||svc.selectedOptions[0].textContent].join(' · '),bq('.total52').textContent].filter(Boolean).join('\n')))return;
+     busy=true;bulk.inert=true;saveBtn.disabled=true;
+     try{
+      const v=await rpc('titan_material48',{p_project:pid,j:{...j,req:requestId}});
+      if(here())await open30('services',L('Saved items','تم حفظ البنود')+' · '+v.saved)
+     }catch(err){
+      const m=String(err.message||err),index=Number(m.match(/Row (\d+)/)?.[1]),failed=lines[index-1];
+      error.textContent=(failed?failed.model+' · ':'')+m;
+      error.scrollIntoView({block:'center'})
+     }finally{busy=false;bulk.inert=false;sum()}
+    };
+    paint();sync()
+   }
+
    const choices=r.legacy.filter(x=>!x.linked&&!intake.some(t=>t.stock===x.id));
    panel.innerHTML='<h3>'+L('Non-serialized items','بنود بدون سيريال')+'</h3><form class="legacy51 fields48">'+field48('find',L('Find a model','ابحث عن موديل'),'','type="search"')+select48('stock',L('Existing model','موديل من المخزن'),choice(choices.map(x=>[x.id,x.model])),'required')+sys()+submit51(L('Assign','تخصيص'))+'</form>';
    const f=panel.querySelector('form');
