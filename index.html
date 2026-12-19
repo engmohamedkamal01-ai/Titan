@@ -752,6 +752,21 @@ button.danger36:disabled{opacity:.5}
 #main .bulk45 .warning45{color:var(--red)}
 #main .bulk45 .apply45{width:100%;min-height:47px;background:var(--primary);color:white}
 @media(max-width:540px){#main .bulkLaunch45{width:100%}#main .bulk45{padding:0 13px 13px}.bulk45 .fields45{grid-template-columns:1fr}.bulk45 .tools45 label{font-size:13px;gap:7px}}
+</style><style>
+#main .filters46{display:flex;align-items:stretch;gap:6px;margin:0 0 12px;max-width:580px;flex-wrap:wrap}
+#main .filters46 button{flex:1 1 78px;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:46px;line-height:1.3;border-radius:11px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);padding:6px;font-size:14px;font-weight:600;cursor:pointer}
+#main .filters46 strong{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+#main .filters46 button[aria-pressed=true]{color:white;background:var(--primary);border-color:var(--primary)}
+#main .filters46 button:hover{border-color:var(--teal)}
+#main .filters46 [hidden],#assignD .editform[hidden],#main .notice46[hidden],#main .notice46 [hidden]{display:none!important}
+#main .notice46{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;margin:0 0 12px;padding:10px 12px;background:var(--soft);border-radius:12px;color:var(--ink);font-size:14px}
+#main .notice46 button{background:none;border:0;padding:0 4px;color:var(--teal);text-decoration:underline;font-weight:700;cursor:pointer}
+#main .bulk45 .filters46{margin:0 0 9px}
+#main .bulk45 .list45{max-height:clamp(121px,22dvh,230px)}
+@media(max-width:600px){
+ #main .filters46 button,#main .bulk45 .filters46 button{flex-direction:column;gap:2px;padding:5px 1px;font-size:13px}
+ #main .filters46:has([data-filter=mixed]:not([hidden])) button{flex-basis:40%}
+}
 </style></head><body><div class="layout"><aside class="sidebar"><div class="brand"><small>AUDIO TECHNOLOGY · ENGINEERING</small><select id="project" onchange="switchProject(this.value)"></select></div><nav id="nav"></nav><button onclick="backup()">Export backup</button><button onclick="document.getElementById('restore').click()">Import backup</button><input type="file" hidden id="restore" accept=".json" onchange="restore(this)"><div style="margin-top:20px;padding:12px 0;text-align:center;font-size:12px;opacity:.8">TITAN · 1.0.1 · Step 18</div></aside><main class="main" id="main"></main></div><style>#cloudlogin{max-width:440px;margin:10vh auto;padding:25px;background:white;border-radius:16px}#cloudlogin input{display:block;width:100%;margin:8px 0 16px}#cloudstatus{white-space:pre-wrap;color:var(--muted);padding:10px}.cloudtable{overflow:auto}.cloudtable table{width:100%}.cloudtable td,.cloudtable th{padding:9px;text-align:left;border-bottom:1px solid #dce4ed}</style><section id="cloudlogin"><h1>TITAN</h1><p>Cloud workspace · Step 18 · Internet required</p><form id="login"><label>Username, email or mobile<input id="email" type="text" required></label><label>Password<input id="password" type="password" required></label><button type="submit">Sign in</button></form><p id="loginstatus" role="status"></p></section><script>
 const $=id=>document.getElementById(id), E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const url='https://eqdhvvqlbtonzbisqrwj.supabase.co', key='sb_publishable_Q5bm_WNLCkQt9zpzR-aQfA_9_zkcZJn';let token='',profile=null,projects=[],active=null,tab='Overall',data={},seq=0;const tabs=['Overall','Projects','Buildings','Master Inventory','Model Assignment','Access Control','CCTV','Supply','Installation','Registration','Camera Explorer','Servers','Network','Accessories','Other','Spare Parts','Maintenance','Export'];
@@ -1621,7 +1636,72 @@ async function refresh(){try{let a=await req('/rest/v1/titan_site_mac?select=*&p
 tabs.push('Non-Serialized Items');
 const render12C=render;
 render=function(){render12C();if(!active)return;let pid=active.id,main=$('main');if(!(data.inventory||[]).length&&(profile.role==='super_admin'||!myPerm11()?.category_restricted)&&!['Overall','Projects','Buildings','Master Inventory','Non-Serialized Items','Export'].includes(tab)){main.innerHTML='<h2>Initial Inventory Required</h2><p>Import ModelName and Serial before starting execution.</p><button onclick="go(\'Master Inventory\')">Open Master Inventory</button>';return}if(tab==='Non-Serialized Items'){main.innerHTML='<h2>Non-Serialized Items</h2><p>Read only — excluded from execution and progress.</p><input id="nsSearch" placeholder="Search model"><div id="nsRows">Loading…</div>';let search=$('nsSearch'),target=$('nsRows');rows('titan_non_serialized','&project_id=eq.'+pid).then(a=>{if(!target.isConnected||active?.id!==pid)return;let m=new Map();for(let x of a)m.set(x.model,(m.get(x.model)||0)+x.quantity);let list=[...m].sort((a,b)=>a[0].localeCompare(b[0]));let show=()=>target.innerHTML=table(['Model','Quantity'],list.filter(x=>x[0].includes(search.value.toLowerCase())));search.oninput=show;show();if(exportAllowed12()){let b=document.createElement('button');b.textContent='Export non-serialized (.xlsx)';b.onclick=async()=>{try{if(active?.id!==pid)return;let fresh=await rows('titan_non_serialized','&project_id=eq.'+pid);let perms=await rows('titan_project_permissions','&project_id=eq.'+pid);if(active?.id!==pid||!(profile.role==='super_admin'||perms.some(x=>x.user_id===profile.user_id&&x.can_export)))return;let sums=new Map();for(let x of fresh)sums.set(x.model,(sums.get(x.model)||0)+x.quantity);await download12({'Non-Serialized Items':[['Model','Quantity'],...sums]},'TITAN-Non-Serialized')}catch(e){alert(e.message)}};main.append(b)}}).catch(e=>target.textContent=e.message)}};
-function bulkModels45(form,rows,cats,types,valid,update){
+function assignmentFilters46(rows,start,change){
+ const root=document.createElement('div');
+ root.className='filters46';root.setAttribute('role','group');root.setAttribute('aria-label',L('System assignment','حالة تحديد النظام'));
+ const labels={all:L('All','الكل'),unassigned:L('Unassigned','بدون نظام'),assigned:L('Assigned','تم التحديد'),mixed:L('Mixed','مختلط')};
+ const controls=new Map();
+ let key=start;
+ for(const [name,title] of Object.entries(labels)){
+  const b=document.createElement('button'),n=document.createElement('strong');
+  b.type='button';b.dataset.filter=name;b.dataset.raw='';b.append(title,n);
+  b.onclick=()=>choose(name);
+  root.append(b);controls.set(name,{b,n});
+ }
+ function choose(name){
+  if(key===name)return;
+  key=name;paint();change();
+ }
+ function paint(){
+  const counts={all:rows.length,unassigned:0,assigned:0,mixed:0};
+  for(const r of rows)counts[r.status46()]++;
+  if(!counts[key]&&key==='mixed')key='all';
+  for(const [k,{b,n}] of controls){
+   b.hidden=k==='mixed'&&!counts.mixed;
+   b.setAttribute('aria-pressed',String(key===k));
+   if(n.textContent!==String(counts[k]))n.textContent=String(counts[k]);
+  }
+ }
+ paint();
+ return {root,paint,choose,current:()=>key,accept:r=>key==='all'||r.status46()===key};
+}
+function systemCode46(v){
+ const code=String(v??'').trim().toLowerCase();
+ return code==='unassigned'?'':code;
+}
+function modelView46(form,rows){
+ const filters=assignmentFilters46(rows,'all',draw),notice=document.createElement('div');
+ notice.className='notice46';notice.hidden=true;
+ const info=document.createElement('span'),review=document.createElement('button');
+ info.setAttribute('role','status');review.type='button';review.textContent=L('Review changes','مراجعة التعديلات');
+ notice.append(info,review);
+ form.before(filters.root,notice);
+ function draw(){
+  filters.paint();
+  let shown=0,hiddenEdits=0;
+  for(const r of rows){
+   const hide=!filters.accept(r);
+   if(r.box.hidden!==hide)r.box.hidden=hide;
+   if(!hide)shown++;else if(r.changed)hiddenEdits++;
+  }
+  const notes=[];
+  if(!shown)notes.push(filters.current()==='unassigned'?L('No unassigned models in this view.','مفيش موديلات بدون نظام في القائمة الحالية.'):L('No matching models.','لا توجد موديلات مطابقة.'));
+  if(hiddenEdits)notes.push(L('Save also includes edits outside this filter: ','الحفظ هيشمل كمان الموديلات المعدّلة خارج الفلتر وعددها ')+hiddenEdits);
+  info.textContent=notes.join(' ');review.hidden=!hiddenEdits;notice.hidden=!notes.length;
+ }
+ function reveal(r){
+  if(r.box.hidden)filters.choose('all');
+ }
+ review.onclick=()=>{
+  const r=rows.find(x=>x.changed&&x.box.hidden);
+  if(r){reveal(r);r.box.scrollIntoView({block:'center'});r.cat.focus({preventScroll:true})}
+ };
+ form.restoreFilter46=filters.choose;
+ draw();
+ return {draw,reveal,current:filters.current};
+}
+
+function bulkModels45(form,rows,cats,types,valid,update,view){
  const launch=document.createElement('button');
  launch.type='button';launch.className='bulkLaunch45';launch.setAttribute('aria-haspopup','dialog');
  launch.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m6 8 2 2 3-4m2 2h5M6 15l2 2 3-4m2 2h5"/></svg>'+L('Edit multiple models','تعديل عدة موديلات');
@@ -1644,11 +1724,16 @@ function bulkModels45(form,rows,cats,types,valid,update){
   const cat=q('.cat45'),type=q('.type45'),apply=q('.apply45'),hint=q('.hint45');
   const selected=new Set(),items=[];
   let visible=[],compatible=[];
+  const filters=assignmentFilters46(rows,view.current(),()=>{
+   for(const a of items)if(!filters.accept(a.r))set(a,false);
+   filter();
+  });
+  search.before(filters.root);
   function refresh(){
    const n=selected.size,k=visible.reduce((s,a)=>s+Number(selected.has(a.r)),0);
    all.disabled=!visible.length;all.checked=k>0&&k===visible.length;all.indeterminate=k>0&&!all.checked;
    clear.disabled=!n;
-   q('.count45').textContent=L('Selected ','المحدّد ')+n+L(' of ',' من ')+rows.length+(n>k?L(' · Outside search: ',' · خارج البحث ')+(n-k):'');
+   q('.count45').textContent=L('Selected ','المحدّد ')+n+L(' of ',' من ')+items.filter(a=>filters.accept(a.r)).length+(n>k?L(' · Outside search: ',' · خارج البحث ')+(n-k):'');
    const incompatible=cat.value&&type.selectedIndex===0&&[...selected].some(r=>r.type.value&&!compatible.some(x=>x.type_key===r.type.value));
    hint.textContent=incompatible?L('Choose a compatible type or explicitly clear the existing types.','في أنواع غير متوافقة مع النظام. اختر نوعًا مناسبًا أو اختر إزالة النوع.'):
     L('Spare quantities stay unchanged. Review your edits before saving.','الكميات الاحتياطية هتفضل زي ما هي. راجع التعديلات قبل الحفظ.');
@@ -1658,9 +1743,9 @@ function bulkModels45(form,rows,cats,types,valid,update){
   }
   function filter(){
    const key=normInstall(search.value);
-   visible=items.filter(a=>{a.label.hidden=!a.name.includes(key);return !a.label.hidden});
+   visible=items.filter(a=>{a.label.hidden=!filters.accept(a.r)||!a.name.includes(key);return !a.label.hidden});
    q('.list45 p').hidden=!!visible.length;
-   q('.tools45 span').textContent=(key?L('Select matches','تحديد النتائج'):L('Select all','تحديد الكل'))+' ('+visible.length+')';
+   q('.tools45 span').textContent=(key||filters.current()!=='all'?L('Select matches','تحديد النتائج'):L('Select all','تحديد الكل'))+' ('+visible.length+')';
    list.scrollTop=0;refresh();
   }
   function set(a,on){
@@ -1689,6 +1774,7 @@ function bulkModels45(form,rows,cats,types,valid,update){
   cat.onchange=choices;type.onchange=refresh;
   apply.onclick=()=>{
    refresh();if(apply.disabled||busy||!valid())return;
+   if([...selected].some(r=>!filters.accept(r)))return;
    for(const r of selected){
     const key=type.selectedIndex===0?r.type.value:type.value;
     r.cat.value=cat.value;r.fill(key);r.edit(false);
@@ -1716,11 +1802,12 @@ function modelQuantities44(main,pid,cats,opts){
  bar.className='save44';
  bar.innerHTML='<span role="status" aria-live="polite"></span><button type="submit" disabled></button>';
  const message=bar.firstElementChild,button=bar.lastElementChild;
- let saving=false,bulk;
+ let saving=false,bulk,view;
  const pending=()=>rows.filter(r=>r.changed);
  function update(){
   const n=pending().length;
   if(bulk)bulk.disabled=saving;
+  view.draw();
   button.disabled=saving||!n;
   button.textContent=saving?L('Saving…','جارٍ الحفظ…'):L('Save changes','حفظ التعديلات')+(n?' ('+n+')':'');
  }
@@ -1735,6 +1822,10 @@ function modelQuantities44(main,pid,cats,opts){
    <label>${L('Device type','نوع الجهاز')}<select name="type"></select></label><small class="result44"></small>`;
   const [cat,type]=box.querySelectorAll('select'),spare=box.querySelector('input'),out=box.querySelector('output'),result=box.lastElementChild;
   cat.value=i.category;
+  if(!cat.value){
+   cat.options[0].textContent=systemCode46(i.category)?String(i.category)+L(' (inactive)',' (غير نشط)'):L('Unassigned','بدون نظام');
+   cat.selectedIndex=0;
+  }
   function fill(key){
    type.replaceChildren(new Option(L('Not Assigned','غير محدد'),''),...types.filter(x=>x.active&&x.base_category===cat.value).map(x=>new Option(x.display_name,x.type_key)));
    if(key&&[...type.options].some(x=>x.value===key))type.value=key;
@@ -1752,6 +1843,10 @@ function modelQuantities44(main,pid,cats,opts){
   cat.onchange=()=>{fill(cat.value===r.initial.p_category?r.initial.p_type:null);edit()};
   type.onchange=spare.oninput=spare.onchange=edit;
   if(!editable)for(const control of r.controls)control.disabled=true;
+  const systems=new Set(list.map(x=>systemCode46(x.category)));
+  let source=systems.size>1?'mixed':systems.has('')?'unassigned':'assigned';
+  r.status46=()=>cat.value===r.initial.p_category?source:systemCode46(cat.value)?'assigned':'unassigned';
+  r.commit46=args=>{source=systemCode46(args.p_category)?'assigned':'unassigned';r.initial=args};
   r.fill=fill;r.edit=edit;rows.push(r);form.append(box);
  }
  form.onsubmit=async event=>{
@@ -1762,6 +1857,7 @@ function modelQuantities44(main,pid,cats,opts){
   for(const row of changes){
    const bad=row.controls.find(c=>!c.validity.valid);
    if(!bad)continue;
+   view.reveal(row);
    message.textContent=L('Check highlighted model','راجع الموديل المحدد');
    row.result.textContent=bad.validationMessage;
    bad.scrollIntoView({block:'center'});bad.focus({preventScroll:true});bad.reportValidity();return;
@@ -1784,14 +1880,15 @@ function modelQuantities44(main,pid,cats,opts){
      break;
     }
     if(!valid())return;
-    r.initial=args;r.changed=false;r.box.classList.remove('changed44');r.result.textContent='';
+    r.commit46(args);r.changed=false;r.box.classList.remove('changed44');r.result.textContent='';
     done++;
    }
    if(failed){
     message.textContent=L('Saved ','تم حفظ ')+done+' / '+changes.length+L(' · Check ',' · راجع ')+failed.initial.p_model;
-    failed.result.scrollIntoView({block:'center'});return;
+    view.reveal(failed);failed.result.scrollIntoView({block:'center'});return;
    }
    if(valid()&&await switchProject(pid,true)&&active?.id===pid&&tab==='Model Assignment'){
+    if(profile?.user_id===actor&&rights31.rev===rev)$('assignD')?.restoreFilter46?.(view.current());
     const status=$('assignD')?.querySelector('.save44 [role=status]');
     if(status)status.textContent=L('Saved all changes','تم حفظ كل التعديلات');
    }
@@ -1800,7 +1897,8 @@ function modelQuantities44(main,pid,cats,opts){
    if(valid()){for(const r of rows)for(const el of r.controls)el.disabled=false;update()}
   }
  };
- if(editable){bulk=bulkModels45(form,rows,cats,types,()=>!saving&&valid(),update);form.append(bar);update()}
+ view=modelView46(form,rows);
+ if(editable){bulk=bulkModels45(form,rows,cats,types,()=>!saving&&valid(),update,view);form.append(bar);update()}
 }
 
 const render12D=render;
