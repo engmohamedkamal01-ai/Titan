@@ -705,6 +705,24 @@ button.danger36:disabled{opacity:.5}
 .items43 button{text-align:start}
 #mac43 .err43:not(:empty){background:var(--red-bg);color:var(--red);padding:9px;border-radius:9px}
 @media(max-width:650px){.tiles43{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles43>div:last-child{grid-column:1/-1}}
+</style><style>
+#assignD{display:block;min-width:0}
+#assignD .editform{scroll-margin-block:100px 165px}
+#assignD details{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}
+#assignD summary{cursor:pointer;font-weight:600}
+#assignD .changed44{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+#assignD .result44:empty{display:none}
+#assignD .result44{flex:1 1 100%;color:var(--red);font-weight:600}
+#assignD .save44{display:flex;position:sticky;bottom:12px;z-index:22;background:var(--panel);align-items:center;justify-content:flex-end;gap:12px;padding:10px;border-radius:14px;border:1px solid var(--line);box-shadow:0 -3px 16px #10243814}
+#assignD .save44 span{color:var(--ink);font-size:14px;min-width:0;overflow-wrap:anywhere}
+#assignD .save44 span:empty{display:none}
+#assignD .save44 button{min-height:46px;min-width:180px;border-radius:11px;font-weight:700;background:var(--primary);color:white;border:0;padding:10px 18px}
+#assignD .save44 button:disabled{opacity:.6;cursor:default}
+@media(max-width:900px){
+ #assignD .save44{bottom:calc(79px + env(safe-area-inset-bottom));flex-direction:column;gap:6px;padding:8px}
+ #assignD .save44 button{width:100%}
+ #assignD :is(input,select){scroll-margin-block:95px 180px}
+}
 </style></head><body><div class="layout"><aside class="sidebar"><div class="brand"><small>AUDIO TECHNOLOGY · ENGINEERING</small><select id="project" onchange="switchProject(this.value)"></select></div><nav id="nav"></nav><button onclick="backup()">Export backup</button><button onclick="document.getElementById('restore').click()">Import backup</button><input type="file" hidden id="restore" accept=".json" onchange="restore(this)"><div style="margin-top:20px;padding:12px 0;text-align:center;font-size:12px;opacity:.8">TITAN · 1.0.1 · Step 18</div></aside><main class="main" id="main"></main></div><style>#cloudlogin{max-width:440px;margin:10vh auto;padding:25px;background:white;border-radius:16px}#cloudlogin input{display:block;width:100%;margin:8px 0 16px}#cloudstatus{white-space:pre-wrap;color:var(--muted);padding:10px}.cloudtable{overflow:auto}.cloudtable table{width:100%}.cloudtable td,.cloudtable th{padding:9px;text-align:left;border-bottom:1px solid #dce4ed}</style><section id="cloudlogin"><h1>TITAN</h1><p>Cloud workspace · Step 18 · Internet required</p><form id="login"><label>Username, email or mobile<input id="email" type="text" required></label><label>Password<input id="password" type="password" required></label><button type="submit">Sign in</button></form><p id="loginstatus" role="status"></p></section><script>
 const $=id=>document.getElementById(id), E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const url='https://eqdhvvqlbtonzbisqrwj.supabase.co', key='sb_publishable_Q5bm_WNLCkQt9zpzR-aQfA_9_zkcZJn';let token='',profile=null,projects=[],active=null,tab='Overall',data={},seq=0;const tabs=['Overall','Projects','Buildings','Master Inventory','Model Assignment','Access Control','CCTV','Supply','Installation','Registration','Camera Explorer','Servers','Network','Accessories','Other','Spare Parts','Maintenance','Export'];
@@ -1574,9 +1592,110 @@ async function refresh(){try{let a=await req('/rest/v1/titan_site_mac?select=*&p
 tabs.push('Non-Serialized Items');
 const render12C=render;
 render=function(){render12C();if(!active)return;let pid=active.id,main=$('main');if(!(data.inventory||[]).length&&(profile.role==='super_admin'||!myPerm11()?.category_restricted)&&!['Overall','Projects','Buildings','Master Inventory','Non-Serialized Items','Export'].includes(tab)){main.innerHTML='<h2>Initial Inventory Required</h2><p>Import ModelName and Serial before starting execution.</p><button onclick="go(\'Master Inventory\')">Open Master Inventory</button>';return}if(tab==='Non-Serialized Items'){main.innerHTML='<h2>Non-Serialized Items</h2><p>Read only — excluded from execution and progress.</p><input id="nsSearch" placeholder="Search model"><div id="nsRows">Loading…</div>';let search=$('nsSearch'),target=$('nsRows');rows('titan_non_serialized','&project_id=eq.'+pid).then(a=>{if(!target.isConnected||active?.id!==pid)return;let m=new Map();for(let x of a)m.set(x.model,(m.get(x.model)||0)+x.quantity);let list=[...m].sort((a,b)=>a[0].localeCompare(b[0]));let show=()=>target.innerHTML=table(['Model','Quantity'],list.filter(x=>x[0].includes(search.value.toLowerCase())));search.oninput=show;show();if(exportAllowed12()){let b=document.createElement('button');b.textContent='Export non-serialized (.xlsx)';b.onclick=async()=>{try{if(active?.id!==pid)return;let fresh=await rows('titan_non_serialized','&project_id=eq.'+pid);let perms=await rows('titan_project_permissions','&project_id=eq.'+pid);if(active?.id!==pid||!(profile.role==='super_admin'||perms.some(x=>x.user_id===profile.user_id&&x.can_export)))return;let sums=new Map();for(let x of fresh)sums.set(x.model,(sums.get(x.model)||0)+x.quantity);await download12({'Non-Serialized Items':[['Model','Quantity'],...sums]},'TITAN-Non-Serialized')}catch(e){alert(e.message)}};main.append(b)}}).catch(e=>target.textContent=e.message)}};
+function modelQuantities44(main,pid,cats,opts){
+ const snapshot=data,actor=profile?.user_id,session=token,rev=rights31.rev,editable=projectAdmin33();
+ const groups=new Map(),rows=[],types=snapshot.device_types||[];
+ for(const item of snapshot.inventory){
+  const key=item.model.toLowerCase();
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(item);
+ }
+ main.innerHTML='<h3>'+L('Model quantities','كميات الموديلات')+'</h3><p>'+L('Assign system and spare quantity. Device type is optional.','حدّد النظام والكمية الاحتياطية. نوع الجهاز اختياري.')+'</p><form id="assignD" novalidate></form>';
+ const form=$('assignD');
+ const valid=()=>form.isConnected&&projectState==='ready'&&tab==='Model Assignment'&&active?.id===pid&&snapshot===data&&actor===profile?.user_id&&session===token&&rev===rights31.rev&&projectAdmin33();
+ const bar=document.createElement('div');
+ bar.className='save44';
+ bar.innerHTML='<span role="status" aria-live="polite"></span><button type="submit" disabled></button>';
+ const message=bar.firstElementChild,button=bar.lastElementChild;
+ let saving=false;
+ const pending=()=>rows.filter(r=>r.changed);
+ function update(){
+  const n=pending().length;
+  button.disabled=saving||!n;
+  button.textContent=saving?L('Saving…','جارٍ الحفظ…'):L('Save changes','حفظ التعديلات')+(n?' ('+n+')':'');
+ }
+ for(const list of [...groups.values()].sort((a,b)=>a[0].model.localeCompare(b[0].model))){
+  const i=list[0],total=list.length,sp=list.filter(x=>x.spare).length;
+  const box=document.createElement('section');
+  box.className='editform';
+  box.innerHTML=`<details><summary><bdi>${E(i.model)}</bdi> — ${L('Total','الإجمالي')} ${total}</summary>${list.map(x=>E(x.serial)).join('<br>')}</details>
+   <label>${L('Main','الأساسي')}<output>${total-sp}</output></label>
+   <label>${L('Spare','الاحتياطي')}<input name="spare" type="number" inputmode="numeric" min="0" max="${total}" step="1" value="${sp}" required></label>
+   <label>${L('System','النظام')}<select name="cat" required><option value="">${L('Select…','اختر…')}</option>${opts(cats)}</select></label>
+   <label>${L('Device type','نوع الجهاز')}<select name="type"></select></label><small class="result44"></small>`;
+  const [cat,type]=box.querySelectorAll('select'),spare=box.querySelector('input'),out=box.querySelector('output'),result=box.lastElementChild;
+  cat.value=i.category;
+  function fill(key){
+   type.replaceChildren(new Option(L('Not Assigned','غير محدد'),''),...types.filter(x=>x.active&&x.base_category===cat.value).map(x=>new Option(x.display_name,x.type_key)));
+   if(key&&[...type.options].some(x=>x.value===key))type.value=key;
+  }
+  fill(i.type_key);
+  const read=()=>({p_project:pid,p_model:i.model,p_category:cat.value,p_type:type.value||null,p_spare_qty:spare.valueAsNumber});
+  const r={box,cat,type,spare,result,read,initial:read(),changed:false,controls:[cat,type,spare]};
+  function edit(){
+   const v=read();
+   out.textContent=spare.validity.valid?total-v.p_spare_qty:'—';
+   r.changed=!spare.validity.valid||v.p_spare_qty!==r.initial.p_spare_qty||v.p_category!==r.initial.p_category||v.p_type!==r.initial.p_type;
+   box.classList.toggle('changed44',r.changed);
+   result.textContent='';message.textContent='';update();
+  }
+  cat.onchange=()=>{fill(cat.value===r.initial.p_category?r.initial.p_type:null);edit()};
+  type.onchange=spare.oninput=spare.onchange=edit;
+  if(!editable)for(const control of r.controls)control.disabled=true;
+  rows.push(r);form.append(box);
+ }
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  if(saving||busy||!editable||!valid())return;
+  const changes=pending();
+  if(!changes.length)return;
+  for(const row of changes){
+   const bad=row.controls.find(c=>!c.validity.valid);
+   if(!bad)continue;
+   message.textContent=L('Check highlighted model','راجع الموديل المحدد');
+   row.result.textContent=bad.validationMessage;
+   bad.scrollIntoView({block:'center'});bad.focus({preventScroll:true});bad.reportValidity();return;
+  }
+  if(!navigator.onLine){message.textContent=L('Reconnect to save','اتصل بالإنترنت للحفظ');return}
+  saving=busy=true;update();
+  for(const r of rows)for(const el of r.controls)el.disabled=true;
+  let done=0,failed=null;
+  try{
+   for(const r of changes){
+    if(!valid())return;
+    message.textContent=L('Saving ','جارٍ الحفظ ')+(done+1)+' / '+changes.length;
+    const args=r.read();
+    try{
+     await rpc('titan_assign_model_quantities',args);
+    }catch(err){
+     if(!valid())return;
+     r.result.textContent=err.message;
+     failed=r;
+     break;
+    }
+    if(!valid())return;
+    r.initial=args;r.changed=false;r.box.classList.remove('changed44');r.result.textContent='';
+    done++;
+   }
+   if(failed){
+    message.textContent=L('Saved ','تم حفظ ')+done+' / '+changes.length+L(' · Check ',' · راجع ')+failed.initial.p_model;
+    failed.result.scrollIntoView({block:'center'});return;
+   }
+   if(valid()&&await switchProject(pid,true)&&active?.id===pid&&tab==='Model Assignment'){
+    const status=$('assignD')?.querySelector('.save44 [role=status]');
+    if(status)status.textContent=L('Saved all changes','تم حفظ كل التعديلات');
+   }
+  }finally{
+   busy=saving=false;
+   if(valid()){for(const r of rows)for(const el of r.controls)el.disabled=false;update()}
+  }
+ };
+ if(editable){form.append(bar);update()}
+}
+
 const render12D=render;
 render=function(){render12D();if(!active)return;const pid=active.id,main=$('main'),cats=(data.categories||[]).filter(c=>c.active);const opts=(a)=>a.map(x=>`<option value="${E(x.category_key)}">${E(x.display_name)}</option>`).join('');
-if(tab==='Model Assignment'&&(data.inventory||[]).length){const groups=new Map();for(const i of data.inventory){const k=i.model.toLowerCase();if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i)}main.innerHTML='<h3>Model quantities</h3><p>Assign system and spare quantity. Device type is optional.</p><div id="assignD"></div>';const target=$('assignD');for(const list of [...groups.values()].sort((a,b)=>a[0].model.localeCompare(b[0].model))){const i=list[0],total=list.length,sp=list.filter(x=>x.spare).length;const f=document.createElement('form');f.className='editform';f.innerHTML=`<details><summary>${E(i.model)} — Total ${total}</summary>${list.map(x=>E(x.serial)).join('<br>')}</details><label>Main <output>${total-sp}</output></label><label>Spare <input name="spare" type="number" min="0" max="${total}" step="1" value="${sp}" required></label><label>System <select name="cat" required><option value="">Select…</option>${opts(cats)}</select></label><label>Device type <select name="type"></select></label><button>Save assignment</button><p role="status"></p>`;target.append(f);const c=f.elements.cat,t=f.elements.type,s=f.elements.spare;c.value=i.category;const types=()=>{t.replaceChildren(new Option('Not Assigned',''),...(data.device_types||[]).filter(x=>x.active&&x.base_category===c.value).map(x=>new Option(x.display_name,x.type_key)))};types();t.value=i.type_key||'';c.onchange=types;s.oninput=()=>f.querySelector('output').textContent=total-Number(s.value);if(!projectAdmin33())for(const x of f.querySelectorAll('input,select,button'))x.disabled=true;f.onsubmit=async e=>{e.preventDefault();if(busy||active?.id!==pid)return;busy=true;try{await rpc('titan_assign_model_quantities',{p_project:pid,p_model:i.model,p_category:c.value,p_type:t.value||null,p_spare_qty:Number(s.value)});if(!await reloadCurrent(pid))return;go('Model Assignment')}catch(e){f.querySelector('[role=status]').textContent=e.message}finally{busy=false}}}}
+if(tab==='Model Assignment'&&(data.inventory||[]).length)modelQuantities44(main,pid,cats,opts);
 if(tab==='Non-Serialized Items'){main.innerHTML='<h3>Non-Serialized Items</h3><p>Installation quantities by system — separate from serialized progress.</p><input id="searchD" placeholder="Search model"><div id="nsD">Loading…</div>';const target=$('nsD'),search=$('searchD');Promise.all([rows('titan_non_serialized','&project_id=eq.'+pid),rows('titan_non_serial_allocations','&project_id=eq.'+pid)]).then(([a,b])=>{if(!target.isConnected||active?.id!==pid)return;const sums=new Map();for(const x of a)sums.set(x.model,(sums.get(x.model)||0)+x.quantity);const restricted=profile.role!=='super_admin'&&myPerm11()?.category_restricted;const show=()=>{target.replaceChildren();for(const [model,total] of [...sums].sort()){if(!model.toLowerCase().includes(search.value.toLowerCase()))continue;const alloc=b.filter(x=>x.model===model),used=alloc.reduce((n,x)=>n+x.installed,0);const f=document.createElement('form');f.className='editform';f.innerHTML=`<b>${E(model)}</b><span>Total: ${total} | Installed${restricted?' (visible)':''}: ${used}${restricted?'':` | Remaining: ${total-used}`}</span><p>${alloc.map(x=>E(categoryName(x.category))+': '+x.installed).join(' · ')}</p><label>System <select name="cat" required><option value="">Select…</option>${opts(cats.filter(x=>allowed11('install',x.category_key)))}</select></label><label>Installed quantity in selected system <input name="qty" type="number" min="0" max="${total}" step="1" required></label><button>Save</button><p role="status"></p>`;target.append(f);f.elements.cat.onchange=()=>f.elements.qty.value=alloc.find(x=>x.category===f.elements.cat.value)?.installed||0;f.onsubmit=async e=>{e.preventDefault();if(busy||active?.id!==pid)return;busy=true;try{await rpc('titan_save_non_serial_install',{p_project:pid,p_model:model,p_category:f.elements.cat.value,p_installed:Number(f.elements.qty.value)});render()}catch(e){f.querySelector('[role=status]').textContent=e.message}finally{busy=false}}} };search.oninput=show;show();if(exportAllowed12()){const btn=document.createElement('button');btn.textContent='Export non-serialized (.xlsx)';btn.onclick=()=>download12({'Non-Serialized Items':[['Model','Total','System','Installed'],...[...sums].flatMap(([m,q])=>{const l=b.filter(x=>x.model===m);return l.length?l.map(x=>[m,q,x.category,x.installed]):[[m,q,'',0]]})]},'TITAN-Non-Serialized');main.append(btn)}}).catch(e=>target.textContent=e.message)}
 };
 
