@@ -864,7 +864,7 @@ async function switchProject(id,keepTab=false){
   }
   if(n!==seq)return false;
   active=project;data=snapshot;projectState='ready';if(active&&navigator.onLine)queue30.flush().catch(()=>{});tab=project&&project.is_active!==false?(previousTab||'Overall'):'Projects';
-  if(!await loadCamChoices(tab)||n!==seq)return false;$('main').setAttribute('aria-busy','false');render();resume32.remember();return true;
+  if(!(await Promise.all([loadCamChoices(tab),updateStats42()]))[0]||n!==seq)return false;$('main').setAttribute('aria-busy','false');render();resume32.remember();return true;
  }catch(e){
   if(n!==seq)return false;
   active=null;data={};projectState='error';projectNotice(project,e);
@@ -875,7 +875,7 @@ async function reloadCurrent(id){
  if(projectState!=='ready'||active?.id!==id)return false;
  return switchProject(id);
 }
-function allTabs(){return [...new Set([...tabs.filter(t=>!['CCTV','Access Control','Servers','Network','Accessories','Other'].includes(t)||profile.role==='super_admin'||(data.categories||[]).some(c=>c.category_key===t)),...(data.categories||[]).filter(c=>c.active).sort((a,b)=>a.sort_order-b.sort_order).map(c=>c.category_key)])]}function categoryName(k){return (data.categories||[]).find(x=>x.category_key===k)?.display_name||k}async function go(t){if(projectState!=='ready')return;tab=t;if(!await loadCamChoices(t))return;render();resume32.remember();if(!active||!(data.categories||[]).some(c=>c.category_key===t))return;let pid=active.id,n=seq;try{let q="&project_id=eq."+pid;let [types,fields,devices,common]=await Promise.all(["device_types","custom_fields","devices","category_fields"].map(k=>rows("titan_"+k,q)));if(active?.id!==pid||seq!==n||tab!==t||!$("main").querySelector("#cloudstatus"))return;Object.assign(data,{device_types:types,custom_fields:fields,devices,category_fields:common});render()}catch(e){let el=$("cloudstatus");if(el&&tab===t&&active?.id===pid)el.textContent="Refresh failed: "+e.message}}function dateCell36(v){
+function allTabs(){return [...new Set([...tabs.filter(t=>!['CCTV','Access Control','Servers','Network','Accessories','Other'].includes(t)||profile.role==='super_admin'||(data.categories||[]).some(c=>c.category_key===t)),...(data.categories||[]).filter(c=>c.active).sort((a,b)=>a.sort_order-b.sort_order).map(c=>c.category_key)])]}function categoryName(k){return (data.categories||[]).find(x=>x.category_key===k)?.display_name||k}async function go(t){if(projectState!=='ready')return;tab=t;if(!(await Promise.all([loadCamChoices(t),['Overall','Installation','Registration'].includes(t)?updateStats42():null]))[0]||tab!==t)return;render();resume32.remember();if(!active||!(data.categories||[]).some(c=>c.category_key===t))return;let pid=active.id,n=seq;try{let q="&project_id=eq."+pid;let [types,fields,devices,common]=await Promise.all(["device_types","custom_fields","devices","category_fields"].map(k=>rows("titan_"+k,q)));if(active?.id!==pid||seq!==n||tab!==t||!$("main").querySelector("#cloudstatus"))return;Object.assign(data,{device_types:types,custom_fields:fields,devices,category_fields:common});render()}catch(e){let el=$("cloudstatus");if(el&&tab===t&&active?.id===pid)el.textContent="Refresh failed: "+e.message}}function dateCell36(v){
  const s=String(v??'');
  if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(s)||!Number.isFinite(Date.parse(s)))return E(v);
  const iso=new Date(s).toISOString();
@@ -945,7 +945,7 @@ function table(cols,rs){
  return '<div class="cloudtable'+(dates?' dates36':['Model','ModelName'].includes(cols[0])?' models':'')+'"><table><thead><tr>'+cols.map(c=>'<th>'+E(c)+'</th>').join('')+'</tr></thead><tbody>'+rs.map(r=>'<tr>'+r.map((v,i)=>'<td>'+(dates&&!i?dateCell36(v):E(v))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 }
 function metric(n,v){return `<div class="metric"><small>${E(n)}</small><h2>${E(v)}</h2></div>`}
-function render(){let cfg=new Map((data.project_tabs||[]).map(x=>[x.tab_key,x]));let nav=allTabs().filter(t=>cfg.get(t)?.visible!==false&&!(data.categories||[]).some(c=>c.category_key===t&&!c.active)).sort((a,b)=>(cfg.get(a)?.sort_order??allTabs().indexOf(a))-(cfg.get(b)?.sort_order??allTabs().indexOf(b)));if(!nav.includes(tab))tab=nav[0]||'Projects';$('nav').innerHTML=nav.map(t=>`<button class="navbtn ${t===tab?'active':''}" data-tab="${E(t)}">${E(cfg.get(t)?.display_name||categoryName(t))}</button>`).join('');for(const b of $('nav').querySelectorAll('[data-tab]'))b.onclick=()=>go(b.dataset.tab);let inv=data.inventory||[],dev=data.devices||[],loc=data.locations||[], cams=dev.filter(d=>/cctv|camera/i.test(d.category)),stock=inv.filter(x=>!x.spare),h=`<div class="topbar"><div><h2>${E(cfg.get(tab)?.display_name||categoryName(tab))}</h2><div class="sub">${E(active?.project_name||'No projects')} · ${E(profile.full_name)} (${E(profile.role)})</div></div><button onclick="switchProject(active?.id,true)">Refresh</button></div><p id="cloudstatus">Use Field work & sync for offline entries.</p>`;if(tab==='Overall'){h+=`<div class="hero"><h2>${stock.length}</h2>Main stock</div><div class="cards">${metric('Total inventory',inv.length)}${metric('Spare',inv.length-stock.length)}${metric('Camera stock',stock.filter(x=>/cctv|camera/i.test(x.category)).length)}${metric('Installed cameras',cams.filter(x=>x.install_status==='Installed').length)}${metric('Registered cameras',cams.filter(x=>x.registered&&x.install_status==='Installed').length)}</div><h3>Categories</h3><div class="cards">${(data.categories||[]).map(c=>metric(c.display_name,stock.filter(x=>x.category===c.category_key).length)).join('')}</div>`}else if(tab==='Projects')h+=table(['Code','Name'],projects.map(p=>[p.project_code,p.project_name]));else if(tab==='Buildings')h+=table(['Building','Floor','Building code','Floor code'],loc.map(x=>[x.building,x.floor,x.building_code,x.floor_code]));else if(['Master Inventory','Model Assignment','Spare Parts'].includes(tab)){let a=tab==='Spare Parts'?inv.filter(x=>x.spare):inv;h+=tab==='Master Inventory'&&a.length>100?'<section id="stockPager"></section>':table(['Model','Serial','Category','Stock'],a.map(x=>[x.model,x.serial,categoryName(x.category),x.spare?'Spare':'Main']))}else if(['CCTV','Access Control','Servers','Network','Accessories','Other','Supply','Installation','Registration','Camera Explorer'].includes(tab)){let cats={'CCTV':/cctv|camera/i,'Access Control':/access control/i,'Servers':/server|storage/i,'Network':/network/i,'Accessories':/accessor/i,'Other':/^other$/i};let a=cats[tab]?dev.filter(x=>cats[tab].test(x.category)):tab==='Camera Explorer'?cams:dev;h+=table(['Device ID','Model','Supply','Installation','Registered','MAC','IP'],a.map(x=>[x.device_id,x.model,x.supply_status,x.install_status,x.registered?'Yes':'No',x.mac,x.ip]))}else if((data.categories||[]).some(c=>c.category_key===tab)){let a=inv.filter(x=>x.category===tab);h+=`<div class="cards">${metric('Main stock',a.filter(x=>!x.spare).length)}${metric('Spare stock',a.filter(x=>x.spare).length)}${metric('Installed',dev.filter(x=>x.category===tab&&x.install_status==='Installed').length)}</div>`+table(['Model','Serial','Stock','Device ID','Supply','Installation'],a.map(x=>{let d=dev.find(d=>d.inventory_id===x.id);return [x.model,x.serial,x.spare?'Spare':'Main',d?.device_id||'',d?.supply_status||'',d?.install_status||'']}))}else h+='<div class="panel">This module is not connected in this preview.</div>';$('main').innerHTML=h;if(tab==='Master Inventory'&&inv.length>100)stockPager(inv);editPanel()}
+function render(){let cfg=new Map((data.project_tabs||[]).map(x=>[x.tab_key,x]));let nav=allTabs().filter(t=>cfg.get(t)?.visible!==false&&!(data.categories||[]).some(c=>c.category_key===t&&!c.active)).sort((a,b)=>(cfg.get(a)?.sort_order??allTabs().indexOf(a))-(cfg.get(b)?.sort_order??allTabs().indexOf(b)));if(!nav.includes(tab))tab=nav[0]||'Projects';$('nav').innerHTML=nav.map(t=>`<button class="navbtn ${t===tab?'active':''}" data-tab="${E(t)}">${E(cfg.get(t)?.display_name||categoryName(t))}</button>`).join('');for(const b of $('nav').querySelectorAll('[data-tab]'))b.onclick=()=>go(b.dataset.tab);let inv=data.inventory||[],dev=data.devices||[],loc=data.locations||[], cams=dev.filter(d=>/cctv|camera/i.test(d.category)),stock=inv.filter(x=>!x.spare),h=`<div class="topbar"><div><h2>${E(cfg.get(tab)?.display_name||categoryName(tab))}</h2><div class="sub">${E(active?.project_name||'No projects')} · ${E(profile.full_name)} (${E(profile.role)})</div></div><button onclick="switchProject(active?.id,true)">Refresh</button></div><p id="cloudstatus">Use Field work & sync for offline entries.</p>`;if(tab==='Overall'){h+=`<div class="hero"><h2>${stock.length}</h2>Main stock</div><div class="cards">${metric('Total inventory',inv.length)}${metric('Spare',inv.length-stock.length)}${metric('Camera stock',stock.filter(x=>/cctv|camera/i.test(x.category)).length)}${metric('Installed cameras',cams.filter(x=>x.install_status==='Installed').length)}${metric('Registered cameras',cams.filter(x=>x.registered&&x.install_status==='Installed').length)}</div><h3>Categories</h3><div class="cards">${(data.categories||[]).map(c=>metric(c.display_name,stock.filter(x=>x.category===c.category_key).length)).join('')}</div>`}else if(tab==='Projects')h+=table(['Code','Name'],projects.map(p=>[p.project_code,p.project_name]));else if(tab==='Buildings')h+=table(['Building','Floor','Building code','Floor code'],loc.map(x=>[x.building,x.floor,x.building_code,x.floor_code]));else if(['Master Inventory','Model Assignment','Spare Parts'].includes(tab)){let a=tab==='Spare Parts'?inv.filter(x=>x.spare):inv;h+=tab==='Master Inventory'&&a.length>100?'<section id="stockPager"></section>':table(['Model','Serial','Category','Stock'],a.map(x=>[x.model,x.serial,categoryName(x.category),x.spare?'Spare':'Main']))}else if(['CCTV','Access Control','Servers','Network','Accessories','Other','Supply','Installation','Registration','Camera Explorer'].includes(tab)){let cats={'CCTV':/cctv|camera/i,'Access Control':/access control/i,'Servers':/server|storage/i,'Network':/network/i,'Accessories':/accessor/i,'Other':/^other$/i};let a=cats[tab]?dev.filter(x=>cats[tab].test(x.category)):tab==='Camera Explorer'?cams:dev;h+=table(['Device ID','Model','Supply','Installation','Registered','MAC','IP'],a.map(x=>[x.device_id,x.model,x.supply_status,x.install_status,x.registered?'Yes':'No',x.mac,x.ip]))}else if((data.categories||[]).some(c=>c.category_key===tab)){let a=inv.filter(x=>x.category===tab);h+=`<div class="cards">${metric('Main stock',a.filter(x=>!x.spare).length)}${metric('Spare stock',a.filter(x=>x.spare).length)}${metric('Installed',projectStats42(a.filter(x=>!x.spare),dev).installed)}</div>`+table(['Model','Serial','Stock','Device ID','Supply','Installation'],a.map(x=>{let d=dev.find(d=>d.inventory_id===x.id);return [x.model,x.serial,x.spare?'Spare':'Main',d?.device_id||'',d?.supply_status||'',d?.install_status||'']}))}else h+='<div class="panel">This module is not connected in this preview.</div>';$('main').innerHTML=h;if(tab==='Master Inventory'&&inv.length>100)stockPager(inv);editPanel()}
 
 let busy=false;
 const rpc=(name,args)=>req('/rest/v1/rpc/'+name,{method:'POST',body:JSON.stringify(args)},
@@ -1563,11 +1563,66 @@ if(tab==='Non-Serialized Items'){main.innerHTML='<h3>Non-Serialized Items</h3><p
 
 
 // Feature parity phase 1: read-only dashboard and searchable camera explorer.
+const fieldStats42=new WeakMap();
+function fieldStats(d){
+ const v=fieldStats42.get(d);
+ return v&&v.actor===profile?.user_id&&v.project===active?.id&&v.rev===rights31.rev&&v.session===token?v:null;
+}
+async function updateStats42(){
+ const d=data, actor=profile?.user_id,project=active?.id,rev=rights31.rev,session=token;
+ if(!d||!actor||!project||demo30||!rights31.managed||profile.role!=='engineer'||!navigator.onLine)return;
+ const marker={actor,project,rev,session,old:fieldStats(d)?.result};
+ const valid=()=>d===data&&actor===profile?.user_id&&project===active?.id&&rev===rights31.rev&&session===token&&fieldStats42.get(d)===marker;
+ fieldStats42.set(d,marker);
+ try{
+  const v=await req('/rest/v1/rpc/titan_field_totals',{method:'POST',body:JSON.stringify({p_project:project}),cache:'no-store'},true);
+  if(!valid())return;
+  if(!v||v.rev!==rev||!Array.isArray(v.systems)||![v.install,v.register].every(x=>Number.isSafeInteger(x)&&x>=0))throw Error('Totals unavailable');
+  marker.result=v;marker.systems=new Map(v.systems.map(r=>[r.k,r]));
+ }catch{if(valid())marker.failed=true}
+ finally{if(valid())paintStats42()}
+}
+function projectStats42(stock,devices,d=data){
+ const v=fieldStats(d),base=parityCounts(stock,devices);
+ if(!v?.systems?.size||!stock.length)return base;
+ const sizes=new Map();
+ for(const i of stock)sizes.set(i.category,(sizes.get(i.category)||0)+1);
+ const result={total:stock.length,issued:0,installed:0,registered:0};
+ for(const [k,n] of sizes){
+  const row=v.systems.get(k);
+  if(!row||row.n!==n){
+   const f=parityCounts(stock.filter(i=>i.category===k),devices);
+   result.issued+=f.issued;result.installed+=f.installed;result.registered+=f.registered;
+  }else for(const key of ['issued','installed','registered'])result[key]+=row[key];
+ }
+ return result
+}
+function paintStats42(){
+ const host=$('main'),s=fieldStats(data),v=s?.result;
+ if(!host||!active||projectState!=='ready'||!['Overall','Installation','Registration'].includes(tab)||host.querySelector('.ops30')||tab==='Overall'&&!canDashboard())return;
+ host.querySelector('.myField42')?.remove();
+ if(!s||!stageAllowed('install')&&!stageAllowed('register'))return;
+ const el=document.createElement('div');el.className='myField42';el.setAttribute('role','status');
+ el.style.cssText='grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:8px 0;padding:12px 15px;color:var(--ink);min-width:0';
+ const head=document.createElement('strong');head.textContent=L('My approved work in this project','أعمالي المعتمدة في المشروع');el.append(head);
+ const row=document.createElement('div');row.style.cssText='display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:8px';
+ if(v){
+  for(const [key,title] of [['install',L('My installations','تركيباتي')],['register',L('My registrations','تسجيلاتي')]]){
+   const item=document.createElement('span'),value=document.createElement('b');
+   item.append(title+'  ');value.textContent=String(v[key]);value.dataset.count=key;value.style.cssText='font-size:21px;color:var(--ink);margin-inline-start:5px';item.append(value);row.append(item)
+  }
+ }
+ if(!v||!navigator.onLine)row.append(!navigator.onLine?L('Last sync only','آخر مزامنة فقط'):s.failed?L('Refresh to retry','حدّث الصفحة لإعادة المحاولة'):L('Updating…','جارٍ التحديث…'));
+ el.append(row);
+ const start=host.querySelector(':scope>.banner,:scope>.topbar');
+ if(start)start.after(el);else host.prepend(el)
+}
+
 function parityCounts(stock,devices){const ids=new Set(stock.map(x=>x.id));const ds=devices.filter(x=>ids.has(x.inventory_id));return {total:stock.length,issued:ds.filter(x=>x.supply_status==='Supplied').length,installed:ds.filter(x=>x.install_status==='Installed').length,registered:ds.filter(x=>x.install_status==='Installed'&&x.registered).length};}
-function parityRing(label,n,total){const pct=total?Math.round(100*n/total):0;return `<div class="ring-card"><svg class="ring" viewBox="0 0 100 100" role="img" aria-label="${E(label)} ${pct}%"><circle class="bgc" cx="50" cy="50" r="40"/><circle class="fgc" cx="50" cy="50" r="40" stroke-dasharray="${pct*2.513274} 251.3274"/><text x="50" y="56" text-anchor="middle">${pct}%</text></svg><b>${E(label)}</b><span>${n} / ${total} <em>Remaining ${total-n}</em></span></div>`;}
+function parityRing(label,n,total){const pct=total?Math.round(100*n/total):0;return `<div class="ring-card"><svg class="ring" viewBox="0 0 100 100" role="img" aria-label="${E(label)} ${pct}%"><circle class="bgc" cx="50" cy="50" r="40"/><circle class="fgc" cx="50" cy="50" r="40" stroke-dasharray="${pct*2.513274} 251.3274"/><text direction="ltr" x="50" y="56" text-anchor="middle">${n>0&&pct===0?'&lt;1':pct}%</text></svg><b>${E(label)}</b><span>${n} / ${total} <em>Remaining ${total-n}</em></span></div>`;}
 const parityRender=render;
 render=function(){parityRender();if(!active)return;const main=$('main'),inv=data.inventory||[],dev=data.devices||[],loc=data.locations||[],stock=inv.filter(x=>!x.spare),cams=stock.filter(x=>x.category==='CCTV'),restricted=profile.role!=='super_admin'&&myPerm11()?.category_restricted;
-if(tab==='Overall'){if(!canDashboard())return;const a=parityCounts(stock,dev),c=parityCounts(cams,dev);main.innerHTML=`<h2>Overall — ${E(active.project_name)}</h2><p>${restricted?'Visible categories only':'Selected project only'} · Serialized main stock · Registration is recorded progress, not live monitoring.</p><div class="cards">${metric('Serialized inventory',inv.length)}${metric('Main stock',a.total)}${metric('Unassigned main',stock.filter(x=>x.category==='Unassigned').length)}${metric('Installed',a.installed)}${metric('Registered',a.registered)}</div><div class="panel"><h3>CCTV progress</h3><div class="rings">${parityRing('Supply',c.issued,c.total)}${parityRing('Installation',c.installed,c.total)}${parityRing('Registration',c.registered,c.total)}</div></div><div class="panel"><h3>System progress</h3>${table(['System','Main','Supplied','Installed','Remaining installation','Registered'],[...new Set(stock.map(x=>x.category))].sort().map(k=>{const v=parityCounts(stock.filter(x=>x.category===k),dev);return [categoryName(k),v.total,v.issued,v.installed,v.total-v.installed,v.registered]}))}</div><div class="panel"><h3>Spare stock — separate</h3>${table(['System','Quantity'],[...new Set(inv.filter(x=>x.spare).map(x=>x.category))].map(k=>[categoryName(k),inv.filter(x=>x.spare&&x.category===k).length]))}</div>`;}
+if(tab==='Overall'){if(!canDashboard())return;const a=projectStats42(stock,dev),c=projectStats42(cams,dev);main.innerHTML=`<h2>Overall — ${E(active.project_name)}</h2><p>${restricted?'Visible categories only':'Selected project only'} · Serialized main stock · Registration is recorded progress, not live monitoring.</p><div class="cards">${metric('Serialized inventory',inv.length)}${metric('Main stock',a.total)}${metric('Unassigned main',stock.filter(x=>x.category==='Unassigned').length)}${metric('Installed',a.installed)}${metric('Registered',a.registered)}</div><div class="panel"><h3>CCTV progress</h3><div class="rings">${parityRing('Supply',c.issued,c.total)}${parityRing('Installation',c.installed,c.total)}${parityRing('Registration',c.registered,c.total)}</div></div><div class="panel"><h3>System progress</h3>${table(['System','Main','Supplied','Installed','Remaining installation','Registered'],[...new Set(stock.map(x=>x.category))].sort().map(k=>{const v=projectStats42(stock.filter(x=>x.category===k),dev);return [categoryName(k),v.total,v.issued,v.installed,v.total-v.installed,v.registered]}))}</div><div class="panel"><h3>Spare stock — separate</h3>${table(['System','Quantity'],[...new Set(inv.filter(x=>x.spare).map(x=>x.category))].map(k=>[categoryName(k),inv.filter(x=>x.spare&&x.category===k).length]))}</div>`;}
 if(tab==='Camera Explorer'&&stock.length){const lm=new Map(loc.map(x=>[x.id,x])),dm=new Map(dev.map(x=>[x.inventory_id,x])),sm=new Map(dev.map(x=>[x.id,x.device_id||x.model]));const records=cams.map(i=>{const d=dm.get(i.id)||{},l=lm.get(d.location_id)||{};return [i.model,i.serial,d.device_id||'',d.mac||'',d.ip||'',l.building||'',l.floor||'',sm.get(d.server_id)||'',d.supply_status||'Not supplied',d.install_status||'Not installed',d.registered?'Yes':'No']});main.innerHTML='<h2>Camera Explorer</h2><p>Search serialized CCTV main stock across all displayed fields.</p><input id="paritySearch" placeholder="Serial, model, MAC, IP, location, server…"><p id="parityCount"></p><div id="parityRows"></div><button id="parityPrev">Previous</button> <button id="parityNext">Next</button>';let page=0;const q=$('paritySearch'),prev=$('parityPrev'),next=$('parityNext');const show=()=>{const f=records.filter(r=>r.some(v=>String(v).toLowerCase().includes(q.value.trim().toLowerCase())));page=Math.max(0,Math.min(page,Math.ceil(f.length/100)-1));$('parityCount').textContent=f.length+' matching cameras · Page '+(page+1)+' / '+Math.max(1,Math.ceil(f.length/100));$('parityRows').innerHTML=table(['Model','Serial','Camera ID','MAC','IP','Building','Floor','Server','Supply','Installation','Registered'],f.slice(page*100,page*100+100));prev.disabled=page===0;next.disabled=(page+1)*100>=f.length};q.oninput=()=>{page=0;show()};prev.onclick=()=>{page--;show()};next.onclick=()=>{page++;show()};show();}
 };
 
@@ -2160,7 +2215,7 @@ function overview(){
  for(const tr of table.tBodies[0].rows){
   let cells=tr.cells,percent=Number(cells[1].textContent)?Math.round(100*Number(cells[3].textContent)/Number(cells[1].textContent)):0;
   cells[0].insertAdjacentHTML('afterbegin',icon(cells[0].textContent));
-  const v=tr.insertCell();v.innerHTML='<div class="progress"><span><i style="width:'+Math.min(100,percent)+'%"></i></span>'+percent+'%</div>';
+  const v=tr.insertCell();v.innerHTML='<div class="progress"><span><i style="width:'+Math.min(100,percent)+'%"></i></span><bdi dir="ltr">'+(Number(cells[3].textContent)>0&&!percent?'&lt;1':percent)+'%</bdi></div>';
   [...cells].forEach((cell,i)=>cell.dataset.label=table.rows[0].cells[i].textContent.replace('Remaining installation','Remaining'));
  }
  if(!table.tBodies[0].rows.length)tablePanel.insertAdjacentHTML('beforeend','<p>No main stock in this project.</p>');
@@ -2204,7 +2259,7 @@ render=function(){
  if(projectState!=='ready')return;
  main.classList.remove('overview');previous();nav30();decorateNav();apply();
  $('refreshPage').disabled=!active;$('findPage').disabled=false;
- if(tab==='Overall'&&canDashboard())overview();else refineExecution();
+ if(tab==='Overall'&&canDashboard())overview();else refineExecution();paintStats42();
  if(active&&(tab==='Registration'||tab==='Overall'&&canDashboard()))scPanel(main,active.id);
  if(active&&tab==='Registration'){camRegistration(main);manualRegistration(main)}
  if(active&&['Installation','Registration'].includes(tab)&&camChoices.get(data)?.failed){
@@ -2276,7 +2331,8 @@ const clock30=v=>new Date(v).toLocaleString(arabic?'ar-EG':'en-GB',{dateStyle:'m
 const pct30=(n,d)=>d?Math.round(100*n/d):0;
 function metrics30(d,cat){
  const inv=d.inventory.filter(i=>!i.spare&&(!cat||i.category===cat)), ids=new Set(inv.map(i=>i.id)),devices=d.devices.filter(i=>ids.has(i.inventory_id));
- const total=inv.length,supply=devices.filter(x=>x.supply_status==='Supplied').length,install=devices.filter(x=>x.install_status==='Installed').length,register=devices.filter(x=>x.registered).length;
+ const agg=fieldStats(d)?.systems?.size?projectStats42(inv,devices,d):null;
+ const total=inv.length,supply=agg?.issued??devices.filter(x=>x.supply_status==='Supplied').length,install=agg?.installed??devices.filter(x=>x.install_status==='Installed').length,register=agg?.registered??devices.filter(x=>x.registered).length;
  return {total,supply,install,register,value:pct30(supply+install+register,total*3)}
 }
 function plan30(p,d){
@@ -2310,9 +2366,9 @@ const queue30=(()=>{
        (x.fn==='titan_update_stage'?!data.devices.some(d=>d.id===x.args.p_device):x.args.p_project!==active.id))throw Error('Invalid queued operation');
      if(x.after&&(await list()).some(y=>y.id===x.after))continue;
      await camSend(x.fn,x.args);await remove(x.id);
-     if(x.fn==='titan_sc07'&&owner===scope())try{
+     if(['titan_sc07','titan_update_stage'].includes(x.fn)&&owner===scope())try{
       const fresh=await rows('titan_devices','&project_id=eq.'+active.id);
-      if(owner===scope()){data.devices=fresh;if(['Installation','Registration'].includes(tab))await loadCamChoices(tab)}if(owner===scope())document.querySelectorAll(".sc07").forEach(el=>el.dispatchEvent(new Event("sc07sync")))
+      if(owner===scope()){data.devices=fresh;await updateStats42();if(owner===scope()&&['Installation','Registration'].includes(tab))await loadCamChoices(tab);if(owner===scope()&&tab==='Overall'&&$('main').querySelector(':scope>.banner')&&!$('main').querySelector('form :focus'))render()}if(owner===scope())document.querySelectorAll(".sc07").forEach(el=>el.dispatchEvent(new Event("sc07sync")))
      }catch{}}
     catch(e){if(!navigator.onLine||/network|connection|timed out/i.test(e.message))break;x.error=e.message;await put(x)}
    }
@@ -2348,7 +2404,7 @@ async function open30(page,note=''){
  const pid=active.id,g=seq,host=document.createElement('section');host.className='ops30';host.dataset.page=page;
  const here=()=>host.isConnected&&active?.id===pid&&seq===g;
  $('main').classList.remove('overview');$('main').replaceChildren(host);window.scrollTo(0,0);
- const q=s=>host.querySelector(s),project=active,snapshot=data;
+ const q=s=>host.querySelector(s),project=active,snapshot=data;if(page==='board'){await updateStats42();if(!here())return}
  const options=items=>items.map(([k,v])=>'<option value="'+E(k)+'">'+E(v)+'</option>').join('');
  const button=(id,en,ar)=>'<button type="button" data-op="'+id+'">'+L(en,ar)+'</button>';
  const controls=Object.keys(pages30).filter(allowed30);
@@ -2973,7 +3029,7 @@ function scanLive(panel,pid,valid){
     r.saved=true;
     if(navigator.onLine&&valid())try{
      const fresh=await rows('titan_devices','&project_id=eq.'+pid);
-     if(valid()){data.devices=fresh;await loadCamChoices(tab);if(!valid())return;panel.querySelector(".sc07")?.remove();scPanel(panel,pid)}
+     if(valid()){data.devices=fresh;await Promise.all([loadCamChoices(tab),updateStats42()]);if(!valid())return;panel.querySelector(".sc07")?.remove();scPanel(panel,pid)}
     }catch{r.note=t("Saved. Refresh device list.","تم الحفظ، حدّث قائمة الأجهزة.")}
    }else if(cam)r.note=await queue30.send('titan_camera30',{...args,p_device:d.id,p_version:d.version,p_mac:m,p_confirm:true,p_replace:!!occupied},label);
    else{await rpc('titan_scan_save17',{...args,p_category:sys.value});r.note=t('Evidence saved','تم حفظ الصورة')}
