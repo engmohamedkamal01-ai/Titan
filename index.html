@@ -2167,6 +2167,12 @@ function restore54(host,r,i,fn){
  };
  host.append(form)
 }
+function confirmService55(action,details){
+ const typed=prompt([action,L('Type confirm to continue. Stock and history are kept.','اكتب confirm للمتابعة. المخزون والسجل محفوظين.'),...details].join('\n'));
+ if(typed===null)return false;
+ if(typed.trim().toLowerCase()!=='confirm')throw Error(L('No changes saved. Type confirm only.','لم يتم الحفظ. اكتب confirm فقط.'));
+ return true
+}
 function group54(host,s,items,archive,act,save){
  if(!items.length||!items.every(i=>i.settings54))return;
  const b=document.createElement('button');b.type='button';b.className='alt48 group54';b.dataset.action54=archive?'archive':'recover';
@@ -2174,10 +2180,9 @@ function group54(host,s,items,archive,act,save){
  host.append(b);
  act(b,async()=>{
   await clear54(items);
-  const list=items.map(i=>i.sku).join(' · '),ask=[b.textContent,s.code+' · '+s.title,list,L('Keep stock and history. Type the service code to confirm.','المخزون والسجل محفوظين. اكتب كود الخدمة للتأكيد.')].join('\n');
-  const typed=prompt(ask);if(typed===null)return;
-  if(typed!==s.code)throw Error(L('Service code does not match','كود الخدمة غير مطابق'));
-  await save({op:archive?'archive54':'recover54',service:s.id,confirm:typed,lines:items.map(ref54)})
+  const label=s.code===s.title?s.code:s.code+' · '+s.title;
+  if(!confirmService55(b.textContent,[label,items.map(i=>i.sku).join(' · ')]))return;
+  await save({op:archive?'archive54':'recover54',service:s.id,confirm:s.code,lines:items.map(ref54)})
  })
 }
 function edit54(row,i,act,save){
@@ -3542,7 +3547,7 @@ async function materials48(page,box,here,say,pid,note,embedded=null){
     const remove=row.querySelector('[data-do=remove51]'),install=row.querySelector('[data-do=install51]');
     if(remove)act(remove,async()=>{
      if((await queue30.list()).some(x=>x.args?.j?.item===i.id))throw Error(L('Sync pending work first','زامن الحركات المعلقة أولاً'));
-     if(prompt(L('Keep stock and history. To remove from Services type ','هيفضل المخزون والسجل محفوظين. للإزالة من الخدمات اكتب ')+i.sku)===i.sku)await save({op:'remove51',item:i.id,revision:i.revision,confirm:i.sku})
+     if(confirmService55(L('Remove item from Services','إزالة بند من الخدمات'),[i.sku+' · '+i.title]))await save({op:'remove51',item:i.id,revision:i.revision,confirm:i.sku})
     });
     if(install)install.onclick=()=>{
      const d=row.querySelector('.editor48');if(!r.locations.length){d.textContent=L('Add a location first','أضف مبنى أولًا');return}
