@@ -886,6 +886,8 @@ button.danger36:disabled{opacity:.5}
 .mat48 .group54{display:block;margin:12px 0}
 .mat48 [data-action54=archive]{color:#b64332}
 .mat48 .edit54 button:disabled{opacity:.4}
+</style><style>
+.rename56{margin-block:12px;min-width:0}.rename56 .fields48{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.rename56 [hidden]{display:none!important}.rename56 [role=alert]:empty{display:none}.mat48 .rows48 h3,.archived54 h4,.msg30{overflow-wrap:anywhere}
 </style></head><body><div class="layout"><aside class="sidebar"><div class="brand"><small>AUDIO TECHNOLOGY · ENGINEERING</small><select id="project" onchange="switchProject(this.value)"></select></div><nav id="nav"></nav><button onclick="backup()">Export backup</button><button onclick="document.getElementById('restore').click()">Import backup</button><input type="file" hidden id="restore" accept=".json" onchange="restore(this)"><div style="margin-top:20px;padding:12px 0;text-align:center;font-size:12px;opacity:.8">TITAN · 1.0.1 · Step 18</div></aside><main class="main" id="main"></main></div><style>#cloudlogin{max-width:440px;margin:10vh auto;padding:25px;background:white;border-radius:16px}#cloudlogin input{display:block;width:100%;margin:8px 0 16px}#cloudstatus{white-space:pre-wrap;color:var(--muted);padding:10px}.cloudtable{overflow:auto}.cloudtable table{width:100%}.cloudtable td,.cloudtable th{padding:9px;text-align:left;border-bottom:1px solid #dce4ed}</style><section id="cloudlogin"><h1>TITAN</h1><p>Cloud workspace · Step 18 · Internet required</p><form id="login"><label>Username, email or mobile<input id="email" type="text" required></label><label>Password<input id="password" type="password" required></label><button type="submit">Sign in</button></form><p id="loginstatus" role="status"></p></section><script>
 const $=id=>document.getElementById(id), E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const url='https://eqdhvvqlbtonzbisqrwj.supabase.co', key='sb_publishable_Q5bm_WNLCkQt9zpzR-aQfA_9_zkcZJn';let token='',profile=null,projects=[],active=null,tab='Overall',data={},seq=0;const tabs=['Overall','Projects','Buildings','Master Inventory','Model Assignment','Access Control','CCTV','Supply','Installation','Registration','Camera Explorer','Servers','Network','Accessories','Other','Spare Parts','Maintenance','Export'];
@@ -2154,7 +2156,7 @@ function restore54(host,r,i,fn){
  if(!source||!i.settings54)return;
  const choices=r.services.filter(s=>s.kind==='materials'&&s.cat===source.cat&&(!i.settings54.locked||s.id===source.id));
  const form=document.createElement('form');form.className='relink54';
- form.innerHTML=select48('target',L('Service','الخدمة'),choices.map(s=>[s.id,s.code+' · '+s.title]),'required')+'<button type="submit">'+L('Add back to Services','إعادة للخدمات')+'</button><span role="alert"></span>';
+ form.innerHTML=select48('target',L('Service','الخدمة'),choices.map(s=>[s.id,label56(s)]),'required')+'<button type="submit">'+L('Add back to Services','إعادة للخدمات')+'</button><span role="alert"></span>';
  form.elements.target.value=source.id;
  const submit=form.querySelector('button'),note=form.querySelector('span');
  form.onsubmit=async e=>{
@@ -2167,6 +2169,41 @@ function restore54(host,r,i,fn){
  };
  host.append(form)
 }
+function label56(s){return s.title===s.code?s.title:s.title+' · '+s.code}
+function rename56(host,s,act,save){
+ const region=document.createElement('div');region.className='rename56';
+ region.innerHTML=button48('rename56',L('Edit service name','تعديل اسم الخدمة'),true);
+ const open=region.firstElementChild;
+ host.append(region);
+ open.onclick=()=>{
+  if(region.querySelector('form'))return;
+  const f=document.createElement('form');f.className='fields48';
+  f.innerHTML='<small>'+E(L('Fixed service code','كود الخدمة ثابت')+' · '+s.code)+'</small>'+
+   field48('title',L('Service name','اسم الخدمة'),s.title,'dir="auto" maxlength="160" required autocomplete="off"')+
+   '<div class="bar48"><button type="submit">'+L('Save name','حفظ الاسم')+'</button>'+button48('cancel56',L('Cancel','إلغاء'),true)+'</div><span role="alert"></span>';
+  region.append(f);open.hidden=true;
+  const input=f.elements.namedItem('title'),note=f.querySelector('[role=alert]');
+  input.focus();input.select();
+  f.querySelector('[data-do=cancel56]').onclick=()=>{f.remove();open.hidden=false;open.focus()};
+  act(f,async()=>{
+   const title=input.value.trim();
+   if(!title||title===s.title){note.textContent=L('Enter a new name','اكتب اسمًا جديدًا');return}
+   if(!navigator.onLine){note.textContent=L('Connect to save the name','اتصل بالإنترنت لحفظ الاسم');return}
+   await save({op:'rename56',service:s.id,code:s.code,before:s.title,title})
+  })
+ }
+}
+function notice56(j){
+ switch(j.op){
+  case 'rename56':return L('Service renamed','تم تغيير اسم الخدمة')+' · '+j.title;
+  case 'remove51':return j.confirm+' · '+L('Removed from Services. Find it under Removed items.','تمت الإزالة من الخدمات. هتلاقيه في البنود المُزالة.');
+  case 'archive54':return L('Moved to Removed items','تم النقل إلى البنود المُزالة')+' · '+j.lines.length;
+  case 'recover54':return L('Restored to Services','تمت الإعادة للخدمات')+' · '+j.lines.length;
+  case 'restore51':case 'relink54':return j.confirm+' · '+L('Added back to Services','تمت الإعادة للخدمات');
+  default:return L('Saved','تم الحفظ')
+ }
+}
+
 function confirmService55(action,details){
  const typed=prompt([action,L('Type confirm to continue. Stock and history are kept.','اكتب confirm للمتابعة. المخزون والسجل محفوظين.'),...details].join('\n'));
  if(typed===null)return false;
@@ -2180,8 +2217,8 @@ function group54(host,s,items,archive,act,save){
  host.append(b);
  act(b,async()=>{
   await clear54(items);
-  const label=s.code===s.title?s.code:s.code+' · '+s.title;
-  if(!confirmService55(b.textContent,[label,items.map(i=>i.sku).join(' · ')]))return;
+  const label=label56(s),scope=archive?L('All active items in this service, including filtered items.','كل البنود النشطة في الخدمة، حتى غير الظاهرة بالفلتر.'):L('Includes items removed earlier. Use Add back to Services for just one item.','يشمل البنود المُزالة من قبل. لاسترجاع بند واحد استخدم إعادة للخدمات.');
+  if(!confirmService55(b.textContent,[label,scope,items.map(i=>i.sku).join(' · ')]))return;
   await save({op:archive?'archive54':'recover54',service:s.id,confirm:s.code,lines:items.map(ref54)})
  })
 }
@@ -3192,7 +3229,7 @@ async function materials48(page,box,here,say,pid,note,embedded=null){
  const save=async(j,label)=>{
   if(!here()||profile?.user_id!==user)return;
   const args={p_project:pid,j:{...j,actor:user,req:crypto.randomUUID()}};
-  let status=L('Saved','تم الحفظ');
+  let status=notice56(j);
   if(label)status=await queue30.enqueue48(args,label);
   else{
    if(!navigator.onLine)throw Error(L('Online only','يتطلب اتصالًا'));
@@ -3310,7 +3347,7 @@ async function materials48(page,box,here,say,pid,note,embedded=null){
     };
     category.onchange=()=>{
      const matches=r.services.filter(s=>s.cat===category.value&&s.kind==='materials');
-     svc.innerHTML=options48(choice([...matches.map(s=>[s.id,s.code+' · '+s.title]),['new',L('New service','خدمة جديدة')]]));
+     svc.innerHTML=options48(choice([...matches.map(s=>[s.id,label56(s)]),['new',L('New service','خدمة جديدة')]]));
      svc.disabled=!category.value;serviceChange()
     };
     svc.onchange=serviceChange;category.onchange();
@@ -3453,7 +3490,7 @@ async function materials48(page,box,here,say,pid,note,embedded=null){
    let fields;
    if(!x.cat)fields=sys()+submit51(L('Assign','تخصيص'));
    else if(!x.supplied)fields=field48('qty',L('Actually supplied','الكمية المورّدة فعليًا'),'',inputNum)+submit51(L('Mark supplied','تأكيد التوريد'));
-   else fields=select48('service',L('Service','الخدمة'),[['',L('New service','خدمة جديدة')],...r.services.filter(s=>s.cat===x.cat&&s.kind==='materials').map(s=>[s.id,s.code+' · '+s.title])])+'<div class="new51">'+field48('code',L('Code','كود الخدمة'),'','required')+field48('title',L('Name','اسم الخدمة'),'','required')+'</div>'+select48('base',L('Installation unit','وحدة التركيب'),choice(['m','pc'].map(k=>[k,words48(k)])),'required')+factor51()+submit51(L('Move to Services','تحويل للخدمات'));
+   else fields=select48('service',L('Service','الخدمة'),[['',L('New service','خدمة جديدة')],...r.services.filter(s=>s.cat===x.cat&&s.kind==='materials').map(s=>[s.id,label56(s)])])+'<div class="new51">'+field48('code',L('Code','كود الخدمة'),'','required')+field48('title',L('Name','اسم الخدمة'),'','required')+'</div>'+select48('base',L('Installation unit','وحدة التركيب'),choice(['m','pc'].map(k=>[k,words48(k)])),'required')+factor51()+submit51(L('Move to Services','تحويل للخدمات'));
    row.innerHTML='<strong dir="auto">'+E(x.sku+' · '+x.model)+'</strong><small>'+E([x.cat||x.hint,L('Source','المصدر')+' '+x.planned,x.supplied&&L('Supplied','تم التوريد')+' '+x.supplied].filter(Boolean).join(' · '))+'</small><form class="fields48">'+fields+'</form>'+button48('discard51',L('Cancel preparation','إلغاء التجهيز'),true);
    stage.append(row);
    const f=row.querySelector('form'),common={id:x.id,rev:x.rev};
@@ -3493,7 +3530,8 @@ async function materials48(page,box,here,say,pid,note,embedded=null){
    stage.append(box54);
    for(const s of r.services){
     const list=archived.filter(t=>t.service===s.id);if(!list.length)continue;
-    const group=document.createElement('section');group.innerHTML='<h4>'+E(s.code+' · '+s.title)+'</h4>';box54.append(group);
+    const group=document.createElement('section');group.innerHTML='<h4>'+E(label56(s))+'</h4>';box54.append(group);
+    if(!r.items.some(i=>i.service===s.id&&!i.removed))rename56(group,s,act,save);
     if(s.kind==='materials')group54(group,s,list,false,act,save);
     for(const i of list){
      const card=document.createElement('article');card.className='arch54';card.dataset.sku=i.sku;
@@ -3508,7 +3546,7 @@ async function materials48(page,box,here,say,pid,note,embedded=null){
   }
  }
  const listBox=document.createElement('div');listBox.className='mat48';
- listBox.innerHTML='<article class="panel">'+field48('search',L('Find material','بحث بالكود أو الموديل'),'','type="search"')+'<div class="fields48">'+select48('filter',L('System','النظام'),[['',L('All','الكل')],...cats])+select48('servicefilter',L('Service','الخدمة'),[['',L('All','الكل')],...r.services.map(x=>[x.id,x.title])])+'</div></article><div class="mat48 rows48"></div>';stage.append(listBox);
+ listBox.innerHTML='<article class="panel">'+field48('search',L('Find material','بحث بالكود أو الموديل'),'','type="search"')+'<div class="fields48">'+select48('filter',L('System','النظام'),[['',L('All','الكل')],...cats])+select48('servicefilter',L('Service','الخدمة'),[['',L('All','الكل')],...r.services.map(x=>[x.id,label56(x)])])+'</div></article><div class="mat48 rows48"></div>';stage.append(listBox);
  const draw=()=>{
   const dest=q('.rows48'),term=q('[name=search]').value.trim().toLowerCase(),cat=q('[name=filter]').value,svc=q('[name=servicefilter]').value;
   dest.replaceChildren();
@@ -3517,8 +3555,9 @@ async function materials48(page,box,here,say,pid,note,embedded=null){
    const perm=r.permissions.find(x=>x.cat===s.cat),stock=s.kind==='materials',items=r.items.filter(i=>!i.removed&&i.service===s.id&&[s.code,s.title,i.sku,i.title,i.barcode,i.description].join(' ').toLowerCase().includes(term));
    if(!items.length)continue;
    const el=document.createElement('article');el.className='panel';
-   el.innerHTML='<h3>'+E(s.code+' · '+s.title)+'</h3><small>'+E([s.cat,words48(s.kind),L('Contract','التعاقد')+' × '+s.planned].join(' / '))+'</small>';
+   el.innerHTML='<h3>'+E(s.title)+'</h3><small>'+E([...(s.title===s.code?[]:[L('Code','الكود')+' '+s.code]),s.cat,words48(s.kind),L('Contract','التعاقد')+' × '+s.planned].join(' / '))+'</small>';
    dest.append(el);
+   if(r.admin)rename56(el,s,act,save);
    if(r.admin&&stock)group54(el,s,r.items.filter(t=>t.service===s.id&&!t.removed),true,act,save);
    for(const i of items){
     const row=document.createElement('div');el.append(row);row.className='item48';row.dataset.sku=i.sku;
